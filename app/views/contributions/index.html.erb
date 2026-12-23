@@ -8,13 +8,13 @@
       <li class="rounded-lg border border-line bg-surface shadow-xs">
         <div class="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-line px-4 py-3 sm:px-6">
           <h2 class="text-lg font-semibold"><%= l(contribution.created_at.to_date, format: :long) %></h2>
-          <p class="font-semibold tabular-nums"><%= money(contribution.total) %></p>
+          <p class="font-semibold tabular-nums"><%= private_money(contribution.total) %></p>
         </div>
         <ul role="list" class="space-y-1 px-4 py-3 sm:px-6">
           <% contribution.purchases.each do |purchase| %>
             <li class="flex justify-between gap-4 text-base tabular-nums">
-              <span><%= purchase.name %><% if purchase.quantity %> <span class="text-ink-muted">· <%= purchase_quantity(purchase) %></span><% end %></span>
-              <span class="whitespace-nowrap"><%= money(purchase.cost) %></span>
+              <span><%= purchase.name %><% if purchase.quantity %> <span class="text-ink-muted values-hidden:hidden">· <%= purchase_quantity(purchase) %></span><% end %></span>
+              <span class="whitespace-nowrap"><%= private_money(purchase.cost, whole: contribution.total) %></span>
             </li>
           <% end %>
         </ul>

@@ -4,7 +4,7 @@
 <li class="group/row grid grid-cols-2 items-start gap-x-3 gap-y-3 px-4 py-3 sm:px-6 lg:grid-cols-[minmax(0,1fr)_10rem_11rem_9rem] lg:gap-x-4">
   <%= form.hidden_field :id %>
 
-  <div class="order-1 min-w-0 lg:group-first/row:pt-6.5">
+  <div class="order-1 min-w-0 lg:group-first/row:pt-6.5 lg:group-first/row:values-hidden:pt-0">
     <%= link_to holding.name, edit_holding_path(holding),
                 "aria-label": t(".edit", name: holding.name),
                 class: "inline-flex min-h-touch max-w-full items-center rounded-md font-semibold break-words text-primary underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" %>
@@ -18,16 +18,16 @@
   </div>
 
   <% if holding.fixed_income? %>
-    <div class="order-3 col-span-2 lg:order-2 lg:col-span-1 lg:col-start-3">
+    <div class="order-3 col-span-2 values-hidden:hidden lg:order-2 lg:col-span-1 lg:col-start-3">
       <%= render "shared/number_field", form:, name: :amount, prefix: "R$", decimals: 2, label_class:,
                                         options: { aria: { label: t(".amount", name: holding.name) } } %>
     </div>
   <% else %>
-    <div class="order-3 lg:order-2">
+    <div class="order-3 values-hidden:hidden lg:order-2">
       <%= render "shared/number_field", form:, name: :quantity, label_class:,
                                         options: { aria: { label: t(".quantity", name: holding.name) } } %>
     </div>
-    <div class="order-4 text-right lg:order-3">
+    <div class="order-4 text-right values-hidden:hidden lg:order-3">
       <p class="text-sm font-semibold <%= label_class %>"><%= Holding.human_attribute_name(:price) %></p>
       <div class="flex min-h-touch flex-col justify-center lg:group-first/row:mt-1.5">
         <p class="tabular-nums"><%= holding.current_price ? price(holding) : "–" %></p>
@@ -38,13 +38,13 @@
     </div>
   <% end %>
 
-  <div class="order-2 text-right tabular-nums lg:order-4 lg:group-first/row:pt-6.5">
+  <div class="order-2 text-right tabular-nums lg:order-4 lg:col-start-4 lg:group-first/row:pt-6.5 lg:group-first/row:values-hidden:pt-0">
     <% if (missing = holding.missing_for_price) %>
       <p class="flex min-h-touch items-center justify-end text-sm text-warning-ink"><%= t(missing, scope: "portfolios.holding.missing") %></p>
     <% elsif holding.value %>
       <div class="flex min-h-touch flex-col justify-center">
         <% unless holding.fixed_income? %>
-          <p class="font-semibold"><%= money(holding.value) %></p>
+          <p class="font-semibold values-hidden:hidden"><%= money(holding.value) %></p>
         <% end %>
         <p class="text-sm text-ink-muted"><%= percentage(portfolio.percentage_of(holding.value)) %></p>
         <% if portfolio.goals_set? %>

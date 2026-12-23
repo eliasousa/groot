@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="<%= I18n.locale %>">
+<html lang="<%= I18n.locale %>" <%= "data-values-hidden" if cookies[:groot_values] == "hidden" %>>
   <head>
     <title><%= [content_for(:title), t("app_name")].compact_blank.join(" · ") %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -16,6 +16,7 @@
         <%= link_to root_path, class: "-ml-2 flex min-h-touch items-center gap-2 rounded-md px-2 text-lg font-bold font-stretch-semi-expanded focus-visible:outline-2 focus-visible:outline-focus" do %>
           <%= lucide_icon("sprout", class: "size-6 text-primary", "aria-hidden": true) %><%= t("app_name") %>
         <% end %>
+        <%= render "shared/values_toggle" %>
       </div>
     </header>
     <%= render "shared/nav" %>

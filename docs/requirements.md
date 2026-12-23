@@ -23,6 +23,7 @@ Sete classes: ações nacionais, ações internacionais, fundos imobiliários, R
 - Quanto cada ativo e cada classe valem em reais e quanto representam da carteira. Ações internacionais e REITs têm preço em dólar.
 - Corrigir quantidades e valores com rapidez, sem abrir ativo por ativo.
 - Pausar os aportes em um ativo sem tirá-lo da carteira.
+- Esconder os valores em todas as telas e deixar só as porcentagens, sem quantidades nem preços. A escolha vale por aparelho e continua ao voltar.
 - Preencher ou atualizar a carteira pelo terminal, com um agente, a partir do que houver: um print, uma planilha, um extrato. Antes de gravar, ver o que muda. O que não foi citado fica como está, e um dado inválido não altera nada.
 
 ## Notas

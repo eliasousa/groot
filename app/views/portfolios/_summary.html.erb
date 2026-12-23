@@ -2,7 +2,7 @@
 <section class="flex flex-col gap-4 rounded-lg border border-line bg-surface p-4 shadow-xs sm:flex-row sm:items-end sm:justify-between sm:p-6">
   <dl>
     <dt class="text-sm text-ink-muted"><%= t(".total") %></dt>
-    <dd class="mt-1 text-3xl font-bold tabular-nums"><%= money(portfolio.value) %></dd>
+    <dd class="mt-1 text-3xl font-bold tabular-nums"><%= private_money(portfolio.value) %></dd>
   </dl>
 
   <div class="space-y-2 sm:text-right">

@@ -119,6 +119,9 @@ pt-BR:
       goals: Metas
       questions: Perguntas
       history: Histórico
+    values_toggle:
+      hide: Esconder valores
+      show: Mostrar valores
     no_goals:
       text: Defina quanto quer ter em cada classe para saber o que comprar.
       set: Definir metas
@@ -215,6 +218,7 @@ pt-BR:
       nothing: Nenhuma compra possível
       holding: Ativo
       cost: Valor
+      share: Parte do aporte
       total: Total
       leftover: Sobra
       after: Como a carteira fica

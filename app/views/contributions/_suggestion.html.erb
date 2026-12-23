@@ -17,8 +17,8 @@
         <thead class="text-left text-sm text-ink-muted">
           <tr class="border-b border-line">
             <th scope="col" class="px-4 py-3 font-semibold sm:px-6"><%= t(".holding") %></th>
-            <th scope="col" class="px-2 py-3 text-right font-semibold"><%= Holding.human_attribute_name(:quantity) %></th>
-            <th scope="col" class="px-4 py-3 text-right font-semibold sm:px-6"><%= t(".cost") %></th>
+            <th scope="col" class="px-2 py-3 text-right font-semibold values-hidden:hidden"><%= Holding.human_attribute_name(:quantity) %></th>
+            <th scope="col" class="px-4 py-3 text-right font-semibold sm:px-6"><span class="values-hidden:hidden"><%= t(".cost") %></span><span class="hidden values-hidden:inline"><%= t(".share") %></span></th>
           </tr>
         </thead>
         <tbody class="divide-y divide-line">
@@ -28,8 +28,8 @@
                 <%= purchase.name %>
                 <span class="block text-sm font-normal text-ink-muted"><%= purchase.asset_class.name %> · <%= t("portfolios.holding.score", score: purchase.holding.score) %></span>
               </th>
-              <td class="px-2 py-3 text-right tabular-nums"><%= purchase_quantity(purchase) %></td>
-              <td class="px-4 py-3 text-right font-semibold whitespace-nowrap tabular-nums sm:px-6"><%= money(purchase.cost) %></td>
+              <td class="px-2 py-3 text-right tabular-nums values-hidden:hidden"><%= purchase_quantity(purchase) %></td>
+              <td class="px-4 py-3 text-right font-semibold whitespace-nowrap tabular-nums sm:px-6"><%= private_money(purchase.cost, whole: contribution.amount) %></td>
             </tr>
           <% end %>
         </tbody>
@@ -38,11 +38,11 @@
     <dl class="flex flex-wrap justify-end gap-x-6 gap-y-1 border-line px-4 py-3 text-base not-first:border-t sm:px-6">
       <div class="flex gap-2">
         <dt class="text-ink-muted"><%= t(".total") %></dt>
-        <dd class="font-semibold tabular-nums"><%= money(contribution.total) %></dd>
+        <dd class="font-semibold tabular-nums"><%= private_money(contribution.total, whole: contribution.amount) %></dd>
       </div>
       <div class="flex gap-2">
         <dt class="text-ink-muted"><%= t(".leftover") %></dt>
-        <dd class="font-semibold tabular-nums"><%= money(contribution.leftover) %></dd>
+        <dd class="font-semibold tabular-nums"><%= private_money(contribution.leftover, whole: contribution.amount) %></dd>
       </div>
     </dl>
   </div>

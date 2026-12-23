@@ -47,6 +47,12 @@ module ApplicationHelper
     number_to_currency(amount, format: "%u\u00A0%n")
   end
 
+  # While the values are hidden, an amount gives way to the part it is of a `whole`, or to dots.
+  def private_money(amount, whole: nil)
+    instead = whole&.positive? ? percentage(amount / whole * 100) : "••••"
+    safe_join([tag.span(money(amount), class: "values-hidden:hidden"), tag.span(instead, class: "hidden values-hidden:inline")], " ")
+  end
+
   def percentage(value)
     number_to_percentage(value, precision: 1)
   end

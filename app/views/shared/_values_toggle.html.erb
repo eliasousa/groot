@@ -1,0 +1,9 @@
+<button type="button" data-controller="values" data-action="values#toggle"
+        class="-mr-2 ml-auto flex min-h-touch cursor-pointer items-center rounded-md px-2 text-sm font-semibold text-ink-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-focus sm:text-base">
+  <span class="flex items-center gap-2 values-hidden:hidden">
+    <%= lucide_icon("eye-off", class: "size-5", "aria-hidden": true) %><%= t(".hide") %>
+  </span>
+  <span class="hidden items-center gap-2 values-hidden:flex">
+    <%= lucide_icon("eye", class: "size-5", "aria-hidden": true) %><%= t(".show") %>
+  </span>
+</button>

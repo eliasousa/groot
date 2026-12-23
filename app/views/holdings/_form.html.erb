@@ -2,14 +2,20 @@
 <%= form_with model: holding, class: "space-y-5 rounded-lg border border-line bg-surface p-4 shadow-xs sm:p-6" do |form| %>
   <%= form.hidden_field :asset_class_key if holding.new_record? %>
 
+  <%# What a new holding is worth is being typed, so there is nothing to hide yet. %>
+  <% values_class = ("values-hidden:hidden" if holding.persisted?) %>
   <% if holding.fixed_income? %>
     <%= render "shared/field", form:, name: :name, options: { autofocus: holding.new_record? && holding.errors.none?, placeholder: t(".example.#{holding.asset_class_key}") } %>
     <%= render "shared/field", form:, name: :institution, label: t(".institution") %>
-    <%= render "shared/number_field", form:, name: :amount, prefix: "R$", decimals: 2 %>
+    <%= tag.div class: values_class do %>
+      <%= render "shared/number_field", form:, name: :amount, prefix: "R$", decimals: 2 %>
+    <% end %>
   <% else %>
     <%= render "shared/field", form:, name: :name, label: t(".ticker"), options: { autofocus: holding.new_record? && holding.errors.none?, autocapitalize: "characters", placeholder: t(".example.#{holding.asset_class_key}") } %>
-    <%= render "shared/number_field", form:, name: :quantity %>
-    <%= render "shared/number_field", form:, name: :manual_price, prefix: holding.in_dollars? ? "US$" : "R$", decimals: 2, hint: t(".manual_price_hint") %>
+    <%= tag.div class: ["space-y-5", values_class] do %>
+      <%= render "shared/number_field", form:, name: :quantity %>
+      <%= render "shared/number_field", form:, name: :manual_price, prefix: holding.in_dollars? ? "US$" : "R$", decimals: 2, hint: t(".manual_price_hint") %>
+    <% end %>
   <% end %>
 
   <% score_options = { inputmode: "numeric", class: "text-right tabular-nums" } %>

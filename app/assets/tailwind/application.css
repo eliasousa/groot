@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* While the amounts are hidden, which the button in the header turns on and off. */
+@custom-variant values-hidden (&:where([data-values-hidden] *));
+
 /* Served by the app, not Google Fonts. The absolute URL is resolved by Propshaft to the digested file. */
 @font-face {
   font-family: "Archivo";

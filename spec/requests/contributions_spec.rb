@@ -35,9 +35,9 @@ RSpec.describe "Contributions" do
         suggest(amount: "5.000")
 
         rows = page.css("main tbody tr").map { it.text.squish }
-        expect(rows.first).to eq("LOGI11 Fundos imobiliários · Nota 4 16 R$ 2.400,00")
-        expect(rows).to include("Tesouro Renda fixa · Nota 10 – R$ 234,60")
-        expect(text).to include("Total R$ 4.968,02", "Sobra R$ 31,98", "Como a carteira fica")
+        expect(rows.first).to eq("LOGI11 Fundos imobiliários · Nota 4 16 R$ 2.400,00 48,0%")
+        expect(rows).to include("Tesouro Renda fixa · Nota 10 – R$ 234,60 4,7%")
+        expect(text).to include("Total R$ 4.968,02 99,4%", "Sobra R$ 31,98 0,6%", "Como a carteira fica")
         expect(page.at_css("#contribution_amount")["value"]).to eq("5.000,00")
         expect(portfolio.contributions).to be_empty
       end

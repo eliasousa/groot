@@ -28,6 +28,8 @@ Open <http://localhost:4100>. The first build takes a few minutes. After that, G
 
 Next month, start from step 4.
 
+To show your portfolio to someone without showing how much you have, choose *Esconder valores* at the top. Only the percentages stay, on that device, until you choose *Mostrar valores*.
+
 Groot splits the money among all the classes below their goals and, inside each one, among the holdings below their ideal share. The more one lacks, the more it gets.
 
 ### Fill it from a screenshot or a statement

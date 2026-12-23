@@ -13,8 +13,8 @@
       <div class="flex flex-wrap items-baseline justify-between gap-x-4">
         <h2 id="<%= asset_class.key %>" class="text-xl font-semibold"><%= asset_class.name %></h2>
         <p class="tabular-nums">
-          <span class="font-semibold"><%= money(value) %></span>
-          <span class="text-ink-muted">· <%= percentage(portfolio.percentage_of(value)) %></span>
+          <span class="values-hidden:hidden"><span class="font-semibold"><%= money(value) %></span> ·</span>
+          <span class="text-ink-muted"><%= percentage(portfolio.percentage_of(value)) %></span>
         </p>
       </div>
 
