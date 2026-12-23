@@ -1,0 +1,8 @@
+<%# locals: (form:, name:, decimals: 0, options: {}, **field) %>
+<%= render "shared/field", form:, name:, **field,
+                           options: {
+                             inputmode: "decimal",
+                             class: "text-right tabular-nums",
+                             value: number_field_value(form.object, name, decimals:),
+                             **options
+                           } %>

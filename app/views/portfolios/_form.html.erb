@@ -1,0 +1,52 @@
+<%# locals: (portfolio:) %>
+<%= form_with model: portfolio, url: portfolio_path, class: "space-y-6 lg:space-y-8",
+              data: {
+                controller: "unsaved",
+                unsaved_pending_value: portfolio.errors.any?,
+                unsaved_message_value: t(".leave"),
+                action: "input->unsaved#mark submit->unsaved#submit " \
+                        "turbo:before-visit@document->unsaved#confirmVisit beforeunload@window->unsaved#confirmUnload"
+              } do |form| %>
+  <section class="flex flex-col gap-4 rounded-lg border border-line bg-surface p-4 shadow-xs sm:flex-row sm:items-start sm:justify-between sm:p-6">
+    <dl>
+      <dt class="text-sm text-ink-muted"><%= t(".total") %></dt>
+      <dd class="mt-1 text-3xl font-bold tabular-nums"><%= money(portfolio.value) %></dd>
+    </dl>
+    <div class="sm:w-44">
+      <%= render "shared/number_field", form:, name: :dollar_rate, prefix: "R$", decimals: 2 %>
+    </div>
+  </section>
+
+  <% portfolio.holdings_by_class.each do |asset_class, holdings| %>
+    <% value = portfolio.value_of(holdings) %>
+    <section class="space-y-3" aria-labelledby="<%= asset_class.key %>">
+      <div class="flex flex-wrap items-baseline justify-between gap-x-4">
+        <h2 id="<%= asset_class.key %>" class="text-xl font-semibold"><%= asset_class.name %></h2>
+        <p class="tabular-nums">
+          <span class="font-semibold"><%= money(value) %></span>
+          <span class="text-ink-muted">· <%= percentage(portfolio.percentage_of(value)) %></span>
+        </p>
+      </div>
+
+      <ul role="list" class="divide-y divide-line rounded-lg border border-line bg-surface shadow-xs">
+        <% holdings.each do |holding| %>
+          <%= form.fields_for :holdings, holding, include_id: false do |fields| %>
+            <%= render "holding", form: fields, holding:, portfolio: %>
+          <% end %>
+        <% end %>
+      </ul>
+
+      <%= link_to new_holding_path(asset_class: asset_class.key), class: button_classes(:ghost),
+                                                                  "aria-label": t(".add_to", asset_class: asset_class.name) do %>
+        <%= lucide_icon("plus", class: "size-5", "aria-hidden": true) %><%= t(".add") %>
+      <% end %>
+    </section>
+  <% end %>
+
+  <div data-unsaved-target="bar" hidden
+       class="sticky bottom-4 flex flex-col gap-3 rounded-lg border border-line bg-surface p-4 shadow-lg sm:flex-row sm:items-center [&[hidden]]:hidden">
+    <p class="text-base font-semibold sm:mr-auto"><%= t(".unsaved") %></p>
+    <%= link_to t(".discard"), root_path, class: "#{button_classes(:secondary)} max-sm:order-last", data: { action: "unsaved#discard" } %>
+    <%= form.button t(".save"), class: button_classes, data: { turbo_submits_with: t(".saving") } %>
+  </div>
+<% end %>

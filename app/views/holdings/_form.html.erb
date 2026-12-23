@@ -1,0 +1,28 @@
+<%# locals: (holding:) %>
+<%= form_with model: holding, class: "space-y-5 rounded-lg border border-line bg-surface p-4 shadow-xs sm:p-6" do |form| %>
+  <%= form.hidden_field :asset_class_key if holding.new_record? %>
+
+  <% if holding.fixed_income? %>
+    <%= render "shared/field", form:, name: :name, options: { autofocus: holding.new_record? && holding.errors.none?, placeholder: t(".example.#{holding.asset_class_key}") } %>
+    <%= render "shared/field", form:, name: :institution, label: t(".institution") %>
+    <%= render "shared/number_field", form:, name: :amount, prefix: "R$", decimals: 2 %>
+  <% else %>
+    <%= render "shared/field", form:, name: :name, label: t(".ticker"), options: { autofocus: holding.new_record? && holding.errors.none?, autocapitalize: "characters", placeholder: t(".example.#{holding.asset_class_key}") } %>
+    <%= render "shared/number_field", form:, name: :quantity %>
+    <%= render "shared/number_field", form:, name: :price, prefix: holding.in_dollars? ? "US$" : "R$", decimals: 2, hint: t(".price_hint") %>
+  <% end %>
+
+  <div>
+    <label class="flex min-h-touch cursor-pointer items-start gap-3 rounded-md py-2.5">
+      <%= form.checkbox :paused, aria: { describedby: "paused-hint" },
+                                 class: "mt-0.5 size-5 shrink-0 cursor-pointer rounded-xs accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" %>
+      <span class="text-base text-ink"><%= Holding.human_attribute_name(:paused) %></span>
+    </label>
+    <p id="paused-hint" class="-mt-1.5 pl-8 text-sm text-ink-muted"><%= t(".paused_hint") %></p>
+  </div>
+
+  <div class="flex flex-col gap-2 sm:flex-row-reverse">
+    <%= form.button t(".save"), class: button_classes, data: { turbo_submits_with: t(".saving") } %>
+    <%= link_to t(".cancel"), root_path, class: button_classes(:secondary) %>
+  </div>
+<% end %>

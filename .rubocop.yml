@@ -1,0 +1,14 @@
+plugins: rubocop-rails
+
+# Omakase Ruby styling for Rails
+inherit_gem: { rubocop-rails-omakase: rubocop.yml }
+
+inherit_from:
+  - .rubocop_layout.yml
+  - .rubocop_rspec.yml
+
+Style/FrozenStringLiteralComment:
+  Enabled: true
+
+AllCops:
+  NewCops: enable

@@ -1,0 +1,96 @@
+pt-BR:
+  app_name: Groot
+
+  asset_classes:
+    national_stocks: Ações nacionais
+    international_stocks: Ações internacionais
+    real_estate_funds: Fundos imobiliários
+    reits: REITs
+    crypto: Criptomoedas
+    fixed_income: Renda fixa
+    international_fixed_income: Renda fixa internacional
+
+  activerecord:
+    attributes:
+      portfolio:
+        dollar_rate: Dólar
+      holding:
+        name: Nome
+        institution: Instituição
+        quantity: Quantidade
+        price: Preço
+        amount: Valor atual
+        paused: Pausar aportes
+    errors:
+      messages:
+        not_written_number: "informe um número com até %{count} casas decimais, ex.: 1.200,50."
+        not_positive: "informe um valor maior que zero ou deixe em branco."
+      models:
+        holding:
+          attributes:
+            name:
+              blank: "informe como o ativo se chama."
+              taken: "já está na carteira, nesta classe."
+
+  shared:
+    flash:
+      dismiss: Fechar aviso
+
+  portfolios:
+    show:
+      title: Carteira
+      add: Adicionar ativo
+      empty:
+        title: Sua carteira está vazia
+        text: Cadastre o que você tem para ver quanto cada ativo e cada classe representam.
+    form:
+      total: Total
+      add: Adicionar
+      add_to: "Adicionar em %{asset_class}"
+      unsaved: Alterações não salvas
+      discard: Descartar
+      save: Salvar
+      saving: Salvando…
+      leave: "Sair sem salvar as alterações?"
+    holding:
+      edit: "Editar %{name}"
+      paused: Aportes pausados
+      quantity: "Quantidade de %{name}"
+      price: "Preço de %{name}"
+      amount: "Valor atual de %{name}"
+      missing:
+        price: Falta o preço
+        dollar_rate: Falta o dólar
+    update:
+      updated: Carteira atualizada.
+      not_updated: Nada foi salvo. Corrija os campos destacados.
+
+  holdings:
+    new:
+      title: Adicionar ativo
+      choose_class: Escolha a classe.
+    edit:
+      remove: Remover da carteira
+      confirm: "Remover %{name} da carteira?"
+    form:
+      ticker: Ticker
+      institution: Instituição (opcional)
+      price_hint: Deixe em branco se não souber.
+      paused_hint: O ativo continua na carteira, mas não recebe aportes.
+      save: Salvar
+      saving: Salvando…
+      cancel: Cancelar
+      example:
+        national_stocks: WEGE3
+        international_stocks: AAPL
+        real_estate_funds: HGLG11
+        reits: O
+        crypto: BTC
+        fixed_income: Tesouro IPCA+ 2035
+        international_fixed_income: Treasury 10 anos
+    create:
+      created: "%{name} adicionado à carteira."
+    update:
+      updated: "%{name} atualizado."
+    destroy:
+      destroyed: "%{name} removido da carteira."

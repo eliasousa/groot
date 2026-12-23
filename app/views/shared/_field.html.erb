@@ -1,0 +1,30 @@
+<%# locals: (form:, name:, label: nil, label_class: nil, hint: nil, prefix: nil, options: {}) %>
+<% errors = form.object.errors[name] %>
+<% described_by = [("#{form.field_id(name)}-hint" if hint), ("#{form.field_id(name)}-error" if errors.any?)].compact.join(" ") %>
+
+<div class="space-y-1.5">
+  <%= form.label name, label, class: ["block text-sm font-semibold text-ink", label_class] %>
+
+  <div class="relative">
+    <% if prefix %>
+      <span aria-hidden="true" class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-base text-ink-muted"><%= prefix %></span>
+    <% end %>
+    <%# After a refused save the first wrong field takes the focus. %>
+    <%= form.text_field name,
+                        autocomplete: "off",
+                        **options.except(:class, :aria),
+                        autofocus: errors.any? || options[:autofocus],
+                        aria: { invalid: errors.any?.presence, describedby: described_by.presence, **options.fetch(:aria, {}) },
+                        class: [field_input_classes, options[:class], { "R$" => "pl-10", "US$" => "pl-13" }[prefix]] %>
+  </div>
+
+  <% if hint %>
+    <p id="<%= form.field_id(name) %>-hint" class="text-sm text-ink-muted"><%= hint %></p>
+  <% end %>
+
+  <% if errors.any? %>
+    <p id="<%= form.field_id(name) %>-error" class="flex items-start gap-1.5 text-sm font-medium text-danger-ink">
+      <%= lucide_icon("circle-alert", class: "mt-0.5 size-4 shrink-0", "aria-hidden": true) %><%= errors.to_sentence.upcase_first %>
+    </p>
+  <% end %>
+</div>

@@ -1,0 +1,21 @@
+<% content_for :title, t(".title") %>
+
+<div class="mx-auto max-w-form space-y-6">
+  <% if @holding.asset_class %>
+    <%= render "shared/page_title", title: t(".title"), subtitle: @holding.asset_class.name %>
+    <%= render "form", holding: @holding %>
+  <% else %>
+    <%= render "shared/page_title", title: t(".title"), subtitle: t(".choose_class") %>
+    <ul role="list" class="divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface shadow-xs">
+      <% AssetClass.all.each do |asset_class| %>
+        <li>
+          <%= link_to new_holding_path(asset_class: asset_class.key),
+                      class: "flex min-h-16 items-center gap-3 px-4 py-3 font-semibold hover:bg-surface-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus" do %>
+            <span class="mr-auto"><%= asset_class.name %></span>
+            <%= lucide_icon("chevron-right", class: "size-5 text-ink-muted", "aria-hidden": true) %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</div>

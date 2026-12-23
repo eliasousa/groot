@@ -1,0 +1,15 @@
+<% flash.each do |type, message| %>
+  <% danger = type.to_s == "alert" %>
+  <div data-controller="dismiss"
+       role="<%= danger ? "alert" : "status" %>"
+       class="flex items-start gap-3 rounded-lg border p-4 <%= danger ? "border-danger-line bg-danger-soft text-danger-ink" : "border-success-line bg-success-soft text-success-ink" %>">
+    <%= lucide_icon(danger ? "circle-alert" : "circle-check", class: "mt-0.5 size-5 shrink-0", "aria-hidden": true) %>
+    <p class="text-base"><%= message %></p>
+    <button type="button"
+            data-action="dismiss#dismiss"
+            aria-label="<%= t(".dismiss") %>"
+            class="-m-2 ml-auto flex size-touch shrink-0 items-center justify-center rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus <%= danger ? "hover:bg-danger-line/40" : "hover:bg-success-line/40" %>">
+      <%= lucide_icon("x", class: "size-5", "aria-hidden": true) %>
+    </button>
+  </div>
+<% end %>

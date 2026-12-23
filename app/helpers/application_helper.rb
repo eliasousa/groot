@@ -1,0 +1,50 @@
+# frozen_string_literal: true
+
+module ApplicationHelper
+  # Tailwind scans these strings to compile the utilities, so every class stays spelled out.
+  BUTTON_BASE = "inline-flex min-h-touch w-full items-center justify-center gap-2 rounded-md px-4 " \
+                "text-base font-semibold transition-colors focus-visible:outline-2 " \
+                "focus-visible:outline-offset-2 focus-visible:outline-focus " \
+                "disabled:cursor-not-allowed aria-busy:cursor-wait sm:w-auto"
+
+  BUTTON_VARIANTS = {
+    primary: "bg-primary text-on-primary hover:bg-primary-hover " \
+             "disabled:bg-surface-sunken disabled:text-ink-disabled",
+    secondary: "border border-line-strong bg-surface text-ink hover:bg-surface-hover " \
+               "disabled:border-line disabled:bg-surface disabled:text-ink-disabled",
+    ghost: "text-primary hover:bg-primary-soft hover:text-on-primary-soft " \
+           "disabled:bg-transparent disabled:text-ink-disabled",
+    danger: "bg-danger text-on-danger hover:bg-danger-hover " \
+            "disabled:bg-surface-sunken disabled:text-ink-disabled"
+  }.freeze
+
+  FIELD_INPUT = "block w-full min-h-touch rounded-md border border-line-strong bg-surface px-3 " \
+                "text-base text-ink placeholder:text-ink-subtle hover:border-ink-muted " \
+                "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " \
+                "focus-visible:border-primary aria-invalid:border-danger aria-invalid:hover:border-danger"
+
+  def button_classes(variant = :primary)
+    "#{BUTTON_BASE} #{BUTTON_VARIANTS.fetch(variant)}"
+  end
+
+  def field_input_classes
+    FIELD_INPUT
+  end
+
+  # The space after the unit is non-breaking, so an amount never wraps away from its currency.
+  def money(amount)
+    number_to_currency(amount, format: "%u\u00A0%n")
+  end
+
+  def percentage(value)
+    number_to_percentage(value, precision: 1)
+  end
+
+  # A number as its field shows it: with the decimals it has, or as it was typed when it isn't one.
+  def number_field_value(record, name, decimals: 0)
+    number = record.public_send(name)
+    return record.public_send(:"#{name}_before_type_cast") unless number
+
+    number_with_precision(number, precision: [number.scale, decimals].max, delimiter: t("number.format.delimiter"))
+  end
+end
