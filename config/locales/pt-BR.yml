@@ -73,6 +73,9 @@ pt-BR:
         amount: Valor atual
         typed_score: Nota
         paused: Pausar aportes
+      contribution:
+        amount: Quanto vai aportar
+        accept_empty: Sugerir também ativos com quantidade zero
       question:
         criterion: Critério
         text: Pergunta
@@ -81,6 +84,11 @@ pt-BR:
         not_written_number: "informe um número com até %{count} casas decimais, ex.: 1.200,50."
         not_positive: "informe um valor maior que zero ou deixe em branco."
       models:
+        contribution:
+          attributes:
+            amount:
+              blank: "informe o valor do aporte."
+              not_positive: "informe um valor maior que zero."
         portfolio:
           attributes:
             base:
@@ -101,8 +109,12 @@ pt-BR:
     nav:
       label: Principal
       portfolio: Carteira
+      contribution: Aporte
       goals: Metas
       questions: Perguntas
+    no_goals:
+      text: Defina quanto quer ter em cada classe para saber o que comprar.
+      set: Definir metas
     flash:
       dismiss: Fechar aviso
 
@@ -111,8 +123,6 @@ pt-BR:
       title: Carteira
       updating_prices: Atualizando os preços…
       allocation: Atual e meta
-      no_goals: Defina quanto quer ter em cada classe para saber o que comprar.
-      set_goals: Definir metas
       add: Adicionar ativo
       empty:
         title: Sua carteira está vazia
@@ -170,6 +180,34 @@ pt-BR:
     update:
       updated: Carteira atualizada.
       not_updated: Nada foi salvo. Corrija os campos destacados.
+
+  contributions:
+    new:
+      title: Aporte
+      subtitle: Calcular não muda nada na carteira.
+    form:
+      mode: Como dividir
+      modes:
+        auvp:
+          name: Regra da AUVP
+          text: Começa pela classe em que falta mais dinheiro e compra só o ativo de maior nota dela. Quando a classe chega à meta, passa para a próxima.
+        proportional:
+          name: Proporcional
+          text: Divide entre as classes abaixo da meta e, dentro delas, entre os ativos abaixo do ideal.
+      calculate: Calcular
+      calculating: Calculando…
+    suggestion:
+      title: O que comprar
+      nothing: Nenhuma compra possível
+      holding: Ativo
+      cost: Valor
+      total: Total
+      leftover: Sobra
+      after: Como a carteira fica
+    notices:
+      no_holdings: "%{asset_class}: abaixo da meta, mas sem nenhum ativo na carteira."
+      nobody: "%{asset_class}: abaixo da meta, mas nenhum ativo pode receber."
+      unit_too_expensive: "%{asset_class}: a parte desta classe não paga uma unidade."
 
   goals:
     show:

@@ -12,7 +12,7 @@ Quem investe todo mês precisa decidir em quais ativos colocar a quantia. Pelo m
 2. **Preços automáticos** — feita
 3. **Notas e metas** — feita
 4. **Importar o backup do protótipo**
-5. **Onde aportar**
+5. **Onde aportar** — feita
 6. **Registrar o aporte, histórico e desfazer**
 
 ## Carteira
@@ -97,7 +97,7 @@ Se o resultado divergir, mostrar a conta em vez de mudar o esperado.
 ### O que o exemplo e o protótipo esclarecem
 
 - A compra extra com a sobra vale só para o que se compra em unidades inteiras. Com frações, TECH receberia mais 0,0001 e a tabela não fecharia.
-- No modo proporcional, a parte de uma classe em que ninguém pode receber vai para as outras, até a meta de cada uma.
+- No modo proporcional, a parte de uma classe em que ninguém pode receber vai para as outras, até a meta de cada uma. O protótipo passava da meta na compra da sobra; aqui, o que passa das metas fica como sobra.
 
 ## Registrar o aporte
 

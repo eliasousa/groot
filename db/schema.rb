@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_202248) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_202731) do
   create_table "answers", force: :cascade do |t|
     t.integer "holding_id", null: false
     t.integer "question_id", null: false
@@ -19,6 +19,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_202248) do
     t.datetime "updated_at", null: false
     t.index ["holding_id", "question_id"], name: "index_answers_on_holding_id_and_question_id", unique: true
     t.index ["question_id"], name: "index_answers_on_question_id"
+  end
+
+  create_table "contributions", force: :cascade do |t|
+    t.integer "portfolio_id", null: false
+    t.decimal "amount", precision: 15, scale: 2, null: false
+    t.string "mode", default: "auvp", null: false
+    t.boolean "accept_empty", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["portfolio_id"], name: "index_contributions_on_portfolio_id"
   end
 
   create_table "holdings", force: :cascade do |t|
@@ -55,6 +65,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_202248) do
     t.integer "international_fixed_income_goal", default: 0, null: false
   end
 
+  create_table "purchases", force: :cascade do |t|
+    t.integer "contribution_id", null: false
+    t.integer "holding_id"
+    t.string "asset_class_key", null: false
+    t.string "name", null: false
+    t.decimal "quantity", precision: 18, scale: 8
+    t.decimal "cost", precision: 15, scale: 2, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["contribution_id"], name: "index_purchases_on_contribution_id"
+    t.index ["holding_id"], name: "index_purchases_on_holding_id"
+  end
+
   create_table "questions", force: :cascade do |t|
     t.integer "portfolio_id", null: false
     t.string "questionnaire", null: false
@@ -68,6 +91,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_202248) do
 
   add_foreign_key "answers", "holdings"
   add_foreign_key "answers", "questions"
+  add_foreign_key "contributions", "portfolios"
   add_foreign_key "holdings", "portfolios"
+  add_foreign_key "purchases", "contributions"
+  add_foreign_key "purchases", "holdings", on_delete: :nullify
   add_foreign_key "questions", "portfolios"
 end

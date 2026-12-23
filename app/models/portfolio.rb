@@ -8,6 +8,7 @@ class Portfolio < ApplicationRecord
 
   has_many :holdings, -> { order(Arel.sql("name COLLATE NOCASE")) }, dependent: :destroy, inverse_of: :portfolio
   has_many :questions, -> { in_order }, dependent: :destroy, inverse_of: :portfolio
+  has_many :contributions, dependent: :destroy, inverse_of: :portfolio
   accepts_nested_attributes_for :holdings
 
   attribute :dollar_rate, LocalizedDecimal.new(precision: 10, scale: 4)
@@ -96,12 +97,15 @@ class Portfolio < ApplicationRecord
     end
   end
 
-  # The part each class has of the portfolio, for the ones with holdings or a goal.
-  def percentages_by_class
-    AssetClass.all.filter_map do |asset_class|
-      value = value_of(holdings.select { it.asset_class_key == asset_class.key })
-      [asset_class, percentage_of(value)] if value.positive? || goal_of(asset_class).to_i.positive?
-    end.to_h
+  # The part each class has of the portfolio, for the ones with holdings or a goal. `bought` adds to them, by key.
+  def percentages_by_class(bought = {})
+    values = AssetClass.all.index_with do |asset_class|
+      value_of(holdings.select { it.asset_class_key == asset_class.key }) + bought.fetch(asset_class.key, 0)
+    end
+    total = values.values.sum
+
+    values.select { |asset_class, value| value.positive? || goal_of(asset_class).to_i.positive? }.
+      transform_values { total.zero? ? total : it / total * 100 }
   end
 
   # The classes that have holdings, in their fixed order.

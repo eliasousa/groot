@@ -6,6 +6,7 @@ Rails.application.routes.draw do
   resource :portfolio, only: :update
   resource :prices, only: :update
   resource :goals, only: %i[show update]
+  resources :contributions, only: :new
   resources :questions, except: :show
   resource :default_questions, only: :create
   resources :holdings, except: %i[index show]

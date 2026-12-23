@@ -3,6 +3,7 @@
 class Holding < ApplicationRecord
   belongs_to :portfolio
   has_many :answers, autosave: true, dependent: :delete_all
+  has_many :purchases, dependent: :nullify
 
   attribute :quantity, LocalizedDecimal.new(precision: 18, scale: 8)
   attribute :price, LocalizedDecimal.new(precision: 18, scale: 8)

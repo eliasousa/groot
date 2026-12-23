@@ -1,0 +1,58 @@
+<%# locals: (contribution:, portfolio:) %>
+<section class="space-y-3" aria-labelledby="suggestion">
+  <div>
+    <h2 id="suggestion" class="text-xl font-semibold"><%= contribution.purchases.any? ? t(".title") : t(".nothing") %></h2>
+    <p class="text-sm <%= portfolio.dollar_rate_error ? "text-warning-ink" : "text-ink-muted" %>"><%= prices_status(portfolio) %></p>
+  </div>
+
+  <% contribution.notices.each do |notice| %>
+    <p class="flex items-start gap-2 rounded-lg border border-warning-line bg-warning-soft p-3 text-base text-warning-ink">
+      <%= lucide_icon("triangle-alert", class: "mt-0.5 size-5 shrink-0", "aria-hidden": true) %><span><%= notice_text(notice) %></span>
+    </p>
+  <% end %>
+
+  <div class="rounded-lg border border-line bg-surface shadow-xs">
+    <% if contribution.purchases.any? %>
+      <table class="w-full text-base">
+        <thead class="text-left text-sm text-ink-muted">
+          <tr class="border-b border-line">
+            <th scope="col" class="px-4 py-3 font-semibold sm:px-6"><%= t(".holding") %></th>
+            <th scope="col" class="px-2 py-3 text-right font-semibold"><%= Holding.human_attribute_name(:quantity) %></th>
+            <th scope="col" class="px-4 py-3 text-right font-semibold sm:px-6"><%= t(".cost") %></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line">
+          <% contribution.purchases.each do |purchase| %>
+            <tr>
+              <th scope="row" class="px-4 py-3 text-left font-semibold sm:px-6">
+                <%= purchase.name %>
+                <span class="block text-sm font-normal text-ink-muted"><%= purchase.asset_class.name %> · <%= t("portfolios.holding.score", score: purchase.holding.score) %></span>
+              </th>
+              <td class="px-2 py-3 text-right tabular-nums"><%= purchase_quantity(purchase) %></td>
+              <td class="px-4 py-3 text-right font-semibold whitespace-nowrap tabular-nums sm:px-6"><%= money(purchase.cost) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
+    <dl class="flex flex-wrap justify-end gap-x-6 gap-y-1 border-line px-4 py-3 text-base not-first:border-t sm:px-6">
+      <div class="flex gap-2">
+        <dt class="text-ink-muted"><%= t(".total") %></dt>
+        <dd class="font-semibold tabular-nums"><%= money(contribution.total) %></dd>
+      </div>
+      <div class="flex gap-2">
+        <dt class="text-ink-muted"><%= t(".leftover") %></dt>
+        <dd class="font-semibold tabular-nums"><%= money(contribution.leftover) %></dd>
+      </div>
+    </dl>
+  </div>
+</section>
+
+<% if contribution.purchases.any? %>
+  <section class="space-y-3" aria-labelledby="after">
+    <h2 id="after" class="text-xl font-semibold"><%= t(".after") %></h2>
+    <div class="rounded-lg border border-line bg-surface p-4 shadow-xs sm:p-6">
+      <%= render "portfolios/allocation", portfolio:, percentages: contribution.percentages_after %>
+    </div>
+  </section>
+<% end %>

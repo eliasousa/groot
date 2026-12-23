@@ -31,6 +31,7 @@ module ApplicationHelper
   def nav_items
     [
       [:portfolio, root_path, %w[portfolios holdings]],
+      [:contribution, new_contribution_path, %w[contributions]],
       [:goals, goals_path, %w[goals]],
       [:questions, questions_path, %w[questions]]
     ].map { |name, path, controllers| [name, path, controllers.include?(controller_name)] }

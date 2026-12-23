@@ -1,0 +1,10 @@
+<% content_for :title, t(".title") %>
+
+<%= render "shared/page_title", title: t(".title"), subtitle: t(".subtitle") %>
+
+<% if @portfolio.goals_set? %>
+  <%= render "form", contribution: @contribution %>
+  <%= render "suggestion", contribution: @contribution, portfolio: @portfolio if @contribution.suggested? %>
+<% else %>
+  <%= render "shared/no_goals" %>
+<% end %>

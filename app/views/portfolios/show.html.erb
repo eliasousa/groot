@@ -24,10 +24,7 @@
         </div>
       </section>
     <% else %>
-      <section class="flex flex-col gap-3 rounded-lg border border-info-line bg-info-soft p-4 text-info-ink sm:flex-row sm:items-center sm:justify-between">
-        <p class="text-base"><%= t(".no_goals") %></p>
-        <%= link_to t(".set_goals"), goals_path, class: "#{button_classes(:secondary)} shrink-0" %>
-      </section>
+      <%= render "shared/no_goals" %>
     <% end %>
     <%= render "form", portfolio: @portfolio %>
   </div>
