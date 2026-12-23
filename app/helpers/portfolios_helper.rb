@@ -20,4 +20,29 @@ module PortfoliosHelper
     updated_at = holding.price_updated_at
     [t("portfolios.holding.unknown"), (t("portfolios.holding.price_from", time: l(updated_at, format: :short)) if updated_at)].compact.join(" ")
   end
+
+  # A holding in one line of text, with what an import is changing in it.
+  def import_line(holding)
+    [holding.name, holding.institution.presence, import_worth(holding), import_was(holding)].compact.join(" · ")
+  end
+
+  private
+
+  def import_worth(holding)
+    return money(holding.value) if holding.fixed_income?
+
+    quantity = number(holding.quantity)
+    return "#{quantity} · #{t(holding.missing_for_price, scope: "portfolios.holding.missing")}" unless holding.value
+
+    "#{quantity} × #{price(holding)} = #{money(holding.value)}"
+  end
+
+  def import_was(holding)
+    return if holding.new_record? || !holding.changed?
+
+    values = holding.changes.map do |name, (before, _)|
+      "#{Holding.human_attribute_name(name).downcase} #{before ? number(before) : "–"}"
+    end
+    t("portfolios.import.was", values: values.join(", "))
+  end
 end

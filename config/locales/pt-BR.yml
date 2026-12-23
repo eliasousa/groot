@@ -72,6 +72,21 @@ pt-BR:
       missing:
         price: Falta o preço
         dollar_rate: Falta o dólar
+    import:
+      added: novo
+      changed: alterado
+      unchanged: igual
+      not_mentioned: não citado
+      was: "antes: %{values}"
+      total: Total
+      dollar_rate: Dólar
+      saved: Carteira gravada.
+      errors:
+        asset_class: "classe desconhecida. Use uma destas: %{accepted}."
+        fields: "campo desconhecido. Esta classe aceita: %{accepted}."
+        numbers: "quantity, price e amount precisam ser números do JSON, sem aspas."
+        repeated: "aparece mais de uma vez. Junte em um item só."
+        missing: "é novo na carteira e precisa de %{field}."
     update:
       updated: Carteira atualizada.
       not_updated: Nada foi salvo. Corrija os campos destacados.

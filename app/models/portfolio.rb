@@ -15,6 +15,11 @@ class Portfolio < ApplicationRecord
     first || create!
   end
 
+  # Reads what `Portfolio::Import` takes, in JSON. Nothing is saved until it is told to.
+  def import(json)
+    Import.new(self, JSON.parse(json, decimal_class: BigDecimal))
+  end
+
   # Whether the prices could be fetched.
   def update_prices
     PriceUpdate.new(self).run

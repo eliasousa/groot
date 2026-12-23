@@ -1,0 +1,13 @@
+<%# locals: (import:) -%>
+<%- portfolio = import.portfolio -%>
+<%- portfolio.holdings_by_class.each do |asset_class, holdings| -%>
+<%= asset_class.name %>: <%= money(portfolio.value_of(holdings)) %>
+<%- holdings.each do |holding| -%>
+  <%= t(".#{import.status_of(holding)}").ljust(12) %><%= import_line(holding) %>
+<%- end -%>
+
+<%- end -%>
+<%= t(".total") %>: <%= money(portfolio.value) %>
+<%- if portfolio.dollar_rate -%>
+<%= t(".dollar_rate") %>: R$ <%= number(portfolio.dollar_rate, decimals: 2) %>
+<%- end -%>
