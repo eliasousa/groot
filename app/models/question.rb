@@ -19,6 +19,6 @@ class Question < ApplicationRecord
   def self.defaults
     QUESTIONNAIRES.flat_map do |questionnaire|
       I18n.t(questionnaire, scope: :questions_to_start_with).map { { questionnaire:, **it } }
-    end
+    end.each_with_index.map { |question, default_number| { default_number:, **question } }
   end
 end

@@ -57,9 +57,7 @@ class Portfolio < ApplicationRecord
   def restore_default_questions
     transaction do
       questions.where(default_number: nil).destroy_all
-      Question.defaults.each_with_index do |question, default_number|
-        questions.find_or_initialize_by(default_number:).update!(question)
-      end
+      questions.upsert_all(Question.defaults, unique_by: %i[portfolio_id default_number])
     end
     questions.reset
   end
