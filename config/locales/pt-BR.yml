@@ -130,7 +130,11 @@ pt-BR:
       title: Carteira
       updating_prices: Atualizando os preços…
       allocation: Atual e meta
-      import: Importar backup do protótipo
+      backup:
+        title: Backup
+        text: Um arquivo com tudo o que está no app.
+        download: Baixar backup
+        restore: Restaurar backup
       add: Adicionar ativo
       empty:
         title: Sua carteira está vazia
@@ -202,16 +206,8 @@ pt-BR:
       destroyed: Aporte desfeito. As compras saíram da carteira.
     new:
       title: Aporte
-      subtitle: Calcular não muda nada na carteira.
+      subtitle: O valor é dividido entre as classes abaixo da meta e, dentro delas, entre os ativos abaixo do ideal. Calcular não muda nada na carteira.
     form:
-      mode: Como dividir
-      modes:
-        auvp:
-          name: Regra da AUVP
-          text: Começa pela classe em que falta mais dinheiro e compra só o ativo de maior nota dela. Quando a classe chega à meta, passa para a próxima.
-        proportional:
-          name: Proporcional
-          text: Divide entre as classes abaixo da meta e, dentro delas, entre os ativos abaixo do ideal.
       calculate: Calcular
       calculating: Calculando…
     suggestion:
@@ -275,16 +271,16 @@ pt-BR:
 
   backups:
     new:
-      title: Importar backup
-      subtitle: O arquivo que o protótipo do diagrama exporta.
-      file: Arquivo .json
-      confirm: "Importar substitui tudo o que está no app: ativos, notas, metas, perguntas e histórico. Continuar?"
-      import: Importar
-      importing: Importando…
+      title: Restaurar backup
+      subtitle: "O backup substitui tudo o que está no app: ativos, notas, metas, perguntas e histórico. Para poder voltar atrás, baixe antes um backup do que está aqui."
+      file: Arquivo de backup
+      confirm: "Substituir tudo o que está no app pelo que está neste arquivo?"
+      restore: Restaurar
+      restoring: Restaurando…
       cancel: Cancelar
     create:
-      created: Backup importado.
-      invalid: Esse arquivo não é um backup válido do protótipo. Nada foi alterado.
+      created: Backup restaurado.
+      invalid: Esse arquivo não é um backup do Groot, está danificado ou veio de uma versão mais nova do app. Nada foi alterado.
 
   prices:
     update:

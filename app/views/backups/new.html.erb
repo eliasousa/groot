@@ -8,11 +8,11 @@
                 data: { turbo_confirm: t(".confirm") } do |form| %>
     <div class="space-y-1.5">
       <%= form.label :file, t(".file"), class: "block text-sm font-semibold text-ink" %>
-      <%= form.file_field :file, accept: ".json,application/json", required: true,
+      <%= form.file_field :file, required: true,
                                  class: "block w-full min-h-touch text-base text-ink file:mr-3 file:min-h-touch file:cursor-pointer file:rounded-md file:border file:border-solid file:border-line-strong file:bg-surface file:px-4 file:font-semibold file:text-ink hover:file:bg-surface-hover" %>
     </div>
     <div class="flex flex-col gap-2 sm:flex-row-reverse">
-      <%= form.button t(".import"), name: nil, class: button_classes, data: { turbo_submits_with: t(".importing") } %>
+      <%= form.button t(".restore"), name: nil, class: button_classes(:danger), data: { turbo_submits_with: t(".restoring") } %>
       <%= link_to t(".cancel"), root_path, class: button_classes(:secondary) %>
     </div>
   <% end %>

@@ -1,11 +1,15 @@
 # frozen_string_literal: true
 
 class BackupsController < ApplicationController
+  def show
+    send_data Portfolio.backup, filename: "groot-#{Date.current}.json.gz", type: "application/gzip"
+  end
+
   def new
   end
 
   def create
-    if params[:file].respond_to?(:read) && current_portfolio.restore_backup(params[:file].read)
+    if params[:file].respond_to?(:read) && Portfolio.restore(params[:file].read)
       redirect_to root_path, notice: t(".created"), status: :see_other
     else
       flash.now[:alert] = t(".invalid")

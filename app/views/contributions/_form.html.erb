@@ -5,21 +5,6 @@
     <%= render "shared/number_field", form:, name: :amount, prefix: "R$", decimals: 2, options: { autofocus: !contribution.suggested? } %>
   </div>
 
-  <fieldset>
-    <legend class="text-sm font-semibold text-ink"><%= t(".mode") %></legend>
-    <div class="mt-1.5 grid gap-3 sm:grid-cols-2">
-      <% Contribution::MODES.each do |mode| %>
-        <label class="flex cursor-pointer items-start gap-3 rounded-md border border-line-strong p-3 hover:bg-surface-hover has-checked:border-primary has-checked:bg-primary-soft">
-          <%= form.radio_button :mode, mode, class: "mt-0.5 size-5 shrink-0 cursor-pointer accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" %>
-          <span>
-            <span class="block text-base font-semibold text-ink"><%= t(".modes.#{mode}.name") %></span>
-            <span class="block text-sm text-ink-muted"><%= t(".modes.#{mode}.text") %></span>
-          </span>
-        </label>
-      <% end %>
-    </div>
-  </fieldset>
-
   <label class="flex min-h-touch cursor-pointer items-start gap-3 rounded-md py-2.5">
     <%= form.checkbox :accept_empty, class: "mt-0.5 size-5 shrink-0 cursor-pointer rounded-xs accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" %>
     <span class="text-base text-ink"><%= Contribution.human_attribute_name(:accept_empty) %></span>

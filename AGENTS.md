@@ -16,7 +16,7 @@ bin/ci                                   # every gate
 docker compose up -d --build             # the self-hosted app; its data stays in a volume, apart from storage/
 ```
 
-`storage/development.sqlite3` holds the owner's real portfolio. Never reset, seed or experiment on it: point `DATABASE_URL=sqlite3:<path>` at a throwaway file to try things out.
+The owner's real portfolio is in the `groot_storage` Docker volume, and the `storage/before-*` files are backups of it. Never reset, seed or experiment on them, and never run `docker compose down -v`: `storage/development.sqlite3` is there to try things out. While the container is up it has port 4100, so develop on another one: `PORT=4101 bin/dev`.
 
 ## Quality gates (`bin/ci`)
 

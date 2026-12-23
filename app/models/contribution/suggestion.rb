@@ -24,7 +24,7 @@ class Contribution::Suggestion
     @notices = []
     @targets = targets.sort_by { -it.gap }
 
-    contribution.mode == "auvp" ? buy_the_best_of_each_class : buy_in_proportion
+    buy_in_proportion
   end
 
   def purchases
@@ -44,16 +44,6 @@ class Contribution::Suggestion
       next notify(:nobody, asset_class, holdings) if able.empty?
 
       Target.new(asset_class:, goal:, gap:, holdings: able)
-    end
-  end
-
-  # From the class that lacks the most, only the holding with the best score, until the class is there.
-  def buy_the_best_of_each_class
-    @targets.each do |target|
-      break if @left < CENT
-
-      best = target.holdings.max_by { [it.score, @portfolio.ideal_percentage_of(it).to_r * @total_after / 100 - it.value.to_r] }
-      notify(:unit_too_expensive, target.asset_class) if buy(best, target.gap).zero?
     end
   end
 

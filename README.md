@@ -28,10 +28,7 @@ Open <http://localhost:4100>. The first build takes a few minutes. After that, G
 
 Next month, start from step 4.
 
-There are two ways to split the money, and you choose one in *Aporte*:
-
-- **Regra da AUVP** starts with the class that lacks the most money and buys only its best scored holding. When that class reaches its goal, it moves on to the next.
-- **Proporcional** splits the money among all the classes below their goals and, inside each one, among the holdings that lack the most.
+Groot splits the money among all the classes below their goals and, inside each one, among the holdings below their ideal share. The more one lacks, the more it gets.
 
 ### Fill it from a screenshot or a statement
 
@@ -41,25 +38,11 @@ With [Claude Code](https://claude.com/claude-code) open in this folder, type `/f
 
 Everything stays on your machine, in a Docker volume. Only the tickers leave it, to fetch prices from Yahoo Finance.
 
-### Back up
+### Back up and restore
 
-```sh
-docker compose stop
-docker compose cp app:/rails/storage ./groot-backup
-docker compose start
-```
+At the end of *Carteira*, choose *Baixar backup* to download everything in the app as one small file. Keep it somewhere safe.
 
-Keep the `groot-backup` folder somewhere safe. If it already exists, rename it before making another one.
-
-### Restore
-
-This replaces the portfolio in the app with the one in `groot-backup`:
-
-```sh
-docker compose stop
-docker compose run --rm --user root -v ./groot-backup:/backup app sh -c 'test -f /backup/production.sqlite3 && rm -f storage/* && cp /backup/* storage && chown rails:rails storage/*'
-docker compose start
-```
+To put it back, on this machine or on another one, choose *Restaurar backup* and pick the file. It **replaces everything** in the app, and asks before doing it.
 
 ### Update
 
@@ -76,9 +59,28 @@ docker compose up -d --build
 
 ## Open it from your phone or another computer
 
-Groot has no login: whoever reaches the address can see and change your portfolio. That is why it only answers on the machine it runs on. Open it only to a network you trust, such as your home or a private network like [Tailscale](https://tailscale.com), and never to the internet.
+Groot has no login: whoever reaches the address can see and change your portfolio. That is why it only answers on the machine it runs on. Open it only to a network you trust, and never to the internet.
 
-Create a file called `.env` in this folder with the machine's address on that network:
+### With Tailscale
+
+[Tailscale](https://tailscale.com) puts your devices in a private network, wherever they are. Create a file called `.env` in this folder with the machine's name in it:
+
+```sh
+GROOT_HOSTS=my-server.example.ts.net
+```
+
+Then restart Groot and let Tailscale forward the port:
+
+```sh
+docker compose up -d
+tailscale serve --bg --tcp 4100 tcp://127.0.0.1:4100
+```
+
+Open `http://my-server.example.ts.net:4100` on any of your devices. It keeps working after a reboot. To undo it, run `tailscale serve --tcp=4100 off`.
+
+### On your home network
+
+Create a file called `.env` in this folder with the machine's address, which has to be a fixed one:
 
 ```sh
 GROOT_BIND=192.168.0.10
@@ -90,7 +92,7 @@ Run `docker compose up -d` again and open `http://192.168.0.10:4100` on the othe
 
 ## Develop
 
-You need Ruby 4.0.10. `bin/setup` installs the rest, prepares the database and opens the app at <http://localhost:4100>. After the first time, `bin/dev` is enough. This portfolio is in `storage/development.sqlite3`, apart from the one in Docker.
+You need Ruby 4.0.10. `bin/setup` installs the rest, prepares the database and opens the app at <http://localhost:4100>. After the first time, `bin/dev` is enough. This portfolio is in `storage/development.sqlite3`, apart from the one in Docker. If that one is running, use another port: `PORT=4101 bin/dev`.
 
 `bin/ci` runs the linters, the security checks and the tests, with 100% coverage. The conventions are in [AGENTS.md](AGENTS.md) and the scope is in [docs/requirements.md](docs/requirements.md), in Portuguese.
 

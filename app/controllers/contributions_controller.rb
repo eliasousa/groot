@@ -34,6 +34,6 @@ class ContributionsController < ApplicationController
   end
 
   def contribution_params
-    params.expect(contribution: %i[amount mode accept_empty])
+    params.expect(contribution: %i[amount accept_empty])
   end
 end

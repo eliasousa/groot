@@ -37,5 +37,5 @@
 !/app/assets/builds/.keep
 coverage
 
-# Copies of the self-hosted portfolio, made as README.md says.
-/groot-backup*
+# Backups downloaded from the app.
+/groot-*.json.gz

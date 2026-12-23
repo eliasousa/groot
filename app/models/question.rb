@@ -15,7 +15,7 @@ class Question < ApplicationRecord
   validates :questionnaire, inclusion: { in: QUESTIONNAIRES }
   validates :criterion, :text, presence: true
 
-  # In the order of the prototype, whose backups call them p0 to p16.
+  # Their place in the list is what tells them apart when they are brought back.
   def self.defaults
     QUESTIONNAIRES.flat_map do |questionnaire|
       I18n.t(questionnaire, scope: :questions_to_start_with).map { { questionnaire:, **it } }

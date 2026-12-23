@@ -2,8 +2,6 @@
 
 # Money to invest: how much, and what to buy with it. Once recorded, what it bought is in the portfolio.
 class Contribution < ApplicationRecord
-  MODES = %w[auvp proportional].freeze
-
   belongs_to :portfolio
   has_many :purchases, dependent: :delete_all, inverse_of: :contribution
 
@@ -12,7 +10,6 @@ class Contribution < ApplicationRecord
   has_secure_token
 
   validates :amount, presence: { if: -> { amount_before_type_cast.blank? } }, written_number: { positive: true }
-  validates :mode, inclusion: { in: MODES }
   validates :token, uniqueness: true
 
   def self.verifier
@@ -28,7 +25,7 @@ class Contribution < ApplicationRecord
   # The suggestion on the screen in a form that comes back exactly as it went, whatever the prices do meanwhile.
   def seal
     self.class.verifier.generate(
-      as_json(only: %i[token amount mode accept_empty]).merge(
+      as_json(only: %i[token amount accept_empty]).merge(
         "purchases" => purchases.map { it.as_json(only: %i[holding_id asset_class_key name quantity cost]) }
       )
     )

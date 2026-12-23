@@ -39,4 +39,17 @@
   </section>
 <% end %>
 
-<p><%= link_to t(".import"), new_backup_path, class: button_classes(:ghost) %></p>
+<section class="flex flex-col gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between" aria-labelledby="backup">
+  <div>
+    <h2 id="backup" class="text-lg font-semibold"><%= t(".backup.title") %></h2>
+    <p class="text-base text-ink-muted"><%= t(".backup.text") %></p>
+  </div>
+  <div class="flex shrink-0 flex-col gap-2 sm:flex-row">
+    <%= link_to backup_path, class: button_classes(:secondary), data: { turbo: false } do %>
+      <%= lucide_icon("download", class: "size-5", "aria-hidden": true) %><%= t(".backup.download") %>
+    <% end %>
+    <%= link_to new_backup_path, class: button_classes(:secondary) do %>
+      <%= lucide_icon("upload", class: "size-5", "aria-hidden": true) %><%= t(".backup.restore") %>
+    <% end %>
+  </div>
+</section>

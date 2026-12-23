@@ -9,6 +9,6 @@ Rails.application.routes.draw do
   resources :contributions, only: %i[index new create destroy]
   resources :questions, except: :show
   resource :default_questions, only: :create
-  resource :backup, only: %i[new create]
+  resource :backup, only: %i[show new create]
   resources :holdings, except: %i[index show]
 end

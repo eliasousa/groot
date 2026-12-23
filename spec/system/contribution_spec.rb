@@ -11,7 +11,6 @@ RSpec.describe "Making a contribution" do
     visit root_path
     click_link "Aporte"
     fill_in "Quanto vai aportar", with: "5.000"
-    choose "Proporcional"
     click_button "Calcular"
 
     expect(page).to have_css("tr", text: /LOGI11.*16.*R\$ 2\.400,00/m)

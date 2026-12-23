@@ -11,7 +11,7 @@ Quem investe todo mês precisa decidir em quais ativos colocar a quantia. Pelo m
 1. **Carteira** — feita
 2. **Preços automáticos** — feita
 3. **Notas e metas** — feita
-4. **Importar o backup do protótipo** — feita
+4. **Backup e restauração** — feita
 5. **Onde aportar** — feita
 6. **Registrar o aporte, histórico e desfazer** — feita
 
@@ -48,15 +48,13 @@ Informado o valor, o app diz o que comprar, quanto de cada, quanto sobra e como 
 
 **Quanto falta em cada classe:** a meta aplicada à carteira já somada ao aporte, menos o que a classe vale hoje.
 
-**Modo AUVP, o padrão:** começa pela classe em que falta mais dinheiro e compra só o ativo de maior nota dela. Em empate, o mais distante do ideal. Quando a classe chega à meta, passa para a próxima, até o dinheiro acabar.
-
-**Modo proporcional:**
+**Como divide:** na proporção do que falta. É o que mais se aproxima do resultado da ferramenta da AUVP, conferido com uma carteira real em 23/12/2026.
 
 - Divide o aporte entre as classes abaixo da meta, na proporção do que falta em cada uma.
 - Dentro de cada classe, divide entre os ativos abaixo do ideal, também na proporção do que falta. Aqui, só os ativos que podem receber aporte contam no ideal.
 - Com o que sobrar do arredondamento, compra mais uma unidade de quem está mais longe do ideal, desde que o preço caiba na sobra e não passe do dobro do que falta para aquele ativo.
 
-**Nos dois modos:**
+**Limites:**
 
 - Ações nacionais e fundos imobiliários são comprados em unidades inteiras. Ações internacionais e REITs aceitam até 4 casas decimais; cripto, até 8.
 - O total nunca passa do aporte. O que não couber aparece como sobra.
@@ -82,23 +80,23 @@ Dólar a R$ 5,40. Metas: ações nacionais 25%, ações internacionais 15%, fund
 
 Um aporte de R$ 5.000,00 deve dar:
 
-| Compra | Modo AUVP | Modo proporcional |
-|---|---|---|
-| LOGI11 | 17 = R$ 2.550,00 | 16 = R$ 2.400,00 |
-| ACAO3 | 27 = R$ 1.080,00 | 28 = R$ 1.120,00 |
-| TECH | 0,6641 = R$ 717,23 | 0,6641 = R$ 717,23 |
-| REIT | 0,8656 = R$ 257,09 | 0,8656 = R$ 257,09 |
-| Tesouro | R$ 234,60 | R$ 234,60 |
-| SHOP11 | – | 2 = R$ 200,00 |
-| BTC | 0,0000782 = R$ 39,10 | 0,0000782 = R$ 39,10 |
-| **Sobra** | **R$ 121,98** | **R$ 31,98** |
+| Compra | Valor |
+|---|---|
+| LOGI11 | 16 = R$ 2.400,00 |
+| ACAO3 | 28 = R$ 1.120,00 |
+| TECH | 0,6641 = R$ 717,23 |
+| REIT | 0,8656 = R$ 257,09 |
+| Tesouro | R$ 234,60 |
+| SHOP11 | 2 = R$ 200,00 |
+| BTC | 0,0000782 = R$ 39,10 |
+| **Sobra** | **R$ 31,98** |
 
 Se o resultado divergir, mostrar a conta em vez de mudar o esperado.
 
 ### O que o exemplo e o protótipo esclarecem
 
 - A compra extra com a sobra vale só para o que se compra em unidades inteiras. Com frações, TECH receberia mais 0,0001 e a tabela não fecharia.
-- No modo proporcional, a parte de uma classe em que ninguém pode receber vai para as outras, até a meta de cada uma. O protótipo passava da meta na compra da sobra; aqui, o que passa das metas fica como sobra.
+- A parte de uma classe em que ninguém pode receber vai para as outras, até a meta de cada uma. O protótipo passava da meta na compra da sobra; aqui, o que passa das metas fica como sobra.
 
 ## Registrar o aporte
 
@@ -113,18 +111,12 @@ Se o resultado divergir, mostrar a conta em vez de mudar o esperado.
 - A tela diz de quando são os preços. Se algum não atualizar, o app mantém o anterior e diz qual e por quê.
 - O preço de um ativo pode ser informado à mão. Ele continua valendo, marcado como manual, até ser apagado.
 
-## Importar do protótipo
+## Backup
 
-O backup exportado pelo protótipo substitui a carteira, com confirmação. Um arquivo inválido não altera nada.
-
-O arquivo é um JSON:
-
-- `v`: sempre `1`. `dolar`: número. `modo`: `auvp` ou `prop`. `zerados`: inclui ativos de quantidade zero.
-- `metas`: percentual por classe. As chaves são `acoes_br`, `acoes_int`, `fiis`, `reits`, `cripto`, `rf` e `rf_int`.
-- `perguntas`: lista de `{id, diag, criterio, texto}`, com `diag` igual a `acoes` ou `fiis`. As padrão têm os ids `p0` a `p16`, na ordem abaixo.
-- `ativos`: lista de `{id, classe, nome, local, qtd, preco, valor, forca, pausado, resp}`. `preco` está na moeda da classe, `valor` é o da renda fixa, `forca` é a nota digitada e `resp` liga o id da pergunta a `s` ou `n`. Campos vazios podem faltar.
-- `historico`: lista de `{data, total, itens: [{nome, valor, qtd}]}`, da mais antiga para a mais nova.
-- `ex`, `cotadoEm` e `falhas` podem vir junto. `ex` marca a carteira de exemplo.
+- Baixar, num arquivo só, tudo o que está no app: ativos, notas, metas, perguntas, respostas e histórico.
+- Restaurar um desses arquivos substitui tudo, com confirmação. O que volta é exatamente o que foi salvo.
+- Um arquivo inválido, danificado ou de uma versão mais nova do app não altera nada. Um de versão mais antiga continua servindo.
+- O arquivo é um JSON compactado com gzip: `app` é sempre `groot`, `version` é a do banco de dados e `tables` tem as linhas de cada tabela.
 
 ## Perguntas padrão
 

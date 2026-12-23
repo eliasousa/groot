@@ -1,7 +1,7 @@
 # The image must never carry the owner's portfolio or keys.
 /storage/*
 !/storage/.keep
-/groot-backup*
+/groot-*.json.gz
 /config/*.key
 /.env*
 

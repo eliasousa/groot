@@ -22,12 +22,12 @@ RSpec.describe "Contributions" do
         portfolio.update!(prices_checked_at: Time.current)
       end
 
-      def suggest(**params) = get(new_contribution_path, params: { contribution: { mode: "auvp", **params } })
+      def suggest(**params) = get(new_contribution_path, params: { contribution: params })
 
       it "asks for the amount" do
         get new_contribution_path
 
-        expect(page.css("main input[type=radio][checked]").map { it["value"] }).to eq(["auvp"])
+        expect(page.at_css("#contribution_amount")["value"]).to be_nil
         expect(text).not_to include("O que comprar")
       end
 
@@ -35,9 +35,9 @@ RSpec.describe "Contributions" do
         suggest(amount: "5.000")
 
         rows = page.css("main tbody tr").map { it.text.squish }
-        expect(rows.first).to eq("LOGI11 Fundos imobiliários · Nota 4 17 R$ 2.550,00")
+        expect(rows.first).to eq("LOGI11 Fundos imobiliários · Nota 4 16 R$ 2.400,00")
         expect(rows).to include("Tesouro Renda fixa · Nota 10 – R$ 234,60")
-        expect(text).to include("Total R$ 4.878,02", "Sobra R$ 121,98", "Como a carteira fica")
+        expect(text).to include("Total R$ 4.968,02", "Sobra R$ 31,98", "Como a carteira fica")
         expect(page.at_css("#contribution_amount")["value"]).to eq("5.000,00")
         expect(portfolio.contributions).to be_empty
       end
@@ -45,6 +45,7 @@ RSpec.describe "Contributions" do
       it "explains the classes that got nothing" do
         portfolio.holdings.find_by!(name: "TECH").update!(paused: true, quantity: 1)
         portfolio.holdings.find_by!(name: "REIT").destroy!
+        portfolio.holdings.find_by!(name: "SHOP11").update!(paused: true)
         portfolio.holdings.find_by!(name: "LOGI11").update!(manual_price: "9.000", quantity: "0,1")
 
         suggest(amount: "1.000")
@@ -92,7 +93,7 @@ RSpec.describe "Contributions" do
     before { create_worked_example(portfolio) }
 
     let(:suggestion) do
-      portfolio.contributions.build(amount: "5.000", mode: "auvp").tap(&:suggest)
+      portfolio.contributions.build(amount: "5.000").tap(&:suggest)
     end
     let(:seal) { suggestion.seal }
 
@@ -106,20 +107,20 @@ RSpec.describe "Contributions" do
 
       expect(response).to redirect_to(contributions_path)
       expect(flash[:notice]).to eq("Aporte registrado. As compras já estão na carteira.")
-      expect(holding("LOGI11").quantity).to eq(37)
+      expect(holding("LOGI11").quantity).to eq(36)
       expect(holding("TECH").quantity).to eq(BigDecimal("5.6641"))
       expect(holding("Tesouro").amount).to eq(BigDecimal("12234.6"))
 
       get contributions_path
       text = page.at_css("main").text.squish
-      expect(text).to include(I18n.l(Date.current, format: :long), "R$ 4.878,02", "LOGI11 · 17 R$ 2.550,00", "Tesouro R$ 234,60")
+      expect(text).to include(I18n.l(Date.current, format: :long), "R$ 4.968,02", "LOGI11 · 16 R$ 2.400,00", "Tesouro R$ 234,60")
     end
 
     it "doesn't record the same one twice" do
       2.times { post contributions_path, params: { seal: } }
 
       expect(flash[:alert]).to eq("Este aporte já estava registrado.")
-      expect(holding("LOGI11").quantity).to eq(37)
+      expect(holding("LOGI11").quantity).to eq(36)
       expect(Contribution.count).to eq(1)
     end
 
@@ -177,16 +178,16 @@ RSpec.describe "Contributions" do
         delete contribution_path(contribution)
 
         expect(flash[:alert]).to eq("Só o último aporte pode ser desfeito.")
-        expect(holding("LOGI11").quantity).to eq(37)
+        expect(holding("LOGI11").quantity).to eq(36)
       end
 
       it "refuses to take out more than there is" do
-        holding("LOGI11").update!(quantity: 16)
+        holding("LOGI11").update!(quantity: 15)
 
         delete contribution_path(contribution)
 
         expect(flash[:alert]).to include("a carteira tem menos de LOGI11 do que este aporte comprou")
-        expect(holding("ACAO3").quantity).to eq(127)
+        expect(holding("ACAO3").quantity).to eq(128)
         expect(Contribution.count).to eq(1)
       end
     end

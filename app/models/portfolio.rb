@@ -24,14 +24,19 @@ class Portfolio < ApplicationRecord
     first || create!
   end
 
+  # A file with everything in the app.
+  def self.backup
+    Backup.write
+  end
+
+  # Whether it was a good backup, which then takes the place of everything.
+  def self.restore(data)
+    Backup.new(data).restore
+  end
+
   # Reads what `Portfolio::Import` takes, in JSON. Nothing is saved until it is told to.
   def import(json)
     Import.new(self, JSON.parse(json, decimal_class: BigDecimal))
-  end
-
-  # Whether it was a valid backup of the prototype, which then takes the place of everything.
-  def restore_backup(json)
-    Backup.new(self, json).restore
   end
 
   # Whether the prices could be fetched.

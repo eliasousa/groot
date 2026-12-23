@@ -3,90 +3,83 @@
 require "rails_helper"
 
 RSpec.describe Portfolio::Backup do
-  let(:portfolio) { create(:portfolio) }
-  let(:backup) do
-    defaults = Question.defaults.map do |question|
-      {
-        id: "p#{question[:default_number]}", diag: question[:questionnaire] == "stocks" ? "acoes" : "fiis",
-        criterio: question[:criterion], texto: question[:text]
-      }
-    end
-    {
-      v: 1, dolar: 5.4, modo: "prop", zerados: true, ex: true, cotadoEm: nil, falhas: [],
-      metas: { acoes_br: 40, acoes_int: 0, fiis: 0, reits: 0, cripto: 0, rf: 60, rf_int: 0 },
-      perguntas: defaults + [{ id: "a1b2", diag: "acoes", criterio: "Minha", texto: "É boa?" }],
-      ativos: [
-        { id: "x1", classe: "acoes_br", nome: "ACAO3", qtd: 100, preco: 40.5, forca: 10, resp: { p0: "s", p1: "n", a1b2: "s", gone: "s" } },
-        { id: "x2", classe: "rf", nome: "Tesouro", local: "Banco A", valor: 12_000.5, forca: 10, pausado: true, resp: {} },
-        { id: "x3", classe: "cripto", nome: "BTC", forca: -2 }
-      ],
-      historico: [
-        {
-          data: "2026-11-05T12:00:00.000Z", total: 150.25,
-          itens: [{ nome: "ACAO3", valor: 81, qtd: 2 }, { nome: "Tesouro", valor: 50, qtd: 0 }, { nome: "SAIU3", valor: 19.25, qtd: 1 }]
-        }
-      ]
-    }
+  let(:portfolio) { create_worked_example(Portfolio.current) }
+
+  # Every row of every table, as the database has it.
+  def everything
+    described_class::MODELS.to_h { [it.table_name, it.lease_connection.select_all("SELECT * FROM #{it.table_name}").to_a] }
   end
 
-  def restore(data = backup) = portfolio.restore_backup(data.is_a?(String) ? data : data.to_json)
+  def content(backup) = JSON.parse(Zlib.gunzip(backup))
 
-  it "takes the place of the portfolio" do
-    create(:holding, portfolio:, name: "VELHA3")
-    portfolio.contributions.create!(amount: 10)
-
-    expect(restore).to be(true)
-
-    portfolio.reload
-    expect(portfolio).to have_attributes(dollar_rate: BigDecimal("5.4"), national_stocks_goal: 40, fixed_income_goal: 60)
-    stock, bond, crypto = %w[ACAO3 Tesouro BTC].map { |name| portfolio.holdings.find_by!(name:) }
-    expect(portfolio.holdings.count).to eq(3)
-    expect(stock).to have_attributes(quantity: 100, price: BigDecimal("40.5"), score: 1, unanswered: 9, paused: false)
-    expect(bond).to have_attributes(institution: "Banco A", amount: BigDecimal("12000.5"), score: 10, paused: true)
-    expect(crypto).to have_attributes(quantity: 0, price: nil, score: -2)
-    expect(portfolio.questions.map(&:default_number)).to eq([*0..16, nil])
+  before do
+    portfolio.contributions.build(amount: "5.000").tap(&:suggest).record
+    portfolio.holdings.find_by!(name: "SHOP11").destroy!
+    portfolio.holdings.find_by!(name: "BTC").update!(manual_price: "500.000,12345678", paused: true)
+    portfolio.questions.create!(questionnaire: "stocks", criterion: "Cultura", text: "É um lugar “bom” de se trabalhar?")
   end
 
-  it "brings the history, with what is still in the portfolio linked to it" do
-    restore
+  it "puts everything back exactly as it was, in place of what is there" do
+    before = everything
+    backup = Portfolio.backup
 
-    contribution = portfolio.contributions.sole
-    expect(contribution).to have_attributes(total: BigDecimal("150.25"), created_at: Time.utc(2026, 11, 5, 12))
-    expect(contribution.purchases.map { [it.name, it.quantity, it.holding&.name] }).to eq(
-      [["ACAO3", 2, "ACAO3"], ["Tesouro", nil, "Tesouro"], ["SAIU3", 1, nil]]
-    )
-    expect(contribution.undo).to be(true)
-    expect(portfolio.holdings.find_by!(name: "ACAO3").quantity).to eq(98)
+    portfolio.holdings.find_by!(name: "ACAO3").update!(quantity: 1, name: "OUTRA3")
+    portfolio.contributions.last.undo
+    portfolio.restore_default_questions
+    portfolio.update!(national_stocks_goal: 0, fixed_income_goal: 55)
+
+    expect(Portfolio.restore(backup)).to be(true)
+    expect(everything).to eq(before)
+    expect(before.values.map(&:size)).to all(be_positive)
   end
 
-  it "takes goals that don't add up, for the app to ask for them again" do
-    portfolio.update!(national_stocks_goal: 100)
+  it "fills an app that was just installed" do
+    before = everything
+    backup = Portfolio.backup
+    described_class::MODELS.reverse_each(&:delete_all)
 
-    expect(restore(backup.merge(metas: { acoes_br: 30 }, historico: nil))).to be(true)
-    expect(portfolio.reload).to have_attributes(goals_total: 30, goals_set?: false)
+    expect(Portfolio.restore(backup)).to be(true)
+    expect(everything).to eq(before)
   end
 
-  describe "a file that isn't a valid backup" do
-    before { create(:holding, portfolio:, name: "VELHA3") }
+  it "takes a file the browser unzipped" do
+    expect(Portfolio.restore(Zlib.gunzip(Portfolio.backup))).to be(true)
+  end
 
-    def with_holding(**fields) = backup.merge(ativos: [backup[:ativos].first.merge(fields)])
+  it "takes one from an older version, without what is newer and with what is gone" do
+    old = content(Portfolio.backup)
+    old["version"] -= 1
+    old["tables"].delete("purchases")
+    old["tables"]["contributions"].each { it["mode"] = "auvp" }
+    old["tables"]["holdings"].each { it.delete("paused") }
+
+    expect(Portfolio.restore(old.to_json)).to be(true)
+    expect(Purchase.count).to eq(0)
+    expect(Contribution.count).to eq(1)
+    expect(Holding.where(paused: true)).to be_empty
+  end
+
+  describe "a file that isn't a good backup" do
+    def changed = content(Portfolio.backup).tap { yield it, it["tables"] }.to_json
 
     it "changes nothing" do
-      item = { nome: "ACAO3", valor: 1, qtd: 1 }
-      files = [
-        "não é json", "\xFF", "[]", "{}", backup.merge(v: 2), backup.merge(metas: nil), backup.merge(ativos: nil),
-        backup.merge(ativos: ["x"]), backup.merge(perguntas: [{ id: "a b" }]), backup.merge(dolar: "5"),
-        backup.merge(perguntas: [{ id: "p0", diag: "outro", criterio: "a", texto: "b" }]),
-        with_holding(classe: "ouro"), with_holding(nome: nil), with_holding(qtd: -1), with_holding(resp: []),
-        backup.merge(ativos: [backup[:ativos].first, backup[:ativos].first.merge(id: "x9")]),
-        backup.merge(historico: {}), backup.merge(historico: ["x"]), backup.merge(historico: [{ total: 1, data: "ontem", itens: [] }]),
-        backup.merge(historico: [{ total: 1, data: "2026-13-45", itens: [item] }]),
-        backup.merge(historico: [{ total: 1, data: "2026-11-05", itens: ["x"] }])
-      ]
+      backup = Portfolio.backup
+      files = {
+        "empty" => "", "text" => "não é um backup", "image" => "\x89PNG\r\n\xFF\x00".b, "other JSON" => "[]",
+        "another app's" => { app: "outro", version: 1, tables: {} }.to_json,
+        "damaged" => backup.dup.tap { |bytes| bytes.setbyte(bytes.size / 2, bytes.getbyte(bytes.size / 2) ^ 0xFF) },
+        "cut short" => backup[0, backup.size / 2],
+        "from a newer version" => changed { |file, _| file["version"] += 1 },
+        "with no portfolio" => changed { |_, tables| tables.each_value(&:clear) },
+        "with rows that aren't rows" => changed { |_, tables| tables["holdings"] = ["ACAO3"] },
+        "with an unknown class" => changed { |_, tables| tables["holdings"].first["asset_class_key"] = "ouro" },
+        "with an answer to nothing" => changed { |_, tables| tables["questions"].shift },
+        "with a holding without a name" => changed { |_, tables| tables["holdings"].first["name"] = nil }
+      }
+      before = everything
 
-      files.each_with_index { |file, index| expect(restore(file)).to be(false), "file #{index} was taken" }
-      expect(portfolio.reload.holdings.map(&:name)).to eq(["VELHA3"])
-      expect(portfolio.questions.count).to eq(17)
+      files.each { |name, file| expect(Portfolio.restore(file)).to be(false), "the #{name} one was taken" }
+      expect(everything).to eq(before)
     end
   end
 end

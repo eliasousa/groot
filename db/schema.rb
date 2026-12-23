@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_203059) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_212246) do
   create_table "answers", force: :cascade do |t|
     t.integer "holding_id", null: false
     t.integer "question_id", null: false
@@ -24,7 +24,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_203059) do
   create_table "contributions", force: :cascade do |t|
     t.integer "portfolio_id", null: false
     t.decimal "amount", precision: 15, scale: 2, null: false
-    t.string "mode", default: "auvp", null: false
     t.boolean "accept_empty", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
