@@ -36,3 +36,6 @@
 /app/assets/builds/*
 !/app/assets/builds/.keep
 coverage
+
+# Copies of the self-hosted portfolio, made as README.md says.
+/groot-backup*

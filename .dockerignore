@@ -1,0 +1,19 @@
+# The image must never carry the owner's portfolio or keys.
+/storage/*
+!/storage/.keep
+/groot-backup*
+/config/*.key
+/.env*
+
+/.git
+/.bundle
+/log/*
+!/log/.keep
+/tmp/*
+!/tmp/.keep
+/coverage
+/public/assets
+/app/assets/builds/*
+!/app/assets/builds/.keep
+/spec
+/docs

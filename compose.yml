@@ -1,0 +1,15 @@
+services:
+  app:
+    build: .
+    init: true
+    restart: unless-stopped
+    ports:
+      # Groot has no login, so only this machine reaches it unless you say otherwise.
+      - "${GROOT_BIND:-127.0.0.1}:4100:4100"
+    environment:
+      GROOT_HOSTS: ${GROOT_HOSTS:-}
+    volumes:
+      - storage:/rails/storage
+
+volumes:
+  storage:

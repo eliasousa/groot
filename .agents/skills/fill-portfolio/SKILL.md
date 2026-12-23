@@ -5,7 +5,7 @@ description: Fill or update the Groot portfolio from whatever the owner has, be 
 
 # /fill-portfolio: from any source to the portfolio
 
-You read the source; `portfolio:preview` and `portfolio:import` check and save it. Run them from the repo root. This is the owner's real money: a number you can't read or a class you can't tell is a question for them, never a guess.
+You read the source; `portfolio:preview` and `portfolio:import` check and save it. Run them from the repo root; when the owner runs Groot with Docker (`docker compose ps` lists `app`), follow [Docker](#docker) instead. This is the owner's real money: a number you can't read or a class you can't tell is a question for them, never a guess.
 
 ## 1. Read the source
 
@@ -63,3 +63,14 @@ bin/rails portfolio:update_prices
 ```
 
 The last one names the tickers it couldn't find: a misread ticker, or one the owner has to price by hand in the app. Delete the JSON, then report what was saved, what was left out and why, and the backup's path.
+
+## Docker
+
+The steps are the same, but the portfolio is in the container, so the tasks run there:
+
+```sh
+docker compose exec -T app sh -c 'cat > tmp/portfolio.json' < <path>
+docker compose exec app bin/rails portfolio:preview FILE=tmp/portfolio.json
+```
+
+To save, back up as `README.md` says under "Back up", then run `portfolio:import` and `portfolio:update_prices` the same way. Delete the JSON in the container too: `docker compose exec app rm tmp/portfolio.json`.

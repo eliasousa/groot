@@ -1,8 +1,8 @@
 # AGENTS.md
 
-Groot tells one person where to put each month's investment, following the "Diagrama do Cerrado" method. Rails 8.1, Ruby 4.0.10, SQLite, Hotwire + Tailwind (importmap, no JS build). It runs on the owner's machine: no sign-in, and the server only answers on localhost.
+Groot tells one person where to put each month's investment, following the "Diagrama do Cerrado" method. Rails 8.1, Ruby 4.0.10, SQLite, Hotwire + Tailwind (importmap, no JS build). It runs on the owner's machine: no sign-in, and the server only answers on localhost unless the owner opens it to their network. Others self-host it with Docker (`compose.yml`), which is the only place production mode is used.
 
-`docs/requirements.md` (Portuguese) is the source of truth for scope. Read the relevant section before implementing a feature. Bring only what this product needs, and keep it simple.
+`docs/requirements.md` (Portuguese) is the source of truth for scope. Read the relevant section before implementing a feature. `README.md` (English) is for who runs and uses the app: update it when either changes. Bring only what this product needs, and keep it simple.
 
 ## Commands
 
@@ -13,6 +13,7 @@ COVERAGE=true bin/rspec                  # full suite with the 100% coverage gat
 bin/rubocop -A                           # Ruby lint
 bundle exec erb_lint --lint-all          # ERB lint
 bin/ci                                   # every gate
+docker compose up -d --build             # the self-hosted app; its data stays in a volume, apart from storage/
 ```
 
 `storage/development.sqlite3` holds the owner's real portfolio. Never reset, seed or experiment on it: point `DATABASE_URL=sqlite3:<path>` at a throwaway file to try things out.

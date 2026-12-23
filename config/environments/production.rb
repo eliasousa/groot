@@ -23,14 +23,17 @@ Rails.application.configure do
   # Enable serving of images, stylesheets, and JavaScripts from an asset server.
   # config.asset_host = "http://assets.example.com"
 
-  # Assume all access to the app is happening through a SSL-terminating reverse proxy.
-  config.assume_ssl = true
+  # Served over plain HTTP on the owner's machine or private network. Behind a proxy with HTTPS, Rails follows the
+  # X-Forwarded-Proto header it sends.
+  config.assume_ssl = false
+  config.force_ssl = false
 
-  # Force all access to the app over SSL, use Strict-Transport-Security, and use secure cookies.
-  config.force_ssl = true
-
-  # Skip http-to-https redirect for the default health check endpoint.
-  # config.ssl_options = { redirect: { exclude: ->(request) { request.path == "/up" } } }
+  # Each installation makes its own secret the first time it starts, and keeps it beside the database.
+  unless ENV["SECRET_KEY_BASE_DUMMY"]
+    secret = Rails.root.join("storage/secret_key_base")
+    secret.write(SecureRandom.hex(64), perm: 0o600) unless secret.exist?
+    config.secret_key_base = secret.read
+  end
 
   # Log to STDOUT with the current request id as a default log tag.
   config.log_tags = [:request_id]
@@ -38,9 +41,6 @@ Rails.application.configure do
 
   # Change to "debug" to log everything (including potentially personally-identifiable information!).
   config.log_level = ENV.fetch("RAILS_LOG_LEVEL", "info")
-
-  # Prevent health checks from clogging up the logs.
-  config.silence_healthcheck_path = "/up"
 
   # Don't log any deprecations.
   config.active_support.report_deprecations = false
@@ -61,12 +61,7 @@ Rails.application.configure do
   # Only use :id for inspections in production.
   config.active_record.attributes_for_inspect = [:id]
 
-  # Enable DNS rebinding protection and other `Host` header attacks.
-  # config.hosts = [
-  #   "example.com",     # Allow requests from example.com
-  #   /.*\.example\.com/ # Allow requests from subdomains like `www.example.com`
-  # ]
-  #
-  # Skip DNS rebinding protection for the default health check endpoint.
-  # config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
+  # Without a login, this is what keeps other sites open in the browser from reading the portfolio. Any IP address is
+  # fine; a name has to be said in GROOT_HOSTS, separated by commas.
+  config.hosts = ["localhost", IPAddr.new("0.0.0.0/0"), IPAddr.new("::/0"), *ENV.fetch("GROOT_HOSTS", "").split(",").map(&:strip)]
 end

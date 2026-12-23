@@ -4,7 +4,7 @@ Fonte da verdade do escopo. Uma mudança de escopo é uma mudança neste arquivo
 
 ## O problema
 
-Quem investe todo mês precisa decidir em quais ativos colocar a quantia. Pelo método do Diagrama do Cerrado, da AUVP, define quanto quer ter em cada classe, dá uma nota à qualidade de cada ativo, e o aporte vai para onde a carteira está mais longe da meta. O app tem um só usuário e roda na máquina dele.
+Quem investe todo mês precisa decidir em quais ativos colocar a quantia. Pelo método do Diagrama do Cerrado, da AUVP, define quanto quer ter em cada classe, dá uma nota à qualidade de cada ativo, e o aporte vai para onde a carteira está mais longe da meta. O app tem um só usuário e roda na máquina dele, direto ou pelo Docker. Não tem login, então só responde nessa máquina, a não ser que o dono o abra para a rede dele.
 
 ## Etapas
 
