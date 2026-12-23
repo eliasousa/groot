@@ -15,7 +15,9 @@ RSpec.describe "Holdings" do
     it "asks for the ticker and the quantity of a stock, and takes a price typed by hand" do
       get new_holding_path(asset_class: "international_stocks")
 
-      expect(page.css("main label").map { it.text.strip }).to eq(["Ticker", "Quantidade", "Preço manual (opcional)", "Pausar aportes"])
+      expect(page.css("main label").map { it.text.strip }).to eq(
+        ["Ticker", "Quantidade", "Preço manual (opcional)", "Nota digitada (opcional)", "Pausar aportes"]
+      )
       expect(page.at_css("main form").text).to include("US$")
       expect(page.at_css("#holding_quantity")["value"]).to be_nil
     end
@@ -72,6 +74,16 @@ RSpec.describe "Holdings" do
       score_holding(holding.reload, 11)
       get edit_holding_path(holding)
       expect(page.at_css("[data-score-target=pending]").text).to eq("Todas respondidas")
+    end
+
+    it "puts the questions away while the score is typed" do
+      patch holding_path(holding), params: { holding: { typed_score: "8" } }
+
+      get edit_holding_path(holding)
+      expect(page.at_css("#holding_typed_score")["value"]).to eq("8")
+      expect(page.at_css("[data-score-target=answers]").key?("hidden")).to be(true)
+      get root_path
+      expect(page.at_css("main").text.squish).to include("Nota 8").and exclude("sem resposta")
     end
 
     it "keeps the saved name in the title when the new one is refused" do

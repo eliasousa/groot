@@ -29,6 +29,17 @@ RSpec.describe "Setting goals and scores" do
     expect(page).to have_css("li", text: /ACAO3.*Nota 1 · 8 sem resposta.*Comprar/m)
     expect(page).to have_css("li", text: /Tesouro.*Nota 10.*Aguardar/m)
 
+    click_link "Editar ACAO3"
+    fill_in "Nota digitada (opcional)", with: "7"
+    expect(page).to have_no_text("8 sem resposta")
+    click_button "Salvar"
+
+    expect(page).to have_css("li", text: /ACAO3.*Nota 7(?! ·)/m)
+    click_link "Editar ACAO3"
+    expect(page).to have_no_css("fieldset")
+    fill_in "Nota digitada (opcional)", with: ""
+    expect(page).to have_css("fieldset", count: 11)
+
     click_link "Perguntas"
     click_link "Adicionar pergunta em Ações nacionais e internacionais"
     fill_in "Critério", with: "Cultura"

@@ -16,7 +16,7 @@ RSpec.describe Portfolio::Backup do
       metas: { acoes_br: 40, acoes_int: 0, fiis: 0, reits: 0, cripto: 0, rf: 60, rf_int: 0 },
       perguntas: defaults + [{ id: "a1b2", diag: "acoes", criterio: "Minha", texto: "É boa?" }],
       ativos: [
-        { id: "x1", classe: "acoes_br", nome: "ACAO3", qtd: 100, preco: 40.5, resp: { p0: "s", p1: "n", a1b2: "s", gone: "s" } },
+        { id: "x1", classe: "acoes_br", nome: "ACAO3", qtd: 100, preco: 40.5, forca: 10, resp: { p0: "s", p1: "n", a1b2: "s", gone: "s" } },
         { id: "x2", classe: "rf", nome: "Tesouro", local: "Banco A", valor: 12_000.5, forca: 10, pausado: true, resp: {} },
         { id: "x3", classe: "cripto", nome: "BTC", forca: -2 }
       ],

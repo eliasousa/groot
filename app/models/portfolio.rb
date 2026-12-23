@@ -69,7 +69,7 @@ class Portfolio < ApplicationRecord
 
   # Reads the answers of every holding at once, before their scores are asked for one by one.
   def load_scores
-    ActiveRecord::Associations::Preloader.new(records: holdings.select(&:questionnaire), associations: :answers).call
+    ActiveRecord::Associations::Preloader.new(records: holdings.select(&:scored_by_answers?), associations: :answers).call
   end
 
   def goal_of(asset_class)

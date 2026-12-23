@@ -22,7 +22,7 @@ Open <http://localhost:4100>. The first build takes a few minutes. After that, G
 
 1. **Add what you own.** In *Carteira*, choose *Adicionar ativo*. For stocks, funds, REITs and crypto, type the ticker and the quantity, and Groot fetches the price. For fixed income, type a name and what it is worth today in reais.
 2. **Set your goals.** In *Metas*, say what percentage you want in each class. They must add up to 100%.
-3. **Score each holding.** Open it from *Carteira*. Stocks, funds and REITs get their score from yes or no questions: a yes adds 1 point and a no takes 1 away. For crypto and fixed income, you type the score. Only what scores above zero is suggested. You can change the questions in *Perguntas*.
+3. **Score each holding.** Open it from *Carteira*. Stocks, funds and REITs get their score from yes or no questions: a yes adds 1 point and a no takes 1 away. For crypto, fixed income and ETFs, you type the score. Only what scores above zero is suggested. You can change the questions in *Perguntas*.
 4. **Ask where to invest.** In *Aporte*, type the amount and choose *Calcular*. This changes nothing in your portfolio.
 5. **Buy, then record it.** Groot doesn't buy anything: do that at your broker, then come back and choose *Registrar na carteira*. The purchases go into your portfolio and into *Histórico*, where you can undo the last one.
 

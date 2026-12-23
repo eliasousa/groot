@@ -113,6 +113,16 @@ RSpec.describe Holding do
       expect(build(:holding, :fixed_income, typed_score: "9,5")).not_to be_valid
     end
 
+    it "is the typed one instead of the answers, until it is cleared" do
+      etf = create(:holding, :international)
+      score_holding(etf, 3)
+
+      etf.update!(typed_score: 8)
+      expect(etf).to have_attributes(score: 8, scored?: true)
+      etf.update!(typed_score: "")
+      expect(etf).to have_attributes(score: 3, scored?: true)
+    end
+
     it "doesn't take answers to another questionnaire" do
       holding = create(:holding)
       question = holding.portfolio.questions.last

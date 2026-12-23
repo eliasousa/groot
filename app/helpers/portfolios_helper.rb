@@ -30,7 +30,7 @@ module PortfoliosHelper
     return t("portfolios.holding.not_scored") unless holding.scored?
 
     score = t("portfolios.holding.score", score: holding.score)
-    return score if !holding.questionnaire || holding.unanswered.zero?
+    return score if !holding.scored_by_answers? || holding.unanswered.zero?
 
     "#{score} · #{t("portfolios.holding.unanswered", count: holding.unanswered)}"
   end

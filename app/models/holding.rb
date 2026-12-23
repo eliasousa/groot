@@ -60,13 +60,18 @@ class Holding < ApplicationRecord
     current_price ? :dollar_rate : :price
   end
 
-  # One point for each yes and one less for each no. Classes without questions have it typed.
+  # One point for each yes and one less for each no. A typed score stands in for the answers until it is cleared: ETFs
+  # aren't what the questions are about.
   def score
-    questionnaire ? answers.sum(&:points) : typed_score.to_i
+    scored_by_answers? ? answers.sum(&:points) : typed_score.to_i
   end
 
   def scored?
-    questionnaire ? answers.any? : !typed_score.nil?
+    scored_by_answers? ? answers.any? : !typed_score.nil?
+  end
+
+  def scored_by_answers?
+    questionnaire.present? && typed_score.nil?
   end
 
   def questions

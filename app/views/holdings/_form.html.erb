@@ -12,10 +12,15 @@
     <%= render "shared/number_field", form:, name: :manual_price, prefix: holding.in_dollars? ? "US$" : "R$", decimals: 2, hint: t(".manual_price_hint") %>
   <% end %>
 
-  <% if !holding.questionnaire %>
-    <%= render "shared/field", form:, name: :typed_score, hint: t(".typed_score_hint"), options: { inputmode: "numeric", class: "text-right tabular-nums" } %>
-  <% elsif holding.persisted? %>
-    <%= render "holdings/questions", form:, holding: %>
+  <% score_options = { inputmode: "numeric", class: "text-right tabular-nums" } %>
+  <% if holding.questionnaire %>
+    <div class="space-y-5" data-controller="score">
+      <%= render "shared/field", form:, name: :typed_score, label: t(".typed_score"), hint: t(".typed_score_instead_hint"),
+                                 options: { **score_options, data: { score_target: "typed", action: "score#toggle" } } %>
+      <%= render("holdings/questions", form:, holding:) if holding.persisted? %>
+    </div>
+  <% else %>
+    <%= render "shared/field", form:, name: :typed_score, hint: t(".typed_score_hint"), options: score_options %>
   <% end %>
 
   <div>

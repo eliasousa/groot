@@ -1,8 +1,8 @@
 <%# locals: (form:, holding:) %>
-<section class="space-y-4 border-t border-line pt-5" data-controller="score" data-action="change->score#add"
-         data-score-pending-value="<%= t(".pending") %>" data-score-done-value="<%= t(".done") %>">
+<section class="space-y-4 border-t border-line pt-5" data-score-target="answers" data-action="change->score#add"
+         data-pending="<%= t(".pending") %>" data-done="<%= t(".done") %>" <%= "hidden" unless holding.scored_by_answers? %>>
   <div class="flex flex-wrap items-baseline justify-between gap-x-4">
-    <h2 class="text-lg font-semibold"><%= t(".score") %> <span data-score-target="score"><%= holding.score %></span></h2>
+    <h2 class="text-lg font-semibold"><%= t(".score") %> <span data-score-target="score"><%= holding.answers.sum(&:points) %></span></h2>
     <p data-score-target="pending" class="text-sm text-ink-muted"><%= holding.unanswered.zero? ? t(".done") : t(".pending", count: holding.unanswered) %></p>
   </div>
 

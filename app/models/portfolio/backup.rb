@@ -66,9 +66,15 @@ class Portfolio::Backup
     @portfolio.holdings.create!(
       asset_class_key: CLASSES[holding["classe"]], name: holding["nome"], institution: holding["local"].to_s,
       quantity: number(holding["qtd"]), price: positive(holding["preco"]), amount: number(holding["valor"]).round(2),
-      typed_score: holding["forca"] && number(holding["forca"], negative: true).round, paused: holding["pausado"] == true,
-      replies: replies(holding["resp"] || {})
+      typed_score: typed_score(holding), paused: holding["pausado"] == true, replies: replies(holding["resp"] || {})
     )
+  end
+
+  # The prototype goes by the answers wherever there are questions, whatever was typed.
+  def typed_score(holding)
+    return if holding["forca"].nil? || AssetClass.find(CLASSES[holding["classe"]])&.questionnaire
+
+    number(holding["forca"], negative: true).round
   end
 
   # An answer to a question that was deleted since then is left behind.

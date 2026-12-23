@@ -30,6 +30,7 @@ Sete classes: ações nacionais, ações internacionais, fundos imobiliários, R
 - Ações nacionais e internacionais respondem a 11 perguntas de sim ou não. Fundos imobiliários e REITs, a 6.
 - Cada SIM soma 1 ponto e cada NÃO tira 1. Pergunta sem resposta não conta, e a tela mostra quantas faltam.
 - Em cripto e renda fixa, a nota é digitada.
+- As perguntas são sobre empresas e fundos de imóveis, e não servem para um ETF. Nele, a nota também é digitada. Em qualquer ativo com perguntas, a nota digitada vale no lugar das respostas até ser apagada.
 - Criar, editar e excluir perguntas, ou voltar às padrão. As notas acompanham a mudança.
 
 ## Metas e situação

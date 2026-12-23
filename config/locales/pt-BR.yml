@@ -302,6 +302,8 @@ pt-BR:
       ticker: Ticker
       institution: Instituição (opcional)
       manual_price_hint: Deixe em branco para o app buscar o preço.
+      typed_score: Nota digitada (opcional)
+      typed_score_instead_hint: "Para ETFs, que as perguntas não descrevem. Enquanto estiver preenchida, vale no lugar das respostas."
       typed_score_hint: "Um número inteiro. Quanto maior, maior a parte do ativo na meta da classe."
       paused_hint: O ativo continua na carteira, mas não recebe aportes.
       save: Salvar
