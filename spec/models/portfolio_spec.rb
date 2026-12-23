@@ -19,20 +19,7 @@ RSpec.describe Portfolio do
   end
 
   describe "the portfolio of the worked example" do
-    let(:portfolio) { create(:portfolio, dollar_rate: "5,40") }
-
-    before do
-      [
-        ["national_stocks", "ACAO3", "100", "40"], ["national_stocks", "BANCO4", "150", "30"],
-        ["national_stocks", "RISCO3", "50", "12"], ["international_stocks", "TECH", "5", "200"],
-        ["real_estate_funds", "LOGI11", "20", "150"], ["real_estate_funds", "SHOP11", "25", "100"],
-        ["reits", "REIT", "6", "55"], ["crypto", "BTC", "0,004", "500.000"]
-      ].each do |asset_class_key, name, quantity, price|
-        create(:holding, portfolio:, asset_class_key:, name:, quantity:, price:)
-      end
-      create(:holding, :fixed_income, portfolio:, name: "Tesouro", amount: "12.000")
-      portfolio.reload
-    end
+    let(:portfolio) { create_worked_example }
 
     it "is worth R$ 35.782,00" do
       expect(portfolio.value).to eq(35_782)
@@ -54,6 +41,45 @@ RSpec.describe Portfolio do
       expect(stocks).to eq(9_100)
       expect(portfolio.percentage_of(stocks).round(2)).to eq(BigDecimal("25.43"))
     end
+  end
+
+  describe "the goals of the worked example" do
+    let(:portfolio) { create_worked_example }
+
+    def holding(name) = portfolio.holdings.find { it.name == name }
+
+    it "divides the goal of a class by the positive scores in it" do
+      ideals = %w[ACAO3 BANCO4 RISCO3 TECH].map { portfolio.ideal_percentage_of(holding(it)).round(2) }
+
+      expect(ideals).to eq([BigDecimal("16.07"), BigDecimal("8.93"), 0, 15])
+    end
+
+    it "tells what to buy, what can wait and what is out" do
+      expect(portfolio.holdings.to_h { [it.name, portfolio.standing_of(it)] }).to eq(
+        "ACAO3" => :buy, "BANCO4" => :wait, "RISCO3" => :out, "TECH" => :wait, "LOGI11" => :buy, "SHOP11" => :wait,
+        "REIT" => :buy, "BTC" => :wait, "Tesouro" => :wait
+      )
+    end
+
+    it "leaves the part of a paused holding to the others" do
+      holding("ACAO3").update!(paused: true)
+
+      expect(portfolio.ideal_percentage_of(holding("BANCO4"))).to eq(25)
+    end
+
+    it "shows the classes with holdings or a goal" do
+      portfolio.update!(fixed_income_goal: 20, international_fixed_income_goal: 10)
+
+      percentages = portfolio.percentages_by_class.transform_keys(&:key).transform_values { it.round(1) }
+      expect(percentages).to include("fixed_income" => BigDecimal("33.5"), "international_fixed_income" => 0)
+    end
+  end
+
+  it "can't tell what to buy while there are no goals" do
+    portfolio = create(:portfolio)
+    holding = create(:holding, portfolio:, typed_score: 3, asset_class_key: "crypto")
+
+    expect(portfolio.standing_of(holding)).to be_nil
   end
 
   it "leaves an holding without a price out of the total" do

@@ -27,6 +27,15 @@ module ApplicationHelper
     "#{BUTTON_BASE} #{BUTTON_VARIANTS.fetch(variant)}"
   end
 
+  # The name of each page in the navigation, its path and whether it is the one open.
+  def nav_items
+    [
+      [:portfolio, root_path, %w[portfolios holdings]],
+      [:goals, goals_path, %w[goals]],
+      [:questions, questions_path, %w[questions]]
+    ].map { |name, path, controllers| [name, path, controllers.include?(controller_name)] }
+  end
+
   def field_input_classes
     FIELD_INPUT
   end

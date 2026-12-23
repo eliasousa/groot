@@ -12,6 +12,12 @@
     <%= render "shared/number_field", form:, name: :manual_price, prefix: holding.in_dollars? ? "US$" : "R$", decimals: 2, hint: t(".manual_price_hint") %>
   <% end %>
 
+  <% if !holding.questionnaire %>
+    <%= render "shared/field", form:, name: :typed_score, hint: t(".typed_score_hint"), options: { inputmode: "numeric", class: "text-right tabular-nums" } %>
+  <% elsif holding.persisted? %>
+    <%= render "holdings/questions", form:, holding: %>
+  <% end %>
+
   <div>
     <label class="flex min-h-touch cursor-pointer items-start gap-3 rounded-md py-2.5">
       <%= form.checkbox :paused, aria: { describedby: "paused-hint" },

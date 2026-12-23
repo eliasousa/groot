@@ -2,13 +2,21 @@
 
 class Portfolio < ApplicationRecord
   PRICES_LAST = 15.minutes
+  GOALS = AssetClass.all.map(&:goal_name).freeze
+  # Differences smaller than this, in percentage points, don't count.
+  TOLERANCE = BigDecimal("0.005")
 
   has_many :holdings, -> { order(Arel.sql("name COLLATE NOCASE")) }, dependent: :destroy, inverse_of: :portfolio
+  has_many :questions, -> { in_order }, dependent: :destroy, inverse_of: :portfolio
   accepts_nested_attributes_for :holdings
 
   attribute :dollar_rate, LocalizedDecimal.new(precision: 10, scale: 4)
 
   validates :dollar_rate, written_number: { positive: true }
+  validates(*GOALS, numericality: { only_integer: true, in: 0..100 })
+  validate :goals_add_up, if: -> { GOALS.any? { will_save_change_to_attribute?(it) } }
+
+  after_create :restore_default_questions
 
   # The app has one user, so it has one portfolio.
   def self.current
@@ -44,8 +52,66 @@ class Portfolio < ApplicationRecord
     total.zero? ? total : value / total * 100
   end
 
+  # The default questions come back as they were, with the answers they have, and the ones added go.
+  def restore_default_questions
+    transaction do
+      questions.where(default_number: nil).destroy_all
+      Question.defaults.each_with_index do |question, default_number|
+        questions.find_or_initialize_by(default_number:).update!(question)
+      end
+    end
+    questions.reset
+  end
+
+  # Reads the answers of every holding at once, before their scores are asked for one by one.
+  def load_scores
+    ActiveRecord::Associations::Preloader.new(records: holdings.select(&:questionnaire), associations: :answers).call
+  end
+
+  def goal_of(asset_class)
+    public_send(asset_class.goal_name)
+  end
+
+  def goals_total
+    GOALS.sum { public_send(it).to_i }
+  end
+
+  def goals_set?
+    goals_total == 100
+  end
+
+  # The goal of the class, divided among its holdings in proportion to their scores.
+  def ideal_percentage_of(holding)
+    return BigDecimal(0) unless holding.contender?
+
+    scores = holdings.select { it.asset_class_key == holding.asset_class_key && it.contender? }.sum(&:score)
+    BigDecimal(goal_of(holding.asset_class)) * holding.score / scores
+  end
+
+  # Whether to buy more of a holding, wait, or leave it out. Unknown while there are no goals to compare with.
+  def standing_of(holding)
+    if holding.blocked_by then :out
+    elsif goals_set?
+      percentage_of(holding.value || 0) < ideal_percentage_of(holding) - TOLERANCE ? :buy : :wait
+    end
+  end
+
+  # The part each class has of the portfolio, for the ones with holdings or a goal.
+  def percentages_by_class
+    AssetClass.all.filter_map do |asset_class|
+      value = value_of(holdings.select { it.asset_class_key == asset_class.key })
+      [asset_class, percentage_of(value)] if value.positive? || goal_of(asset_class).to_i.positive?
+    end.to_h
+  end
+
   # The classes that have holdings, in their fixed order.
   def holdings_by_class
     holdings.group_by(&:asset_class).sort_by { |asset_class, _| AssetClass.all.index(asset_class) }
+  end
+
+  private
+
+  def goals_add_up
+    errors.add(:base, :goals_total, total: goals_total) unless goals_set?
   end
 end

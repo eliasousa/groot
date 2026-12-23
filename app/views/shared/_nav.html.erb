@@ -1,0 +1,10 @@
+<nav aria-label="<%= t(".label") %>" class="overflow-x-auto border-b border-line bg-surface">
+  <ul role="list" class="mx-auto flex max-w-content gap-1 px-gutter lg:px-gutter-lg">
+    <% nav_items.each do |name, path, current| %>
+      <li>
+        <%= link_to t(".#{name}"), path, "aria-current": ("page" if current),
+                                         class: "flex min-h-touch items-center border-b-2 px-3 text-base font-semibold whitespace-nowrap focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus #{current ? "border-primary text-primary" : "border-transparent text-ink-muted hover:text-ink"}" %>
+      </li>
+    <% end %>
+  </ul>
+</nav>

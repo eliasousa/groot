@@ -10,7 +10,7 @@ Quem investe todo mês precisa decidir em quais ativos colocar a quantia. Pelo m
 
 1. **Carteira** — feita
 2. **Preços automáticos** — feita
-3. **Notas e metas**
+3. **Notas e metas** — feita
 4. **Importar o backup do protótipo**
 5. **Onde aportar**
 6. **Registrar o aporte, histórico e desfazer**
@@ -36,7 +36,7 @@ Sete classes: ações nacionais, ações internacionais, fundos imobiliários, R
 
 - Percentual da carteira em cada classe. A soma precisa ser 100%.
 - Comparar o percentual atual de cada classe com a meta.
-- Percentual ideal de cada ativo: a meta da classe dividida entre os ativos dela na proporção das notas positivas.
+- Percentual ideal de cada ativo: a meta da classe dividida entre os ativos dela na proporção das notas positivas. Um ativo pausado não entra na divisão.
 - Cada ativo mostra "Comprar" se está abaixo do ideal, "Aguardar" se não está, ou "Fora", com o motivo, se não pode receber aporte.
 
 ## Onde aportar

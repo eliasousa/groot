@@ -4,18 +4,17 @@
 <li class="group/row grid grid-cols-2 items-start gap-x-3 gap-y-3 px-4 py-3 sm:px-6 lg:grid-cols-[minmax(0,1fr)_10rem_11rem_9rem] lg:gap-x-4">
   <%= form.hidden_field :id %>
 
-  <div class="order-1 flex min-w-0 flex-wrap items-center gap-x-3 lg:group-first/row:pt-6.5">
+  <div class="order-1 min-w-0 lg:group-first/row:pt-6.5">
     <%= link_to holding.name, edit_holding_path(holding),
                 "aria-label": t(".edit", name: holding.name),
                 class: "inline-flex min-h-touch max-w-full items-center rounded-md font-semibold break-words text-primary underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" %>
     <% if holding.institution.present? %>
-      <p class="text-sm text-ink-muted max-lg:w-full"><%= holding.institution %></p>
+      <p class="text-sm text-ink-muted"><%= holding.institution %></p>
     <% end %>
-    <% if holding.paused? %>
-      <p class="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-neutral-line bg-neutral-soft px-2 py-0.5 text-xs font-semibold text-neutral-ink">
-        <%= lucide_icon("pause", class: "size-3.5 shrink-0", "aria-hidden": true) %><%= t(".paused") %>
-      </p>
-    <% end %>
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <p class="text-sm text-ink-muted"><%= score_text(holding) %></p>
+      <%= standing_tag(portfolio, holding) %>
+    </div>
   </div>
 
   <% if holding.fixed_income? %>
@@ -48,6 +47,9 @@
           <p class="font-semibold"><%= money(holding.value) %></p>
         <% end %>
         <p class="text-sm text-ink-muted"><%= percentage(portfolio.percentage_of(holding.value)) %></p>
+        <% if portfolio.goals_set? %>
+          <p class="text-sm text-ink-muted"><%= t(".ideal", percentage: percentage(portfolio.ideal_percentage_of(holding))) %></p>
+        <% end %>
       </div>
     <% end %>
   </div>

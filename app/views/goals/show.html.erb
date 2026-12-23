@@ -1,0 +1,26 @@
+<% content_for :title, t(".title") %>
+
+<div class="mx-auto max-w-form space-y-6">
+  <%= render "shared/page_title", title: t(".title"), subtitle: t(".subtitle") %>
+
+  <%= form_with model: @portfolio, url: goals_path, method: :patch,
+                class: "space-y-5 rounded-lg border border-line bg-surface p-4 shadow-xs sm:p-6",
+                data: {
+                  controller: "goals",
+                  action: "input->goals#add",
+                  goals_done_value: t(".total.done"),
+                  goals_missing_value: t(".total.missing"),
+                  goals_extra_value: t(".total.extra")
+                } do |form| %>
+    <% percentages = @portfolio.percentages_by_class %>
+    <% AssetClass.all.each do |asset_class| %>
+      <%= render "shared/field", form:, name: asset_class.goal_name, label: asset_class.name,
+                                 hint: t(".current", percentage: percentage(percentages.fetch(asset_class, 0))),
+                                 options: { inputmode: "numeric", class: "text-right tabular-nums", data: { goals_target: "goal" } } %>
+    <% end %>
+
+    <p data-goals-target="total" role="status" class="text-base font-semibold <%= "text-danger-ink" if @portfolio.errors[:base].any? %>"><%= goals_total(@portfolio) %></p>
+
+    <%= form.button t(".save"), class: button_classes, data: { turbo_submits_with: t(".saving") } %>
+  <% end %>
+</div>

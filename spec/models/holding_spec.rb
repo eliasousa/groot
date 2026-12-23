@@ -94,6 +94,61 @@ RSpec.describe Holding do
     expect(holding.reload).to have_attributes(price: nil, price_updated_at: nil, price_error: nil)
   end
 
+  describe "the score" do
+    it "adds a point for each yes and takes one for each no" do
+      holding = create(:holding)
+      expect(holding).to have_attributes(score: 0, scored?: false, unanswered: 11)
+
+      first, second, third = holding.questions.map(&:id)
+      holding.update!(replies: { first => "yes", second => "yes", third => "no" })
+      expect(holding.reload).to have_attributes(score: 1, scored?: true, unanswered: 8)
+
+      holding.update!(replies: { first.to_s => "no" })
+      expect(holding.reload.score).to eq(-1)
+    end
+
+    it "is typed for crypto and fixed income" do
+      expect(build(:holding, :fixed_income)).to have_attributes(score: 0, scored?: false)
+      expect(build(:holding, :fixed_income, typed_score: 0)).to have_attributes(score: 0, scored?: true)
+      expect(build(:holding, :fixed_income, typed_score: "9,5")).not_to be_valid
+    end
+
+    it "doesn't take answers to another questionnaire" do
+      holding = create(:holding)
+      question = holding.portfolio.questions.last
+
+      expect(holding.update(replies: { question.id => "yes" })).to be(false)
+      expect(holding.update(replies: { 0 => "yes" })).to be(false)
+    end
+
+    it "goes with the holding" do
+      holding = create(:holding)
+      score_holding(holding, 11)
+
+      expect { holding.reload.destroy! }.to change(Answer, :count).to(0)
+    end
+  end
+
+  it "says why it can't receive a contribution, the first reason first" do
+    holding = create(:holding, asset_class_key: "international_stocks", paused: true, quantity: 0, price: nil)
+    reasons = [holding.blocked_by]
+
+    holding.update!(paused: false)
+    reasons << holding.blocked_by
+    score_holding(holding, -1)
+    reasons << holding.blocked_by
+    score_holding(holding, 3)
+    reasons << holding.blocked_by
+    holding.price = 10
+    holding.portfolio.dollar_rate = nil
+    reasons << holding.blocked_by
+    holding.portfolio.dollar_rate = 5
+    reasons << holding.blocked_by << holding.blocked_by(accept_empty: true)
+
+    expect(reasons).to eq([:paused, :not_scored, :low_score, :price, :dollar_rate, :empty, nil])
+    expect(holding.tap { it.quantity = "dez" }.blocked_by).to eq(:empty)
+  end
+
   describe "#missing_for_price" do
     it "asks for the price, then for the dollar" do
       portfolio = build(:portfolio, dollar_rate: nil)

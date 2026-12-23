@@ -2,6 +2,7 @@
 
 class Holding < ApplicationRecord
   belongs_to :portfolio
+  has_many :answers, autosave: true, dependent: :delete_all
 
   attribute :quantity, LocalizedDecimal.new(precision: 18, scale: 8)
   attribute :price, LocalizedDecimal.new(precision: 18, scale: 8)
@@ -17,8 +18,9 @@ class Holding < ApplicationRecord
                    uniqueness: { scope: %i[portfolio_id asset_class_key institution], case_sensitive: false }
   validates :quantity, :amount, written_number: true
   validates :price, :manual_price, written_number: { positive: true }
+  validates :typed_score, numericality: { only_integer: true, in: -100..100 }, allow_nil: true
 
-  delegate :fixed_income?, :in_dollars?, to: :asset_class, allow_nil: true
+  delegate :fixed_income?, :in_dollars?, :questionnaire, to: :asset_class, allow_nil: true
 
   def asset_class
     AssetClass.find(asset_class_key)
@@ -55,6 +57,50 @@ class Holding < ApplicationRecord
     return if fixed_income? || price_in_reais
 
     current_price ? :dollar_rate : :price
+  end
+
+  # One point for each yes and one less for each no. Classes without questions have it typed.
+  def score
+    questionnaire ? answers.sum(&:points) : typed_score.to_i
+  end
+
+  def scored?
+    questionnaire ? answers.any? : !typed_score.nil?
+  end
+
+  def questions
+    portfolio.questions.select { it.questionnaire == questionnaire }
+  end
+
+  def unanswered
+    questions.size - answers.size
+  end
+
+  def answer_to(question)
+    answers.find { it.question_id == question.id }
+  end
+
+  # The answers as a form sends them, "yes" or "no" by the question's id.
+  def replies=(replies)
+    replies.each do |question_id, reply|
+      answer = answers.find { it.question_id == question_id.to_i } || answers.new(question_id:)
+      answer.yes = reply == "yes"
+    end
+  end
+
+  # Whether it has a part in the goal of its class.
+  def contender?
+    !paused? && score.positive?
+  end
+
+  # Why it can't receive a contribution, or nil when it can.
+  def blocked_by(accept_empty: false)
+    if paused? then :paused
+    elsif !scored? then :not_scored
+    elsif !score.positive? then :low_score
+    elsif missing_for_price then missing_for_price
+    elsif !fixed_income? && !accept_empty && !quantity&.positive? then :empty
+    end
   end
 
   private

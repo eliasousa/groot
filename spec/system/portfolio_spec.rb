@@ -35,7 +35,7 @@ RSpec.describe "Keeping the portfolio" do
     fill_in "Preço manual", with: "100"
     click_button "Salvar"
 
-    expect(page).to have_text("Aportes pausados")
+    expect(page).to have_text("Fora: aportes pausados")
     expect(page).to have_css("dd", text: "R$ 5.500,00")
 
     click_link "Editar TECH"

@@ -1,0 +1,27 @@
+<% content_for :title, t(".title") %>
+
+<%= render "shared/page_title", title: t(".title"), subtitle: t(".subtitle") %>
+
+<% Question::QUESTIONNAIRES.each do |questionnaire| %>
+  <section class="space-y-3" aria-labelledby="<%= questionnaire %>">
+    <h2 id="<%= questionnaire %>" class="text-xl font-semibold"><%= t(questionnaire, scope: :questionnaires) %></h2>
+    <% if (questions = @questions[questionnaire]) %>
+      <ul role="list" class="divide-y divide-line rounded-lg border border-line bg-surface shadow-xs">
+        <% questions.each do |question| %>
+          <li class="px-4 py-3 sm:px-6">
+            <%= link_to question.criterion, edit_question_path(question),
+                        class: "inline-flex min-h-touch items-center rounded-md font-semibold text-primary underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" %>
+            <p class="text-base text-ink-muted"><%= question.text %></p>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+    <%= link_to new_question_path(questionnaire:), class: button_classes(:ghost), "aria-label": t(".add_to", questionnaire: t(questionnaire, scope: :questionnaires)) do %>
+      <%= lucide_icon("plus", class: "size-5", "aria-hidden": true) %><%= t(".add") %>
+    <% end %>
+  </section>
+<% end %>
+
+<%= button_to default_questions_path, class: button_classes(:secondary), form: { data: { turbo_confirm: t(".confirm_restore") } } do %>
+  <%= lucide_icon("rotate-ccw", class: "size-5", "aria-hidden": true) %><%= t(".restore") %>
+<% end %>

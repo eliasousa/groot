@@ -10,7 +10,17 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_201419) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_202248) do
+  create_table "answers", force: :cascade do |t|
+    t.integer "holding_id", null: false
+    t.integer "question_id", null: false
+    t.boolean "yes", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["holding_id", "question_id"], name: "index_answers_on_holding_id_and_question_id", unique: true
+    t.index ["question_id"], name: "index_answers_on_question_id"
+  end
+
   create_table "holdings", force: :cascade do |t|
     t.integer "portfolio_id", null: false
     t.string "asset_class_key", null: false
@@ -25,6 +35,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_201419) do
     t.decimal "manual_price", precision: 18, scale: 8
     t.datetime "price_updated_at"
     t.string "price_error"
+    t.integer "typed_score"
     t.index ["portfolio_id", "asset_class_key", "name", "institution"], name: "idx_on_portfolio_id_asset_class_key_name_institutio_4eee59e83d", unique: true
   end
 
@@ -35,7 +46,28 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_201419) do
     t.datetime "prices_checked_at"
     t.datetime "dollar_rate_updated_at"
     t.string "dollar_rate_error"
+    t.integer "national_stocks_goal", default: 0, null: false
+    t.integer "international_stocks_goal", default: 0, null: false
+    t.integer "real_estate_funds_goal", default: 0, null: false
+    t.integer "reits_goal", default: 0, null: false
+    t.integer "crypto_goal", default: 0, null: false
+    t.integer "fixed_income_goal", default: 0, null: false
+    t.integer "international_fixed_income_goal", default: 0, null: false
   end
 
+  create_table "questions", force: :cascade do |t|
+    t.integer "portfolio_id", null: false
+    t.string "questionnaire", null: false
+    t.integer "default_number"
+    t.string "criterion", null: false
+    t.string "text", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["portfolio_id", "default_number"], name: "index_questions_on_portfolio_id_and_default_number", unique: true
+  end
+
+  add_foreign_key "answers", "holdings"
+  add_foreign_key "answers", "questions"
   add_foreign_key "holdings", "portfolios"
+  add_foreign_key "questions", "portfolios"
 end

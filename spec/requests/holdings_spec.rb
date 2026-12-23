@@ -24,7 +24,7 @@ RSpec.describe "Holdings" do
       get new_holding_path(asset_class: "fixed_income")
 
       expect(page.css("main label").map { it.text.strip }).to eq(
-        ["Nome", "Instituição (opcional)", "Valor atual", "Pausar aportes"]
+        ["Nome", "Instituição (opcional)", "Valor atual", "Nota", "Pausar aportes"]
       )
     end
   end
@@ -56,6 +56,22 @@ RSpec.describe "Holdings" do
 
       expect(response).to redirect_to(root_path)
       expect(holding.reload).to have_attributes(name: "ACAO4", paused: true, asset_class_key: "national_stocks")
+    end
+
+    it "asks the questions of its class and keeps the answers" do
+      first, second = holding.questions
+      patch holding_path(holding), params: { holding: { replies: { first.id => "yes", second.id => "no" } } }
+      expect(response).to redirect_to(root_path)
+
+      get edit_holding_path(holding)
+
+      expect(page.css("fieldset").size).to eq(11)
+      expect(page.css("input[checked][type=radio]").map { it["value"] }).to eq(%w[yes no])
+      expect(page.at_css("[data-score-target=pending]").text).to eq("9 sem resposta")
+
+      score_holding(holding.reload, 11)
+      get edit_holding_path(holding)
+      expect(page.at_css("[data-score-target=pending]").text).to eq("Todas respondidas")
     end
 
     it "keeps the saved name in the title when the new one is refused" do

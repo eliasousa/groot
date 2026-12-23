@@ -3,6 +3,7 @@
 class PortfoliosController < ApplicationController
   def show
     @portfolio = current_portfolio
+    @portfolio.load_scores
   end
 
   def update
@@ -12,6 +13,7 @@ class PortfoliosController < ApplicationController
       redirect_to root_path, notice: t(".updated"), status: :see_other
     else
       flash.now[:alert] = t(".not_updated")
+      @portfolio.load_scores
       render :show, status: :unprocessable_content
     end
   end

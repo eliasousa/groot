@@ -43,8 +43,25 @@ RSpec.describe "Portfolio" do
       get root_path
 
       expect(page.text).to include("Falta o preço", "Falta o dólar")
-      expect(page.text.scan("Aportes pausados").size).to eq(1)
+      expect(page.text.scan("Fora: aportes pausados").size).to eq(1)
     end
+  end
+
+  it "compares the classes and the holdings with the goals, once there are some" do
+    create(:holding, :fixed_income, portfolio:, typed_score: 9)
+    get root_path
+    expect(page.text).to include("Defina quanto quer ter em cada classe").and exclude("Atual e meta")
+
+    create_worked_example(portfolio)
+    portfolio.holdings.find_by!(name: "SHOP11").answers.first.destroy!
+    get root_path
+
+    rows = page.css("main form li").to_h { [it.at_css("a").text.strip, it.text.squish] }
+    expect(rows["ACAO3"]).to include("Nota 9", "Comprar", "ideal 16,1%")
+    expect(rows["BANCO4"]).to include("Nota 5", "Aguardar")
+    expect(rows["RISCO3"]).to include("Nota -3", "Fora: nota não é maior que 0")
+    expect(rows["SHOP11"]).to include("Nota 1 · 1 sem resposta")
+    expect(page.at_css("[aria-labelledby=allocation]").text.squish).to include("REITs 3,7% · meta 5%")
   end
 
   it "loads the font from the asset pipeline" do
@@ -82,6 +99,15 @@ RSpec.describe "Portfolio" do
       expect(page.at_css("[aria-label='Quantidade de ACAO3']").to_h).to include("value" => "cem", "aria-invalid" => "true")
       expect(page.at_css("[aria-label='Valor atual de Tesouro']")["value"]).to eq("900,00")
       expect(bond.reload.amount).to eq(600)
+    end
+
+    it "gives back an amount that isn't a number" do
+      bond.update!(typed_score: 5)
+      portfolio.update!(fixed_income_goal: 100)
+
+      patch portfolio_path, params: { portfolio: { holdings_attributes: rows([bond, { amount: "mil" }]) } }
+
+      expect(response).to have_http_status(:unprocessable_content)
     end
   end
 end

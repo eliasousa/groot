@@ -11,13 +11,14 @@
   </head>
 
   <body class="min-h-screen bg-canvas font-sans text-ink antialiased">
-    <header class="border-b border-line bg-surface">
+    <header class="bg-surface">
       <div class="mx-auto flex h-header max-w-content items-center px-gutter lg:px-gutter-lg">
         <%= link_to root_path, class: "-ml-2 flex min-h-touch items-center gap-2 rounded-md px-2 text-lg font-bold font-stretch-semi-expanded focus-visible:outline-2 focus-visible:outline-focus" do %>
           <%= lucide_icon("sprout", class: "size-6 text-primary", "aria-hidden": true) %><%= t("app_name") %>
         <% end %>
       </div>
     </header>
+    <%= render "shared/nav" %>
 
     <main class="mx-auto max-w-content space-y-6 px-gutter py-6 lg:space-y-8 lg:px-gutter-lg lg:py-10">
       <%= render "shared/flash" %>

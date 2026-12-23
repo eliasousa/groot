@@ -10,6 +10,56 @@ pt-BR:
     fixed_income: Renda fixa
     international_fixed_income: Renda fixa internacional
 
+  blocked_by:
+    paused: aportes pausados
+    not_scored: falta a nota
+    low_score: nota não é maior que 0
+    price: falta o preço
+    dollar_rate: falta a cotação do dólar
+    empty: quantidade 0
+
+  questionnaires:
+    stocks: Ações nacionais e internacionais
+    real_estate: Fundos imobiliários e REITs
+
+  questions_to_start_with:
+    stocks:
+      - criterion: "ROE"
+        text: "O retorno sobre o patrimônio fica consistentemente acima de 5%?"
+      - criterion: "Crescimento"
+        text: "Receita ou lucro cresceram mais de 5% ao ano nos últimos 5 anos?"
+      - criterion: "Dividendos"
+        text: "Paga dividendos com regularidade?"
+      - criterion: "Tecnologia"
+        text: "Investe em pesquisa e inovação, sem depender de um modelo obsoleto?"
+      - criterion: "Tempo de mercado"
+        text: "Tem mais de 30 anos de existência?"
+      - criterion: "Vantagem competitiva"
+        text: "É líder ou tem uma vantagem difícil de copiar?"
+      - criterion: "Perenidade"
+        text: "O setor deve continuar relevante daqui a 100 anos?"
+      - criterion: "Tamanho"
+        text: "É uma empresa grande e consolidada (blue chip)?"
+      - criterion: "Governança"
+        text: "Tem boa gestão e histórico limpo de governança?"
+      - criterion: "Independência"
+        text: "É livre de controle estatal e de cliente único?"
+      - criterion: "Endividamento"
+        text: "A dívida líquida é baixa em relação ao EBITDA?"
+    real_estate:
+      - criterion: "Localização"
+        text: "Os imóveis ficam em regiões nobres?"
+      - criterion: "Propriedades"
+        text: "Os imóveis são novos e exigem pouca manutenção?"
+      - criterion: "P/VP"
+        text: "É negociado abaixo do valor patrimonial (P/VP menor que 1)?"
+      - criterion: "Dividendos"
+        text: "Distribui rendimentos de forma consistente há mais de 4 anos?"
+      - criterion: "Dependência"
+        text: "Tem vários inquilinos e vários imóveis?"
+      - criterion: "Yield"
+        text: "O yield está na média do segmento ou acima dela?"
+
   activerecord:
     attributes:
       portfolio:
@@ -21,12 +71,26 @@ pt-BR:
         price: Preço
         manual_price: Preço manual (opcional)
         amount: Valor atual
+        typed_score: Nota
         paused: Pausar aportes
+      question:
+        criterion: Critério
+        text: Pergunta
     errors:
       messages:
         not_written_number: "informe um número com até %{count} casas decimais, ex.: 1.200,50."
         not_positive: "informe um valor maior que zero ou deixe em branco."
       models:
+        portfolio:
+          attributes:
+            base:
+              goals_total: "as metas somam %{total}% e precisam somar 100%."
+        question:
+          attributes:
+            criterion:
+              blank: "informe o critério em poucas palavras."
+            text:
+              blank: "escreva a pergunta."
         holding:
           attributes:
             name:
@@ -34,6 +98,11 @@ pt-BR:
               taken: "já está na carteira, nesta classe."
 
   shared:
+    nav:
+      label: Principal
+      portfolio: Carteira
+      goals: Metas
+      questions: Perguntas
     flash:
       dismiss: Fechar aviso
 
@@ -41,10 +110,15 @@ pt-BR:
     show:
       title: Carteira
       updating_prices: Atualizando os preços…
+      allocation: Atual e meta
+      no_goals: Defina quanto quer ter em cada classe para saber o que comprar.
+      set_goals: Definir metas
       add: Adicionar ativo
       empty:
         title: Sua carteira está vazia
         text: Cadastre o que você tem para ver quanto cada ativo e cada classe representam.
+    allocation:
+      goal: "meta %{goal}%"
     summary:
       total: Total
       dollar_rate: "Dólar: R$ %{rate}"
@@ -63,7 +137,13 @@ pt-BR:
       leave: "Sair sem salvar as alterações?"
     holding:
       edit: "Editar %{name}"
-      paused: Aportes pausados
+      score: "Nota %{score}"
+      not_scored: Falta a nota
+      unanswered: "%{count} sem resposta"
+      buy: Comprar
+      wait: Aguardar
+      out: "Fora: %{reason}"
+      ideal: "ideal %{percentage}"
       manual_price: Preço manual
       unknown: "Ticker não encontrado. Confira se está certo ou informe um preço manual."
       price_from: "O preço é de %{time}."
@@ -91,6 +171,49 @@ pt-BR:
       updated: Carteira atualizada.
       not_updated: Nada foi salvo. Corrija os campos destacados.
 
+  goals:
+    show:
+      title: Metas
+      subtitle: Quanto da carteira você quer em cada classe, em %.
+      current: "Hoje: %{percentage}"
+      total:
+        done: "Soma: 100%"
+        missing: "Soma: %{total}%. Faltam %{points} pontos para fechar 100%."
+        extra: "Soma: %{total}%. Sobram %{points} pontos para fechar 100%."
+      save: Salvar
+      saving: Salvando…
+    update:
+      updated: Metas atualizadas.
+
+  questions:
+    index:
+      title: Perguntas
+      subtitle: Cada sim soma 1 ponto à nota do ativo e cada não tira 1.
+      add: Adicionar pergunta
+      add_to: "Adicionar pergunta em %{questionnaire}"
+      restore: Voltar às perguntas padrão
+      confirm_restore: "Voltar às perguntas padrão? As que você criou serão excluídas, com as respostas."
+    new:
+      title: Adicionar pergunta
+    edit:
+      remove: Excluir pergunta
+      confirm: "Excluir esta pergunta? As respostas dela saem das notas."
+    form:
+      text_hint: Escreva de forma que sim seja sempre a resposta boa.
+      save: Salvar
+      saving: Salvando…
+      cancel: Cancelar
+    create:
+      created: Pergunta adicionada.
+    update:
+      updated: Pergunta atualizada.
+    destroy:
+      destroyed: Pergunta excluída.
+
+  default_questions:
+    create:
+      created: As perguntas padrão estão de volta.
+
   prices:
     update:
       updated: Preços atualizados.
@@ -107,6 +230,7 @@ pt-BR:
       ticker: Ticker
       institution: Instituição (opcional)
       manual_price_hint: Deixe em branco para o app buscar o preço.
+      typed_score_hint: "Um número inteiro. Quanto maior, maior a parte do ativo na meta da classe."
       paused_hint: O ativo continua na carteira, mas não recebe aportes.
       save: Salvar
       saving: Salvando…
@@ -119,6 +243,12 @@ pt-BR:
         crypto: BTC
         fixed_income: Tesouro IPCA+ 2035
         international_fixed_income: Treasury 10 anos
+    questions:
+      score: "Nota:"
+      pending: "%{count} sem resposta"
+      done: Todas respondidas
+      "yes": Sim
+      "no": Não
     create:
       created: "%{name} adicionado à carteira."
     update:

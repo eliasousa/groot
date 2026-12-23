@@ -21,6 +21,32 @@ module PortfoliosHelper
     [t("portfolios.holding.unknown"), (t("portfolios.holding.price_from", time: l(updated_at, format: :short)) if updated_at)].compact.join(" ")
   end
 
+  STANDING_CLASSES = {
+    buy: "border-success-line bg-success-soft text-success-ink",
+    wait: "border-neutral-line bg-neutral-soft text-neutral-ink"
+  }.freeze
+
+  def score_text(holding)
+    return t("portfolios.holding.not_scored") unless holding.scored?
+
+    score = t("portfolios.holding.score", score: holding.score)
+    return score if !holding.questionnaire || holding.unanswered.zero?
+
+    "#{score} · #{t("portfolios.holding.unanswered", count: holding.unanswered)}"
+  end
+
+  # Whether to buy, to wait or why it is out. The missing score is already said beside it.
+  def standing_tag(portfolio, holding)
+    case standing = portfolio.standing_of(holding)
+    when :buy, :wait
+      tag.p t(standing, scope: "portfolios.holding"),
+            class: "inline-flex rounded-full border px-2 py-0.5 text-xs font-semibold #{STANDING_CLASSES.fetch(standing)}"
+    when :out
+      reason = holding.blocked_by
+      tag.p t("portfolios.holding.out", reason: t(reason, scope: "blocked_by")), class: "text-sm text-ink-muted" unless reason == :not_scored
+    end
+  end
+
   # A holding in one line of text, with what an import is changing in it.
   def import_line(holding)
     [holding.name, holding.institution.presence, import_worth(holding), import_was(holding)].compact.join(" · ")

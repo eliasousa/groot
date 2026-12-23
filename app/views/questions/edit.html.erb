@@ -1,0 +1,10 @@
+<% content_for :title, @question.criterion_was %>
+
+<div class="mx-auto max-w-form space-y-6">
+  <%= render "shared/page_title", title: @question.criterion_was, subtitle: t(@question.questionnaire, scope: :questionnaires) %>
+  <%= render "form", question: @question %>
+  <%= button_to question_path(@question), method: :delete, class: "#{button_classes(:ghost)} text-danger-ink",
+                                          form: { data: { turbo_confirm: t(".confirm") } } do %>
+    <%= lucide_icon("trash-2", class: "size-5", "aria-hidden": true) %><%= t(".remove") %>
+  <% end %>
+</div>
