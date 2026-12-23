@@ -49,6 +49,12 @@
 </section>
 
 <% if contribution.purchases.any? %>
+  <%= form_with url: contributions_path, class: "space-y-2" do |form| %>
+    <%= form.hidden_field :seal, value: contribution.seal, id: nil, autocomplete: "off" %>
+    <%= form.button t(".record"), name: nil, class: button_classes, data: { turbo_submits_with: t(".recording") } %>
+    <p class="text-sm text-ink-muted"><%= t(".record_hint") %></p>
+  <% end %>
+
   <section class="space-y-3" aria-labelledby="after">
     <h2 id="after" class="text-xl font-semibold"><%= t(".after") %></h2>
     <div class="rounded-lg border border-line bg-surface p-4 shadow-xs sm:p-6">

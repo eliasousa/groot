@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_202731) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_203059) do
   create_table "answers", force: :cascade do |t|
     t.integer "holding_id", null: false
     t.integer "question_id", null: false
@@ -28,7 +28,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_202731) do
     t.boolean "accept_empty", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "token"
     t.index ["portfolio_id"], name: "index_contributions_on_portfolio_id"
+    t.index ["token"], name: "index_contributions_on_token", unique: true
   end
 
   create_table "holdings", force: :cascade do |t|

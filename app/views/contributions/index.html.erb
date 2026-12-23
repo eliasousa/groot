@@ -1,0 +1,34 @@
+<% content_for :title, t(".title") %>
+
+<%= render "shared/page_title", title: t(".title") %>
+
+<% if @contributions.any? %>
+  <ol role="list" class="space-y-4">
+    <% @contributions.each_with_index do |contribution, index| %>
+      <li class="rounded-lg border border-line bg-surface shadow-xs">
+        <div class="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-line px-4 py-3 sm:px-6">
+          <h2 class="text-lg font-semibold"><%= l(contribution.created_at.to_date, format: :long) %></h2>
+          <p class="font-semibold tabular-nums"><%= money(contribution.total) %></p>
+        </div>
+        <ul role="list" class="space-y-1 px-4 py-3 sm:px-6">
+          <% contribution.purchases.each do |purchase| %>
+            <li class="flex justify-between gap-4 text-base tabular-nums">
+              <span><%= purchase.name %><% if purchase.quantity %> <span class="text-ink-muted">· <%= purchase_quantity(purchase) %></span><% end %></span>
+              <span class="whitespace-nowrap"><%= money(purchase.cost) %></span>
+            </li>
+          <% end %>
+        </ul>
+        <% if index.zero? %>
+          <div class="border-t border-line px-2 py-1 sm:px-4">
+            <%= button_to contribution_path(contribution), method: :delete, class: button_classes(:ghost),
+                                                           form: { data: { turbo_confirm: t(".confirm") } } do %>
+              <%= lucide_icon("undo-2", class: "size-5", "aria-hidden": true) %><%= t(".undo") %>
+            <% end %>
+          </div>
+        <% end %>
+      </li>
+    <% end %>
+  </ol>
+<% else %>
+  <p class="text-base text-ink-muted"><%= t(".empty") %></p>
+<% end %>

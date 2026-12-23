@@ -31,10 +31,11 @@ module ApplicationHelper
   def nav_items
     [
       [:portfolio, root_path, %w[portfolios holdings]],
-      [:contribution, new_contribution_path, %w[contributions]],
+      [:contribution, new_contribution_path, %w[contributions#new]],
       [:goals, goals_path, %w[goals]],
-      [:questions, questions_path, %w[questions]]
-    ].map { |name, path, controllers| [name, path, controllers.include?(controller_name)] }
+      [:questions, questions_path, %w[questions]],
+      [:history, contributions_path, %w[contributions#index]]
+    ].map { |name, path, pages| [name, path, pages.intersect?([controller_name, "#{controller_name}##{action_name}"])] }
   end
 
   def field_input_classes

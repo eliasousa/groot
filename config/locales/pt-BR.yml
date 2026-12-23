@@ -86,6 +86,12 @@ pt-BR:
       models:
         contribution:
           attributes:
+            base:
+              holding_removed: "nada foi registrado, porque %{names} não está mais na carteira. Calcule de novo."
+              not_the_last: "só o último aporte pode ser desfeito."
+              holding_has_less: "nada foi desfeito, porque a carteira tem menos de %{names} do que este aporte comprou. Corrija a quantidade e tente de novo."
+            token:
+              taken: "este aporte já estava registrado."
             amount:
               blank: "informe o valor do aporte."
               not_positive: "informe um valor maior que zero."
@@ -112,6 +118,7 @@ pt-BR:
       contribution: Aporte
       goals: Metas
       questions: Perguntas
+      history: Histórico
     no_goals:
       text: Defina quanto quer ter em cada classe para saber o que comprar.
       set: Definir metas
@@ -182,6 +189,16 @@ pt-BR:
       not_updated: Nada foi salvo. Corrija os campos destacados.
 
   contributions:
+    index:
+      title: Histórico
+      empty: Os aportes que você registrar aparecem aqui.
+      undo: Desfazer este aporte
+      confirm: "Desfazer este aporte? As compras dele saem da carteira."
+    create:
+      created: Aporte registrado. As compras já estão na carteira.
+      unreadable: Não foi possível ler a sugestão. Calcule de novo.
+    destroy:
+      destroyed: Aporte desfeito. As compras saíram da carteira.
     new:
       title: Aporte
       subtitle: Calcular não muda nada na carteira.
@@ -204,6 +221,9 @@ pt-BR:
       total: Total
       leftover: Sobra
       after: Como a carteira fica
+      record: Registrar na carteira
+      recording: Registrando…
+      record_hint: Registre depois de comprar na corretora. As quantidades entram na carteira.
     notices:
       no_holdings: "%{asset_class}: abaixo da meta, mas sem nenhum ativo na carteira."
       nobody: "%{asset_class}: abaixo da meta, mas nenhum ativo pode receber."

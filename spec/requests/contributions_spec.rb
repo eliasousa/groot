@@ -87,4 +87,108 @@ RSpec.describe "Contributions" do
       end
     end
   end
+
+  describe "recording a suggestion" do
+    before { create_worked_example(portfolio) }
+
+    let(:suggestion) do
+      portfolio.contributions.build(amount: "5.000", mode: "auvp").tap(&:suggest)
+    end
+    let(:seal) { suggestion.seal }
+
+    def holding(name) = Holding.find_by!(name:)
+
+    it "puts the purchases in the portfolio and in the history, as they were on the screen" do
+      seal
+      Holding.update_all(price: 1)
+
+      post contributions_path, params: { seal: }
+
+      expect(response).to redirect_to(contributions_path)
+      expect(flash[:notice]).to eq("Aporte registrado. As compras já estão na carteira.")
+      expect(holding("LOGI11").quantity).to eq(37)
+      expect(holding("TECH").quantity).to eq(BigDecimal("5.6641"))
+      expect(holding("Tesouro").amount).to eq(BigDecimal("12234.6"))
+
+      get contributions_path
+      text = page.at_css("main").text.squish
+      expect(text).to include(I18n.l(Date.current, format: :long), "R$ 4.878,02", "LOGI11 · 17 R$ 2.550,00", "Tesouro R$ 234,60")
+    end
+
+    it "doesn't record the same one twice" do
+      2.times { post contributions_path, params: { seal: } }
+
+      expect(flash[:alert]).to eq("Este aporte já estava registrado.")
+      expect(holding("LOGI11").quantity).to eq(37)
+      expect(Contribution.count).to eq(1)
+    end
+
+    it "refuses one that was changed on the way" do
+      post contributions_path, params: { seal: "#{seal}x" }
+
+      expect(response).to redirect_to(new_contribution_path)
+      expect(flash[:alert]).to eq("Não foi possível ler a sugestão. Calcule de novo.")
+      expect(Contribution.count).to eq(0)
+    end
+
+    it "records nothing when a holding of it is gone" do
+      seal
+      holding("LOGI11").destroy!
+
+      post contributions_path, params: { seal: }
+
+      expect(flash[:alert]).to eq("Nada foi registrado, porque LOGI11 não está mais na carteira. Calcule de novo.")
+      expect(holding("ACAO3").quantity).to eq(100)
+    end
+
+    it "keeps the history when a holding is removed" do
+      post contributions_path, params: { seal: }
+      holding("LOGI11").destroy!
+
+      get contributions_path
+
+      expect(page.at_css("main").text).to include("LOGI11")
+    end
+
+    describe "undoing it" do
+      let!(:contribution) do
+        post contributions_path, params: { seal: }
+        Contribution.last
+      end
+
+      it "takes the purchases out of the portfolio and of the history" do
+        holding("ACAO3").destroy!
+
+        delete contribution_path(contribution)
+
+        expect(flash[:notice]).to eq("Aporte desfeito. As compras saíram da carteira.")
+        expect(holding("LOGI11").quantity).to eq(20)
+        expect(holding("BTC").quantity).to eq(BigDecimal("0.004"))
+        expect(holding("Tesouro").amount).to eq(12_000)
+        expect(Purchase.count).to eq(0)
+
+        get contributions_path
+        expect(page.at_css("main").text).to include("Os aportes que você registrar aparecem aqui.")
+      end
+
+      it "is only for the last one" do
+        portfolio.contributions.create!(amount: 10)
+
+        delete contribution_path(contribution)
+
+        expect(flash[:alert]).to eq("Só o último aporte pode ser desfeito.")
+        expect(holding("LOGI11").quantity).to eq(37)
+      end
+
+      it "refuses to take out more than there is" do
+        holding("LOGI11").update!(quantity: 16)
+
+        delete contribution_path(contribution)
+
+        expect(flash[:alert]).to include("a carteira tem menos de LOGI11 do que este aporte comprou")
+        expect(holding("ACAO3").quantity).to eq(127)
+        expect(Contribution.count).to eq(1)
+      end
+    end
+  end
 end
