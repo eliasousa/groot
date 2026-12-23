@@ -93,3 +93,7 @@ Run `docker compose up -d` again and open `http://192.168.0.10:4100` on the othe
 You need Ruby 4.0.10. `bin/setup` installs the rest, prepares the database and opens the app at <http://localhost:4100>. After the first time, `bin/dev` is enough. This portfolio is in `storage/development.sqlite3`, apart from the one in Docker.
 
 `bin/ci` runs the linters, the security checks and the tests, with 100% coverage. The conventions are in [AGENTS.md](AGENTS.md) and the scope is in [docs/requirements.md](docs/requirements.md), in Portuguese.
+
+## License
+
+[MIT](LICENSE).
