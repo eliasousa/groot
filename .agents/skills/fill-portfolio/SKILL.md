@@ -73,4 +73,4 @@ docker compose exec -T app sh -c 'cat > tmp/portfolio.json' < <path>
 docker compose exec app bin/rails portfolio:preview FILE=tmp/portfolio.json
 ```
 
-To save, download a backup with `curl -fsSo storage/before-import-$(date +%Y%m%d-%H%M%S).json.gz http://localhost:4100/backup`, then run `portfolio:import` and `portfolio:update_prices` the same way. Delete the JSON in the container too: `docker compose exec app rm tmp/portfolio.json`.
+To save, download a backup with `curl -fsSo storage/before-import-$(date +%Y%m%d-%H%M%S).json http://localhost:4100/backup`, then run `portfolio:import` and `portfolio:update_prices` the same way. Delete the JSON in the container too: `docker compose exec app rm tmp/portfolio.json`.

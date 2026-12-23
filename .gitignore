@@ -38,4 +38,4 @@
 coverage
 
 # Backups downloaded from the app.
-/groot-*.json.gz
+/groot-*.json*

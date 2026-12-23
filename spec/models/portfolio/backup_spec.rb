@@ -10,7 +10,7 @@ RSpec.describe Portfolio::Backup do
     described_class::MODELS.to_h { [it.table_name, it.lease_connection.select_all("SELECT * FROM #{it.table_name}").to_a] }
   end
 
-  def content(backup) = JSON.parse(Zlib.gunzip(backup))
+  def content(backup) = JSON.parse(backup)
 
   before do
     portfolio.contributions.build(amount: "5.000").tap(&:suggest).record
@@ -42,8 +42,8 @@ RSpec.describe Portfolio::Backup do
     expect(everything).to eq(before)
   end
 
-  it "takes a file the browser unzipped" do
-    expect(Portfolio.restore(Zlib.gunzip(Portfolio.backup))).to be(true)
+  it "takes a gzipped one, as the first ones were" do
+    expect(Portfolio.restore(Zlib.gzip(Portfolio.backup))).to be(true)
   end
 
   it "takes one from an older version, without what is newer and with what is gone" do
@@ -67,8 +67,8 @@ RSpec.describe Portfolio::Backup do
       files = {
         "empty" => "", "text" => "não é um backup", "image" => "\x89PNG\r\n\xFF\x00".b, "other JSON" => "[]",
         "another app's" => { app: "outro", version: 1, tables: {} }.to_json,
-        "damaged" => backup.dup.tap { |bytes| bytes.setbyte(bytes.size / 2, bytes.getbyte(bytes.size / 2) ^ 0xFF) },
         "cut short" => backup[0, backup.size / 2],
+        "gzipped and cut short" => Zlib.gzip(backup)[0, 500],
         "from a newer version" => changed { |file, _| file["version"] += 1 },
         "with no portfolio" => changed { |_, tables| tables.each_value(&:clear) },
         "with rows that aren't rows" => changed { |_, tables| tables["holdings"] = ["ACAO3"] },

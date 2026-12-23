@@ -117,7 +117,7 @@ Se o resultado divergir, mostrar a conta em vez de mudar o esperado.
 - Baixar, num arquivo só, tudo o que está no app: ativos, notas, metas, perguntas, respostas e histórico.
 - Restaurar um desses arquivos substitui tudo, com confirmação. O que volta é exatamente o que foi salvo.
 - Um arquivo inválido, danificado ou de uma versão mais nova do app não altera nada. Um de versão mais antiga continua servindo.
-- O arquivo é um JSON compactado com gzip: `app` é sempre `groot`, `version` é a do banco de dados e `tables` tem as linhas de cada tabela.
+- O arquivo é um JSON, sem compactar, porque o Chrome se recusa a baixar um arquivo compactado de um endereço sem HTTPS, como o do Tailscale. Nele, `app` é sempre `groot`, `version` é a do banco de dados e `tables` tem as linhas de cada tabela.
 
 ## Perguntas padrão
 

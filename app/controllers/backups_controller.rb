@@ -2,7 +2,7 @@
 
 class BackupsController < ApplicationController
   def show
-    send_data Portfolio.backup, filename: "groot-#{Date.current}.json.gz", type: "application/gzip"
+    send_data Portfolio.backup, filename: "groot-#{Date.current}.json", type: "application/json"
   end
 
   def new

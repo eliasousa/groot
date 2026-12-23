@@ -4,15 +4,15 @@ require "rails_helper"
 
 RSpec.describe "Backups" do
   def upload(content)
-    Rack::Test::UploadedFile.new(StringIO.new(content), "application/gzip", true, original_filename: "groot.json.gz")
+    Rack::Test::UploadedFile.new(StringIO.new(content), "application/json", original_filename: "groot.json")
   end
 
   it "downloads everything and puts it back" do
     create(:holding, portfolio: Portfolio.current, name: "ACAO3")
 
     get backup_path
-    expect(response.media_type).to eq("application/gzip")
-    expect(response.headers["Content-Disposition"]).to include("attachment", "groot-#{Date.current}.json.gz")
+    expect(response.media_type).to eq("application/json")
+    expect(response.headers["Content-Disposition"]).to include("attachment", "groot-#{Date.current}.json")
     file = response.body
 
     Holding.sole.update!(name: "OUTRA3")

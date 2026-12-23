@@ -5,7 +5,7 @@ require "rails_helper"
 RSpec.describe "Restoring a backup" do
   it "asks first, and then takes the place of everything" do
     saved = create(:holding, :fixed_income, portfolio: Portfolio.current, name: "Guardado")
-    file = Tempfile.create(["groot", ".json.gz"], binmode: true)
+    file = Tempfile.create(["groot", ".json"])
     file.write(Portfolio.backup)
     file.close
     saved.update!(name: "Depois")

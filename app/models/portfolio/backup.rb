@@ -2,9 +2,9 @@
 
 require "zlib"
 
-# Everything in the app in one small file, to download and to put back: the rows of each table in JSON, gzipped. They
-# are written and read as the database has them, so they come back exactly as they were, and gzip tells when a file is
-# damaged.
+# Everything in the app in one small file, to download and to put back: the rows of each table in JSON. They are written
+# and read as the database has them, so they come back exactly as they were. The file isn't compressed because Chrome
+# refuses to download anything but plain files from an address without HTTPS, such as the app's in a private network.
 class Portfolio::Backup
   # Each one only refers to those before it.
   MODELS = [Portfolio, Question, Holding, Answer, Contribution, Purchase].freeze
@@ -18,7 +18,7 @@ class Portfolio::Backup
     tables = ActiveRecord::Base.transaction do
       MODELS.to_h { |model| [model.table_name, model.lease_connection.select_all(model.unscoped.to_sql).to_a] }
     end
-    Zlib.gzip({ app: "groot", version:, tables: }.to_json)
+    { app: "groot", version:, tables: }.to_json
   end
 
   def initialize(data)
@@ -40,7 +40,7 @@ class Portfolio::Backup
 
   private
 
-  # Some browsers unzip what they download. A file from a newer app may have what this one would lose.
+  # The first backups were gzipped. A file from a newer app may have what this one would lose.
   def read
     json = @data.b.start_with?(GZIP) ? Zlib.gunzip(@data) : @data
     JSON.parse(json, symbolize_names: true) => { app: "groot", version: Integer => version, tables: Hash => tables }
