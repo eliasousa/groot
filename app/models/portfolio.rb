@@ -29,6 +29,11 @@ class Portfolio < ApplicationRecord
     Import.new(self, JSON.parse(json, decimal_class: BigDecimal))
   end
 
+  # Whether it was a valid backup of the prototype, which then takes the place of everything.
+  def restore_backup(json)
+    Backup.new(self, json).restore
+  end
+
   # Whether the prices could be fetched.
   def update_prices
     PriceUpdate.new(self).run

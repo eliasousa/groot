@@ -13,7 +13,8 @@ class CreateContributionsAndPurchases < ActiveRecord::Migration[8.1]
     create_table :purchases do |t|
       t.references :contribution, null: false, foreign_key: true
       t.references :holding, foreign_key: { on_delete: :nullify }
-      t.string :asset_class_key, null: false
+      # Unknown in a history imported without the holding.
+      t.string :asset_class_key
       t.string :name, null: false
       t.decimal :quantity, precision: 18, scale: 8
       t.decimal :cost, precision: 15, scale: 2, null: false

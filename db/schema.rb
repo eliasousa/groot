@@ -70,7 +70,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_203059) do
   create_table "purchases", force: :cascade do |t|
     t.integer "contribution_id", null: false
     t.integer "holding_id"
-    t.string "asset_class_key", null: false
+    t.string "asset_class_key"
     t.string "name", null: false
     t.decimal "quantity", precision: 18, scale: 8
     t.decimal "cost", precision: 15, scale: 2, null: false

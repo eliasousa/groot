@@ -130,6 +130,7 @@ pt-BR:
       title: Carteira
       updating_prices: Atualizando os preços…
       allocation: Atual e meta
+      import: Importar backup do protótipo
       add: Adicionar ativo
       empty:
         title: Sua carteira está vazia
@@ -271,6 +272,19 @@ pt-BR:
   default_questions:
     create:
       created: As perguntas padrão estão de volta.
+
+  backups:
+    new:
+      title: Importar backup
+      subtitle: O arquivo que o protótipo do diagrama exporta.
+      file: Arquivo .json
+      confirm: "Importar substitui tudo o que está no app: ativos, notas, metas, perguntas e histórico. Continuar?"
+      import: Importar
+      importing: Importando…
+      cancel: Cancelar
+    create:
+      created: Backup importado.
+      invalid: Esse arquivo não é um backup válido do protótipo. Nada foi alterado.
 
   prices:
     update:

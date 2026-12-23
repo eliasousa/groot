@@ -11,7 +11,7 @@ Quem investe todo mês precisa decidir em quais ativos colocar a quantia. Pelo m
 1. **Carteira** — feita
 2. **Preços automáticos** — feita
 3. **Notas e metas** — feita
-4. **Importar o backup do protótipo**
+4. **Importar o backup do protótipo** — feita
 5. **Onde aportar** — feita
 6. **Registrar o aporte, histórico e desfazer** — feita
 
