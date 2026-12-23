@@ -19,6 +19,7 @@ pt-BR:
         institution: Instituição
         quantity: Quantidade
         price: Preço
+        manual_price: Preço manual (opcional)
         amount: Valor atual
         paused: Pausar aportes
     errors:
@@ -39,12 +40,20 @@ pt-BR:
   portfolios:
     show:
       title: Carteira
+      updating_prices: Atualizando os preços…
       add: Adicionar ativo
       empty:
         title: Sua carteira está vazia
         text: Cadastre o que você tem para ver quanto cada ativo e cada classe representam.
-    form:
+    summary:
       total: Total
+      dollar_rate: "Dólar: R$ %{rate}"
+      updated: "Preços de %{time}."
+      not_updated: "Não foi possível buscar os preços. Continuam valendo os de %{time}."
+      never_updated: Os preços ainda não foram buscados.
+      update: Atualizar preços
+      updating: Atualizando…
+    form:
       add: Adicionar
       add_to: "Adicionar em %{asset_class}"
       unsaved: Alterações não salvas
@@ -55,8 +64,10 @@ pt-BR:
     holding:
       edit: "Editar %{name}"
       paused: Aportes pausados
+      manual_price: Preço manual
+      unknown: "Ticker não encontrado. Confira se está certo ou informe um preço manual."
+      price_from: "O preço é de %{time}."
       quantity: "Quantidade de %{name}"
-      price: "Preço de %{name}"
       amount: "Valor atual de %{name}"
       missing:
         price: Falta o preço
@@ -64,6 +75,11 @@ pt-BR:
     update:
       updated: Carteira atualizada.
       not_updated: Nada foi salvo. Corrija os campos destacados.
+
+  prices:
+    update:
+      updated: Preços atualizados.
+      unavailable: Não foi possível buscar os preços. Tente de novo em alguns minutos.
 
   holdings:
     new:
@@ -75,7 +91,7 @@ pt-BR:
     form:
       ticker: Ticker
       institution: Instituição (opcional)
-      price_hint: Deixe em branco se não souber.
+      manual_price_hint: Deixe em branco para o app buscar o preço.
       paused_hint: O ativo continua na carteira, mas não recebe aportes.
       save: Salvar
       saving: Salvando…

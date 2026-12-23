@@ -1,0 +1,19 @@
+<%# locals: (portfolio:) %>
+<section class="flex flex-col gap-4 rounded-lg border border-line bg-surface p-4 shadow-xs sm:flex-row sm:items-end sm:justify-between sm:p-6">
+  <dl>
+    <dt class="text-sm text-ink-muted"><%= t(".total") %></dt>
+    <dd class="mt-1 text-3xl font-bold tabular-nums"><%= money(portfolio.value) %></dd>
+  </dl>
+
+  <div class="space-y-2 sm:text-right">
+    <% if portfolio.dollar_rate %>
+      <p class="text-base tabular-nums"><%= t(".dollar_rate", rate: number(portfolio.dollar_rate, decimals: 2)) %></p>
+    <% end %>
+    <p data-prices-target="status" class="text-sm <%= portfolio.dollar_rate_error ? "text-warning-ink" : "text-ink-muted" %>"><%= prices_status(portfolio) %></p>
+    <%= button_to prices_path, method: :patch, class: button_classes(:secondary),
+                               form: { data: { prices_target: "form" } },
+                               data: { turbo_submits_with: t(".updating") } do %>
+      <%= lucide_icon("refresh-cw", class: "size-5", "aria-hidden": true) %><%= t(".update") %>
+    <% end %>
+  </div>
+</section>

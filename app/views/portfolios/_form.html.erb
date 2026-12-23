@@ -7,16 +7,6 @@
                 action: "input->unsaved#mark submit->unsaved#submit " \
                         "turbo:before-visit@document->unsaved#confirmVisit beforeunload@window->unsaved#confirmUnload"
               } do |form| %>
-  <section class="flex flex-col gap-4 rounded-lg border border-line bg-surface p-4 shadow-xs sm:flex-row sm:items-start sm:justify-between sm:p-6">
-    <dl>
-      <dt class="text-sm text-ink-muted"><%= t(".total") %></dt>
-      <dd class="mt-1 text-3xl font-bold tabular-nums"><%= money(portfolio.value) %></dd>
-    </dl>
-    <div class="sm:w-44">
-      <%= render "shared/number_field", form:, name: :dollar_rate, prefix: "R$", decimals: 2 %>
-    </div>
-  </section>
-
   <% portfolio.holdings_by_class.each do |asset_class, holdings| %>
     <% value = portfolio.value_of(holdings) %>
     <section class="space-y-3" aria-labelledby="<%= asset_class.key %>">

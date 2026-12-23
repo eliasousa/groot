@@ -16,6 +16,15 @@ RSpec.describe AssetClass do
     expect(described_class.all.select(&:in_dollars?).map(&:key)).to eq(%w[international_stocks reits])
   end
 
+  it "knows what the source of prices calls a ticker" do
+    symbols = {
+      "national_stocks" => "PETR3", "real_estate_funds" => "HGLG11", "international_stocks" => "BRK.B",
+      "reits" => "O", "crypto" => "BTC"
+    }.map { |key, ticker| described_class.find(key).symbol_for(ticker) }
+
+    expect(symbols).to eq(%w[PETR3.SA HGLG11.SA BRK-B O BTC-USD])
+  end
+
   it "tells fixed income apart" do
     expect(described_class.all.select(&:fixed_income?).map(&:key)).to eq(%w[fixed_income international_fixed_income])
   end

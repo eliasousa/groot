@@ -9,7 +9,7 @@
   <% else %>
     <%= render "shared/field", form:, name: :name, label: t(".ticker"), options: { autofocus: holding.new_record? && holding.errors.none?, autocapitalize: "characters", placeholder: t(".example.#{holding.asset_class_key}") } %>
     <%= render "shared/number_field", form:, name: :quantity %>
-    <%= render "shared/number_field", form:, name: :price, prefix: holding.in_dollars? ? "US$" : "R$", decimals: 2, hint: t(".price_hint") %>
+    <%= render "shared/number_field", form:, name: :manual_price, prefix: holding.in_dollars? ? "US$" : "R$", decimals: 2, hint: t(".manual_price_hint") %>
   <% end %>
 
   <div>

@@ -3,19 +3,20 @@
 require "rails_helper"
 
 RSpec.describe "Keeping the portfolio" do
-  it "adds, corrects, pauses and removes holdings" do
+  it "adds, prices, corrects, pauses and removes holdings" do
+    stub_quotes("BRL=X" => 5.4, "TECH" => 200)
+
     visit root_path
     click_link "Adicionar ativo"
     click_link "Ações internacionais"
     fill_in "Ticker", with: "tech"
     fill_in "Quantidade", with: "5"
-    fill_in "Preço", with: "200"
     click_button "Salvar"
 
     expect(page).to have_text("TECH adicionado à carteira.")
-    expect(page).to have_text("Falta o dólar")
+    expect(page).to have_css("dd", text: "R$ 5.400,00")
+    expect(page).to have_text("US$ 200,00")
 
-    fill_in "Dólar", with: "5,40"
     fill_in "Quantidade de TECH", with: "10"
     click_button "Salvar"
 
@@ -23,16 +24,43 @@ RSpec.describe "Keeping the portfolio" do
     expect(page).to have_css("dd", text: "R$ 10.800,00")
     expect(page).to have_no_text("Alterações não salvas")
 
+    stub_quotes("BRL=X" => 5.5, "TECH" => 200)
+    click_button "Atualizar preços"
+
+    expect(page).to have_text("Preços atualizados.")
+    expect(page).to have_css("dd", text: "R$ 11.000,00")
+
     click_link "Editar TECH"
     check "Pausar aportes"
+    fill_in "Preço manual", with: "100"
     click_button "Salvar"
 
     expect(page).to have_text("Aportes pausados")
+    expect(page).to have_css("dd", text: "R$ 5.500,00")
 
     click_link "Editar TECH"
     accept_confirm("Remover TECH da carteira?") { click_button "Remover da carteira" }
 
     expect(page).to have_text("Sua carteira está vazia")
+  end
+
+  it "leaves alone what is being typed when the new prices arrive" do
+    create(:holding, portfolio: Portfolio.current, name: "ACAO3", quantity: "100", price: "40")
+    typed = Queue.new
+    stub_request(:get, /#{Quotes::HOST}/).to_return do
+      typed.pop(timeout: 10)
+      { body: { "BRL=X" => { close: [5.5] }, "ACAO3.SA" => { close: [41] } }.to_json }
+    end
+
+    visit root_path
+    expect(page).to have_text("Atualizando os preços…")
+    fill_in "Quantidade de ACAO3", with: "150"
+    typed << true
+
+    expect(page).to have_no_text("Atualizando os preços…")
+    expect(page).to have_field("Quantidade de ACAO3", with: "150")
+    click_button "Salvar"
+    expect(page).to have_css("dd", text: "R$ 6.150,00")
   end
 
   describe "with changes not saved" do

@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class Portfolio < ApplicationRecord
+  PRICES_LAST = 15.minutes
+
   has_many :holdings, -> { order(Arel.sql("name COLLATE NOCASE")) }, dependent: :destroy, inverse_of: :portfolio
   accepts_nested_attributes_for :holdings
 
@@ -11,6 +13,16 @@ class Portfolio < ApplicationRecord
   # The app has one user, so it has one portfolio.
   def self.current
     first || create!
+  end
+
+  # Whether the prices could be fetched.
+  def update_prices
+    PriceUpdate.new(self).run
+  end
+
+  def prices_stale?
+    quoted = holdings.reject(&:fixed_income?)
+    quoted.any? && (prices_checked_at.nil? || prices_checked_at < PRICES_LAST.ago || quoted.any?(&:never_quoted?))
   end
 
   def value

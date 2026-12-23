@@ -28,9 +28,14 @@
       <%= render "shared/number_field", form:, name: :quantity, label_class:,
                                         options: { aria: { label: t(".quantity", name: holding.name) } } %>
     </div>
-    <div class="order-4 lg:order-3">
-      <%= render "shared/number_field", form:, name: :price, prefix: holding.in_dollars? ? "US$" : "R$", decimals: 2, label_class:,
-                                        options: { aria: { label: t(".price", name: holding.name) } } %>
+    <div class="order-4 text-right lg:order-3">
+      <p class="text-sm font-semibold <%= label_class %>"><%= Holding.human_attribute_name(:price) %></p>
+      <div class="flex min-h-touch flex-col justify-center lg:group-first/row:mt-1.5">
+        <p class="tabular-nums"><%= holding.current_price ? price(holding) : "–" %></p>
+        <% if holding.manual_price %>
+          <p class="text-sm text-ink-muted"><%= t(".manual_price") %></p>
+        <% end %>
+      </div>
     </div>
   <% end %>
 
@@ -46,4 +51,8 @@
       </div>
     <% end %>
   </div>
+
+  <% if (warning = price_warning(holding)) %>
+    <p class="order-last col-span-full text-sm text-warning-ink"><%= warning %></p>
+  <% end %>
 </li>

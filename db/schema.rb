@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_150709) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_201419) do
   create_table "holdings", force: :cascade do |t|
     t.integer "portfolio_id", null: false
     t.string "asset_class_key", null: false
@@ -22,6 +22,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_150709) do
     t.boolean "paused", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.decimal "manual_price", precision: 18, scale: 8
+    t.datetime "price_updated_at"
+    t.string "price_error"
     t.index ["portfolio_id", "asset_class_key", "name", "institution"], name: "idx_on_portfolio_id_asset_class_key_name_institutio_4eee59e83d", unique: true
   end
 
@@ -29,6 +32,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_150709) do
     t.decimal "dollar_rate", precision: 10, scale: 4
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "prices_checked_at"
+    t.datetime "dollar_rate_updated_at"
+    t.string "dollar_rate_error"
   end
 
   add_foreign_key "holdings", "portfolios"

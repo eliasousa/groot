@@ -12,10 +12,10 @@ RSpec.describe "Holdings" do
       expect(page.css("main li a").map { it.text.strip }).to eq(AssetClass.all.map(&:name))
     end
 
-    it "asks for the ticker, the quantity and the price of a stock" do
+    it "asks for the ticker and the quantity of a stock, and takes a price typed by hand" do
       get new_holding_path(asset_class: "international_stocks")
 
-      expect(page.css("main label").map { it.text.strip }).to eq(["Ticker", "Quantidade", "Preço", "Pausar aportes"])
+      expect(page.css("main label").map { it.text.strip }).to eq(["Ticker", "Quantidade", "Preço manual (opcional)", "Pausar aportes"])
       expect(page.at_css("main form").text).to include("US$")
       expect(page.at_css("#holding_quantity")["value"]).to be_nil
     end
@@ -31,11 +31,11 @@ RSpec.describe "Holdings" do
 
   describe "POST /holdings" do
     it "adds the holding to the portfolio" do
-      post holdings_path, params: { holding: { asset_class_key: "crypto", name: "btc", quantity: "0,004", price: "500.000" } }
+      post holdings_path, params: { holding: { asset_class_key: "crypto", name: "btc", quantity: "0,004", manual_price: "500.000" } }
 
       expect(response).to redirect_to(root_path)
       expect(flash[:notice]).to eq("BTC adicionado à carteira.")
-      expect(portfolio.holdings.sole).to have_attributes(name: "BTC", quantity: BigDecimal("0.004"), price: 500_000)
+      expect(portfolio.holdings.sole).to have_attributes(name: "BTC", quantity: BigDecimal("0.004"), manual_price: 500_000)
     end
 
     it "points out what is wrong" do

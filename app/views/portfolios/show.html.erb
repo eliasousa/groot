@@ -10,7 +10,14 @@
 </div>
 
 <% if @portfolio.holdings.any? %>
-  <%= render "form", portfolio: @portfolio %>
+  <div id="portfolio" class="space-y-6 lg:space-y-8"
+       data-controller="prices"
+       data-prices-stale-value="<%= @portfolio.prices_stale? %>"
+       data-prices-interval-value="<%= Portfolio::PRICES_LAST.in_milliseconds %>"
+       data-prices-updating-value="<%= t(".updating_prices") %>">
+    <%= render "summary", portfolio: @portfolio %>
+    <%= render "form", portfolio: @portfolio %>
+  </div>
 <% else %>
   <section class="flex flex-col items-center rounded-xl border border-dashed border-line-strong bg-surface px-6 py-10 text-center">
     <span class="flex size-12 items-center justify-center rounded-full bg-primary-soft text-on-primary-soft">

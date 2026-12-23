@@ -40,11 +40,14 @@ module ApplicationHelper
     number_to_percentage(value, precision: 1)
   end
 
-  # A number as its field shows it: with the decimals it has, or as it was typed when it isn't one.
-  def number_field_value(record, name, decimals: 0)
-    number = record.public_send(name)
-    return record.public_send(:"#{name}_before_type_cast") unless number
+  # With the decimals it has.
+  def number(value, decimals: 0)
+    number_with_precision(value, precision: [value.scale, decimals].max, delimiter: t("number.format.delimiter"))
+  end
 
-    number_with_precision(number, precision: [number.scale, decimals].max, delimiter: t("number.format.delimiter"))
+  # A number as its field shows it, or as it was typed when it isn't one.
+  def number_field_value(record, name, decimals: 0)
+    value = record.public_send(name)
+    value ? number(value, decimals:) : record.public_send(:"#{name}_before_type_cast")
   end
 end

@@ -29,6 +29,7 @@ bin/ci                                   # every gate
 - A holding (`Holding`) is what the UI calls "ativo". Rails keeps `asset_path` and `/assets` for static files, so the model can't be called `Asset`.
 - The seven classes are fixed and live in `AssetClass`, not in a table.
 - Numbers are decimals, not cents, because prices and quantities need up to 8 places; `LocalizedDecimal` reads them as people type them. Money is rounded only when a purchase is priced.
+- `Quotes` is the only code that reaches the network, and specs block it: `stub_quotes` says what it answers.
 - Migrations are created with the generator, never by hand.
 - Comments only explain a non-obvious flow.
 

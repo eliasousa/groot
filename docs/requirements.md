@@ -9,17 +9,17 @@ Quem investe todo mês precisa decidir em quais ativos colocar a quantia. Pelo m
 ## Etapas
 
 1. **Carteira** — feita
-2. **Notas e metas**
-3. **Importar o backup do protótipo**
-4. **Onde aportar**
-5. **Registrar o aporte, histórico e desfazer**
-6. **Preços automáticos**
+2. **Preços automáticos** — feita
+3. **Notas e metas**
+4. **Importar o backup do protótipo**
+5. **Onde aportar**
+6. **Registrar o aporte, histórico e desfazer**
 
 ## Carteira
 
 Sete classes: ações nacionais, ações internacionais, fundos imobiliários, REITs, criptomoedas, renda fixa e renda fixa internacional.
 
-- Na renda variável, ticker e quantidade. Na renda fixa, nome, instituição (opcional) e valor atual em reais.
+- Na renda variável, só ticker e quantidade: o app busca o preço. Na renda fixa, nome, instituição (opcional) e valor atual em reais.
 - Quanto cada ativo e cada classe valem em reais e quanto representam da carteira. Ações internacionais e REITs têm preço em dólar.
 - Corrigir quantidades e valores com rapidez, sem abrir ativo por ativo.
 - Pausar os aportes em um ativo sem tirá-lo da carteira.
@@ -106,9 +106,10 @@ Se o resultado divergir, mostrar a conta em vez de mudar o esperado.
 
 ## Preços
 
-- Ações, fundos, REITs, cripto e dólar se atualizam sozinhos ao longo do dia e também a pedido, com fontes gratuitas. Renda fixa continua manual.
+- Ações, fundos, REITs, cripto e dólar se atualizam sozinhos enquanto o app está aberto e também a pedido, com fontes gratuitas. Renda fixa continua manual.
+- O dólar é sempre o corrente, nunca digitado.
 - A tela diz de quando são os preços. Se algum não atualizar, o app mantém o anterior e diz qual e por quê.
-- Um preço pode ser corrigido à mão. Ele continua valendo, marcado como manual, até voltar ao automático.
+- O preço de um ativo pode ser informado à mão. Ele continua valendo, marcado como manual, até ser apagado.
 
 ## Importar do protótipo
 

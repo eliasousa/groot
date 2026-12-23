@@ -1,0 +1,23 @@
+# frozen_string_literal: true
+
+module PortfoliosHelper
+  def price(holding)
+    "#{holding.in_dollars? ? "US$" : "R$"}\u00A0#{number(holding.current_price, decimals: 2)}"
+  end
+
+  # When the prices are from, and whether the last attempt to update them failed.
+  def prices_status(portfolio)
+    updated_at = portfolio.dollar_rate_updated_at
+    return t("portfolios.summary.never_updated") unless updated_at
+
+    t(portfolio.dollar_rate_error ? "not_updated" : "updated", scope: "portfolios.summary", time: l(updated_at, format: :short))
+  end
+
+  # A ticker that wasn't found, while no price typed by hand stands in for it.
+  def price_warning(holding)
+    return if holding.price_error != "unknown" || holding.manual_price
+
+    updated_at = holding.price_updated_at
+    [t("portfolios.holding.unknown"), (t("portfolios.holding.price_from", time: l(updated_at, format: :short)) if updated_at)].compact.join(" ")
+  end
+end

@@ -77,6 +77,23 @@ RSpec.describe Holding do
     end
   end
 
+  it "goes by the price typed by hand until it is cleared" do
+    holding = create(:holding, quantity: "10", price: "40", manual_price: "50")
+
+    expect(holding.value).to eq(500)
+    holding.update!(manual_price: "")
+    expect(holding.value).to eq(400)
+  end
+
+  it "forgets the price when the ticker changes" do
+    holding = create(:holding, name: "WEGE3", price: "40", price_updated_at: Time.current, price_error: "unknown")
+
+    holding.update!(name: " wege3", quantity: "7")
+    expect(holding.reload.price).to eq(40)
+    holding.update!(name: "WEGE4")
+    expect(holding.reload).to have_attributes(price: nil, price_updated_at: nil, price_error: nil)
+  end
+
   describe "#missing_for_price" do
     it "asks for the price, then for the dollar" do
       portfolio = build(:portfolio, dollar_rate: nil)

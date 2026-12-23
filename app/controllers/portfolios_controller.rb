@@ -19,6 +19,6 @@ class PortfoliosController < ApplicationController
   private
 
   def portfolio_params
-    params.expect(portfolio: [:dollar_rate, holdings_attributes: [%i[id quantity price amount]]])
+    params.expect(portfolio: [holdings_attributes: [%i[id quantity amount]]])
   end
 end
