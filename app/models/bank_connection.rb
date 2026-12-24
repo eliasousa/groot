@@ -21,8 +21,6 @@ class BankConnection < ApplicationRecord
     includes(:bank_access).each(&:refresh)
   end
 
-  def self.last_updated_at = minimum(:bank_updated_at)
-
   # Reads everything again.
   def sync
     read { Sync.new(self, it).run }

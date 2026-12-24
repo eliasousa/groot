@@ -10,6 +10,4 @@ class Entry::Proposal < Data.define(:category, :group, :reason, :uses, :of)
   def initialize(category:, group:, reason:, uses: 0, of: 0) = super
 
   def certain? = group == "certain"
-
-  def new? = group == "new"
 end

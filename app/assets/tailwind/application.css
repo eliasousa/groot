@@ -64,7 +64,6 @@
   --color-success-soft: #ebf9f0;
   --color-success-ink: #166534;
   --color-success-line: #8fd4a8;
-  --color-success-line-strong: #3f9a62;
   --color-warning-soft: #fff6e5;
   --color-warning-ink: #8a4500;
   --color-warning-line: #f0c271;
@@ -77,9 +76,6 @@
   --color-neutral-soft: #eaeae5;
   --color-neutral-ink: #43433e;
   --color-neutral-line: #c7c7bf;
-  --color-brand-soft: #e2f3e8;
-  --color-brand-ink: #14532d;
-  --color-brand-line: #9fd4b2;
   /* The circle of each category. White is readable over all of them, in both themes. */
   --color-tone-1: #3a78c9;
   --color-tone-2: #0f857a;
@@ -104,7 +100,6 @@
   --radius-xl: 24px;
   --radius-full: 9999px;
   --shadow-xs: 0 1px 2px 0 rgb(17 20 26 / 0.06);
-  --shadow-md: 0 4px 12px -2px rgb(17 20 26 / 0.10), 0 2px 4px -2px rgb(17 20 26 / 0.06);
   --shadow-lg: 0 12px 32px -8px rgb(17 20 26 / 0.18), 0 4px 8px -4px rgb(17 20 26 / 0.08);
   --container-form: 28rem;
   --container-content: 72rem;
@@ -136,7 +131,6 @@
       --color-success-soft: #0f2a1b;
       --color-success-ink: #8fe0ad;
       --color-success-line: #2b6e45;
-      --color-success-line-strong: #4fae73;
       --color-warning-soft: #2d1f06;
       --color-warning-ink: #f5c56e;
       --color-warning-line: #7a5313;
@@ -149,11 +143,7 @@
       --color-neutral-soft: #2c2c29;
       --color-neutral-ink: #cdcdc6;
       --color-neutral-line: #51514b;
-      --color-brand-soft: #1c3425;
-      --color-brand-ink: #a9e5be;
-      --color-brand-line: #2f6b46;
       --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.4);
-      --shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.5), 0 2px 4px -2px rgb(0 0 0 / 0.4);
       --shadow-lg: 0 12px 32px -8px rgb(0 0 0 / 0.6), 0 4px 8px -4px rgb(0 0 0 / 0.5);
     }
   }
