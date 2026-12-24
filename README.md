@@ -46,6 +46,7 @@ Choose *Dia a dia* at the top.
 2. **Bring what you already categorized (optional).** If you use Organizze, *Conexões* can import the last 24 months of the accounts you choose, so Groot starts out knowing your categories.
 3. **Review.** *Revisar* shows what is new in three groups: what Groot is certain of, what it suggests, and what it doesn't know. Nothing is confirmed without you, and each confirmation teaches it.
 4. **Follow the budget.** *Orçamento* splits the month's salary among your categories, by percentages you can change, and shows what is left in each one.
+5. **Remember the bills (optional).** *Revisar* → *Ver todas as contas a pagar* keeps what you pay every month. *Revisar* reminds you when one is due, until its payment comes from the bank or you say you paid it. It never counts as spending.
 
 New entries come in by themselves while Groot is running. When a bank asks for a new authorization, *Revisar* tells you.
 

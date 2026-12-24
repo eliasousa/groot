@@ -94,6 +94,11 @@ pt-BR:
         name: Nome
       budget_adjustment:
         amount: Valor
+      payable:
+        description: Nome
+        amount: Valor aproximado
+        due_day: Dia do vencimento
+        bank_text: Como aparece no banco (opcional)
       portfolio:
         dollar_rate: Dólar
       holding:
@@ -151,6 +156,15 @@ pt-BR:
             amount:
               blank: "informe o valor do aporte."
               not_positive: "informe um valor maior que zero."
+        payable:
+          attributes:
+            description:
+              blank: "informe o nome da conta."
+            amount:
+              blank: "informe o valor, mesmo que varie."
+              not_positive: "informe um valor maior que zero."
+            due_day:
+              inclusion: "informe um dia de 1 a 31."
         portfolio:
           attributes:
             base:
@@ -443,6 +457,8 @@ pt-BR:
 
   reviews:
     show:
+      payables: Contas a pagar
+      all_payables: Ver todas as contas a pagar
       title: Revisar
       count:
         zero: Nada para revisar.
@@ -586,6 +602,42 @@ pt-BR:
       created: "%{name} adicionada."
     update:
       updated: "%{name} atualizada."
+
+  payables:
+    paid: Já paguei
+    paid_one: "Já paguei %{name}"
+    due: "Vence em %{date}"
+    today: Vence hoje
+    late: "Venceu em %{date}"
+    said_paid: "A de %{date} foi marcada como paga."
+    found_paid: "Paga em %{date}: %{description}"
+    index:
+      title: Contas a pagar
+      subtitle: "São só lembretes e não contam como gasto. Quando o banco mostra o pagamento, a conta recebe baixa sozinha."
+      add: Adicionar conta
+      undo: Desfazer
+      undo_one: "Desfazer o pagamento de %{name}"
+      empty:
+        title: Nenhuma conta a pagar
+        text: "Adicione as contas de todo mês, e elas aparecem em Revisar quando estiverem para vencer."
+    new:
+      title: Adicionar conta a pagar
+    edit:
+      remove: Remover conta
+      confirm: "Remover esta conta? O lembrete dela deixa de aparecer, e os lançamentos continuam."
+    form:
+      amount_hint: Se o valor muda, ponha um que seja comum.
+      due_day_hint: "De 1 a 31. Em mês mais curto, vence no último dia."
+      bank_text_hint: "O nome de quem recebe, como vem no extrato. Com ele, a baixa acontece mesmo que o valor varie até 50%."
+      save: Salvar
+      saving: Salvando…
+      cancel: Cancelar
+    create:
+      created: "%{name} adicionada."
+    update:
+      updated: "%{name} atualizada."
+    destroy:
+      destroyed: "%{name} removida."
 
   category_archives:
     create:

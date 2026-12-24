@@ -1,0 +1,6 @@
+<% content_for :title, t(".title") %>
+
+<div class="mx-auto max-w-form space-y-6">
+  <%= render "shared/page_title", title: t(".title") %>
+  <%= render "form", payable: @payable %>
+</div>

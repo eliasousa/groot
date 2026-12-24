@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_120222) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_161153) do
   create_table "accounts", force: :cascade do |t|
     t.integer "bank_connection_id"
     t.string "kind", null: false
@@ -180,6 +180,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_120222) do
     t.index ["portfolio_id", "asset_class_key", "name", "institution"], name: "idx_on_portfolio_id_asset_class_key_name_institutio_4eee59e83d", unique: true
   end
 
+  create_table "payable_settlements", force: :cascade do |t|
+    t.integer "payable_id", null: false
+    t.date "month", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["payable_id", "month"], name: "index_payable_settlements_on_payable_id_and_month", unique: true
+  end
+
+  create_table "payables", force: :cascade do |t|
+    t.string "description", null: false
+    t.integer "amount_cents", null: false
+    t.integer "due_day", null: false
+    t.string "bank_text"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
   create_table "portfolios", force: :cascade do |t|
     t.decimal "dollar_rate", precision: 10, scale: 4
     t.datetime "created_at", null: false
@@ -236,6 +253,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_120222) do
   add_foreign_key "entries", "categories", column: "guessed_category_id"
   add_foreign_key "entries", "categories", column: "proposed_category_id"
   add_foreign_key "holdings", "portfolios"
+  add_foreign_key "payable_settlements", "payables"
   add_foreign_key "purchases", "contributions"
   add_foreign_key "purchases", "holdings", on_delete: :nullify
   add_foreign_key "questions", "portfolios"

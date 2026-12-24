@@ -153,15 +153,15 @@ SIM é sempre a resposta boa.
 
 ## Dia a dia
 
-Conferido com o Santander de verdade: chegam o final do cartão, as parcelas, a data da compra e as faturas. Faltam o Bradesco e o Nubank. Para ver as telas sem conectar um banco, `bin/rails sample:load` cria bancos de exemplo, e `script/pluggy_probe` mostra o que um banco manda.
+Conferido com o Santander de verdade: chegam o final do cartão, as parcelas, a data da compra e as faturas. Falta o Nubank. Para ver as telas sem conectar um banco, `bin/rails sample:load` cria bancos de exemplo, e `script/pluggy_probe` mostra o que um banco manda.
 
 1. **Revisar** — feita
 2. **Orçamento** — feita
 3. **Lançamentos e categorias** — feita
 4. **Histórico do Organizze** — feita
-5. **Bancos pelo Pluggy Passport** — feita, falta conferir com o Bradesco e o Nubank
+5. **Bancos pelo Pluggy Passport** — feita, falta conferir com o Nubank
 6. **Palpites da IA** — feita, falta conferir com uma chave de verdade
-7. **[Contas a pagar](#contas-a-pagar)** — depois de conferir os bancos de verdade
+7. **[Contas a pagar](#contas-a-pagar)** — feita, falta ver uma baixa com um pagamento de verdade
 
 ### O problema
 
@@ -296,8 +296,10 @@ Buscar por descrição e filtrar por mês, conta ou cartão e categoria. Ver o s
 Sem isso, é preciso lembrar das contas por fora, ou lançá-las à mão e apagar cada uma quando o banco traz o pagamento.
 
 - Uma conta tem descrição, valor aproximado e o dia do mês em que vence.
-- **Revisar** mostra no topo o que vence nos próximos dias e o que passou do dia.
+- **Revisar** mostra no topo o que vence nos próximos 10 dias e o que passou do dia.
 - Quando o pagamento chega pelo banco, a conta do mês recebe baixa sozinha. Nada precisa ser apagado.
+- O pagamento é reconhecido pelo valor exato ou, se o dono disser como ele aparece no banco, por esse nome, com até 50% de diferença no valor. Vale de 10 dias antes a 17 dias depois do vencimento.
+- O que é pago por uma conta que o app não vê recebe baixa em **Já paguei**, que pode ser desfeito.
 - É só um aviso: não entra no gasto nem no orçamento. O que conta é o pagamento que veio do banco.
 - O app não manda notificações.
 

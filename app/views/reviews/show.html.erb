@@ -11,6 +11,15 @@
 
 <%= render partial: "bank_accesses/problem", collection: @problems, as: :connection %>
 
+<% if @dues.any? %>
+  <section class="space-y-3" aria-labelledby="payables">
+    <h2 id="payables" class="text-xl font-semibold"><%= t(".payables") %></h2>
+    <ul role="list" class="divide-y divide-line <%= card_classes %>">
+      <%= render partial: "payables/due", collection: @dues %>
+    </ul>
+  </section>
+<% end %>
+
 <% if !@connected && @review.items.none? %>
   <%= render "shared/empty", icon: "landmark", title: t(".start.title"), text: t(".start.text") do %>
     <%= link_to t("reviews.show.start.connect"), new_bank_access_path, class: "#{button_classes} mt-6" %>
@@ -67,5 +76,6 @@
       <%= link_to t(".see_older"), entries_path(month: "all", category: "none"), class: "inline-flex min-h-touch items-center font-semibold text-primary underline-offset-2 hover:underline" %>
     </p>
   <% end %>
+  <%= link_to t(".all_payables"), payables_path, class: "flex min-h-touch items-center font-semibold text-primary underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-focus" %>
   <%= link_to t(".accuracy"), accuracy_path, class: "inline-flex min-h-touch items-center font-semibold text-primary underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-focus" %>
 </div>

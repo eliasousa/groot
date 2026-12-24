@@ -1,0 +1,36 @@
+<% content_for :title, t(".title") %>
+
+<%= render "shared/page_title", title: t(".title"), subtitle: t(".subtitle") %>
+
+<% if @rows.any? %>
+  <ul role="list" class="divide-y divide-line <%= card_classes %>">
+    <% @rows.each do |payable, (due, paid)| %>
+      <li class="space-y-1 px-4 py-3 sm:px-6">
+        <div class="flex items-center justify-between gap-3">
+          <%= link_to payable.description, edit_payable_path(payable), class: "inline-flex min-h-touch min-w-0 items-center font-semibold break-words text-primary underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-focus" %>
+          <span class="shrink-0 font-semibold"><%= cents(payable.amount_cents) %></span>
+        </div>
+        <div class="flex items-center justify-between gap-3">
+          <p class="text-base"><%= due_status(due) %></p>
+          <% if due.pressing? %>
+            <%= button_to t("payables.paid"), payable_settlements_path(payable), params: { month: l(due.date, format: "%Y-%m") },
+                                                                                 class: "#{button_classes(:secondary)} w-auto", "aria-label": t("payables.paid_one", name: payable.description) %>
+          <% end %>
+        </div>
+        <% if paid %>
+          <div class="flex items-center justify-between gap-3">
+            <p class="min-w-0 text-sm break-words text-ink-muted"><%= paid_status(paid) %></p>
+            <% if paid.settlement %>
+              <%= button_to t(".undo"), payable_settlement_path(payable, paid.settlement), method: :delete, class: "#{button_classes(:ghost)} w-auto", "aria-label": t(".undo_one", name: payable.description) %>
+            <% end %>
+          </div>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+  <%= link_to t(".add"), new_payable_path, class: button_classes(:secondary) %>
+<% else %>
+  <%= render "shared/empty", icon: "calendar-clock", title: t(".empty.title"), text: t(".empty.text") do %>
+    <%= link_to t("payables.index.add"), new_payable_path, class: "#{button_classes} mt-6" %>
+  <% end %>
+<% end %>

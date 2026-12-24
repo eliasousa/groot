@@ -29,6 +29,12 @@ FactoryBot.define do
     kind { "expense" }
   end
 
+  factory :payable do
+    description { "Energia" }
+    amount { "200,00" }
+    due_day { 10 }
+  end
+
   factory :entry do
     account
     sequence(:description) { "COMPRA #{("a".."zz").to_a[it]}" }

@@ -23,6 +23,9 @@ Rails.application.routes.draw do
   resources :categories, except: %i[show destroy] do
     resource :archive, only: %i[create destroy], controller: "category_archives"
   end
+  resources :payables, except: :show do
+    resources :settlements, only: %i[create destroy], controller: "payable_settlements"
+  end
   resources :bank_accesses, except: :show
   resource :bank_update, only: :create
   resource :organizze_import, only: %i[new create]

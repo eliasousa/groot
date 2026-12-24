@@ -67,7 +67,7 @@ module ApplicationHelper
 
   def everyday_items
     [
-      [:review, review_path, %w[reviews accuracies]],
+      [:review, review_path, %w[reviews accuracies payables]],
       [:budget, budget_path, %w[budgets budget_plans]],
       [:entries, entries_path, %w[entries]],
       [:categories, categories_path, %w[categories]],

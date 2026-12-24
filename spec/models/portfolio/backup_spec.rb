@@ -18,6 +18,7 @@ RSpec.describe Portfolio::Backup do
     portfolio.holdings.find_by!(name: "BTC").update!(manual_price: "500.000,12345678", paused: true)
     Pluggy::Sample.load
     Budget.new(Date.current).adjust(Category.named("Metas").id => "100")
+    create(:payable).settlements.create!(month: Date.current.beginning_of_month)
     portfolio.questions.create!(questionnaire: "stocks", criterion: "Cultura", text: "É um lugar “bom” de se trabalhar?")
   end
 
@@ -65,7 +66,7 @@ RSpec.describe Portfolio::Backup do
     old = content(Portfolio.backup)
     described_class::EVERYDAY.each { |model| old["tables"].delete(model.table_name) }
 
-    expect { expect(Portfolio.restore(old.to_json)).to be(true) }.not_to change { everything.values.last(9) }
+    expect { expect(Portfolio.restore(old.to_json)).to be(true) }.not_to change { everything.values.last(described_class::EVERYDAY.size) }
   end
 
   it "never has the bank credentials, and keeps the ones this machine has" do

@@ -9,7 +9,8 @@ class Portfolio::Backup
   # Each one only refers to those before it.
   INVESTMENTS = [Portfolio, Question, Holding, Answer, Contribution, Purchase].freeze
   EVERYDAY = [
-    BankAccess, BankConnection, Account, Bill, Category, Entry, BudgetPlan, BudgetShare, BudgetAdjustment
+    BankAccess, BankConnection, Account, Bill, Category, Entry, BudgetPlan, BudgetShare, BudgetAdjustment,
+    Payable, PayableSettlement
   ].freeze
   MODELS = [*INVESTMENTS, *EVERYDAY].freeze
   # They open the owner's bank data, so they never leave this machine.

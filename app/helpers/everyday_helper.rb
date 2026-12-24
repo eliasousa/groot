@@ -61,6 +61,19 @@ module EverydayHelper
     [(t(connection.problem, scope: "bank_connections.problems") if connection.problem), updated].compact.join(" ")
   end
 
+  def due_status(due)
+    date = l(due.date, format: :short_day)
+    return t("payables.due", date:) unless due.late? || due.date.today?
+
+    tag.span(due.late? ? t("payables.late", date:) : t("payables.today"), class: "font-semibold text-warning-ink")
+  end
+
+  def paid_status(due)
+    return t("payables.said_paid", date: l(due.date, format: :short_day)) if due.settlement
+
+    t("payables.found_paid", date: l(due.entry.occurred_on, format: :short_day), description: due.entry.description)
+  end
+
   private
 
   def reais(amount) = BigDecimal(amount) / 100

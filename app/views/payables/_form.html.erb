@@ -1,0 +1,11 @@
+<%# locals: (payable:) %>
+<%= form_with model: payable, class: "space-y-5 p-4 sm:p-6 #{card_classes}" do |form| %>
+  <%= render "shared/field", form:, name: :description, options: { autofocus: payable.new_record? } %>
+  <%= render "shared/field", form:, name: :amount, prefix: "R$", hint: t(".amount_hint"), options: { value: number_field_value(payable, :amount, decimals: 2), inputmode: "decimal" } %>
+  <%= render "shared/field", form:, name: :due_day, hint: t(".due_day_hint"), options: { inputmode: "numeric" } %>
+  <%= render "shared/field", form:, name: :bank_text, hint: t(".bank_text_hint") %>
+  <div class="flex flex-col gap-2 sm:flex-row-reverse">
+    <%= form.button t(".save"), name: nil, class: button_classes, data: { turbo_submits_with: t(".saving") } %>
+    <%= link_to t(".cancel"), payables_path, class: button_classes(:secondary) %>
+  </div>
+<% end %>
