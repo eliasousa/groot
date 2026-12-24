@@ -5,7 +5,7 @@ require "rails_helper"
 RSpec.describe "Entries" do
   before { travel_to Time.zone.local(2026, 12, 20, 12) }
 
-  let(:account) { create(:account, name: "Conta Um", balance_cents: 1_234_56) }
+  let(:account) { create(:account, name: "Conta Um") }
 
   def found(**params)
     get(entries_path, params:)
@@ -33,29 +33,36 @@ RSpec.describe "Entries" do
     expect(page.css("#month option").map(&:text)).to eq(["Dezembro de 2026", "Novembro de 2026", "Todos os meses"])
   end
 
+  it "goes from month to month, keeping the other filters" do
+    create(:entry, account:, occurred_on: Date.new(2026, 11, 3))
+    get entries_path(account: account.id)
+    expect(page.at_css("[aria-label='Mês seguinte']")).to be_nil
+    expect(page.at_css("[aria-label='Mês anterior']")["href"]).to eq(entries_path(account: account.id, month: "2026-11"))
+
+    get entries_path(account: account.id, month: "2026-11")
+    expect(page.at_css("[aria-label='Mês anterior']")).to be_nil
+    expect(page.at_css("[aria-label='Mês seguinte']")["href"]).to eq(entries_path(account: account.id, month: "2026-12"))
+
+    get entries_path(month: "all")
+    expect(page.at_css("nav[aria-label=Mês]").text.squish).to eq("Todos os meses")
+    expect(page.at_css("details[open]")).to be_present
+  end
+
+  it "puts them under the day they count in, and says when it was another" do
+    create(:entry, account:, occurred_on: Date.current)
+    create(:entry, account:, occurred_on: Date.new(2026, 12, 2), counted_on: Date.new(2026, 12, 15))
+    get entries_path
+
+    expect(page.css("main h2").map(&:text)).to start_with("Hoje", "Terça-feira, 15/12")
+    expect(page.css("li[id^=entry-]").map { it.text.squish }).to match([a_string_ending_with("Escolher categoria Conta Um"), a_string_ending_with("02/12 · Conta Um")])
+  end
+
   it "shows only so many" do
     stub_const("EntriesController::LIMIT", 1)
     create_list(:entry, 2, account:)
 
     expect(found.size).to eq(1)
     expect(page.text).to include("2 lançamentos (os 1 mais recentes na lista)")
-  end
-
-  it "shows the balances and the bills" do
-    account.update!(bank_connection: create(:bank_connection))
-    card = create(:account, :card, name: "Cartão", last4: "1111", due_on: Date.new(2027, 1, 5))
-    create(:account, :card, name: "Vazio")
-    get entries_path
-
-    rows = page.css("[aria-label='Contas e cartões'] li").map { it.text.squish }
-    expect(rows).to match([
-      "Conta Um Saldo R$ 1.234,56 ••••", "Cartão · final 1111 Fatura aberta · vence em 05/01 · sem conexão com o banco –",
-      "Vazio Fatura aberta · sem conexão com o banco –"
-    ])
-
-    card.bills.create!(external_id: "a", due_on: Date.new(2026, 12, 28), total_cents: 50_00)
-    get entries_path
-    expect(page.text.squish).to include("Fatura fechada · vence em 28/12")
   end
 
   it "lets go only of what the bank took back" do

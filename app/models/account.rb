@@ -16,6 +16,9 @@ class Account < ApplicationRecord
 
   scope :in_order, -> { order(kind: :desc).order(Arel.sql("name COLLATE NOCASE")) }
 
+  # The others keep what they had, but nothing says how much is in them today.
+  scope :connected, -> { where.not(bank_connection_id: nil) }
+
   # The account that already has the most of these entries, if it has enough of them.
   def self.most_alike(rows)
     return if rows.empty?

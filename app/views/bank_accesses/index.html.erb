@@ -3,7 +3,7 @@
 <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
   <%= render "shared/page_title", title: t(".title"), subtitle: t(".subtitle") %>
   <% if @accesses.any? %>
-    <%= render "bank_updates/button" %>
+    <%= render "bank_updates/button", variant: :secondary %>
   <% end %>
 </div>
 

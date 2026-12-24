@@ -11,27 +11,31 @@
                       data: { selection_target: "box", key: item.key, inflow: entry.inflow? } %>
   </label>
 
-  <div class="min-w-0 flex-1 space-y-2">
+  <div class="min-w-0 flex-1 space-y-1.5">
     <% item.entries.each do |each_entry| %>
       <%= render "entries/summary", entry: each_entry %>
     <% end %>
 
+    <%# What is certain only says why beside the category. What needs a tap leaves that place to the button. %>
+    <% reason = proposal_reason(proposal, entry) %>
     <div class="flex flex-wrap items-center gap-2">
-      <% if item.pair? %>
-        <% if picks == "choose" %>
-          <%= button_to t("reviews.item.confirm_transfer"), confirmations_path, params: { choices: { item.key => proposal.category.id } }, class: button_classes(:secondary) %>
-        <% end %>
-        <%= button_to t("reviews.item.not_transfer"), transfer_refusals_path, params: { key: item.key }, class: button_classes(:ghost) if picks == "choose" %>
-      <% else %>
+      <% if !item.pair? %>
         <%= render "shared/category_button", key: item.key, entry:, category: proposal.category %>
-        <% if picks == "choose" && proposal.category %>
-          <%= button_to confirmations_path, params: { choices: { item.key => proposal.category.id } }, class: "#{button_classes(:ghost)} w-auto max-sm:px-2",
-                                            "aria-label": t("reviews.item.accept_for", category: proposal.category.name, description: entry.description) do %>
-            <%= lucide_icon("check", class: "size-5", "aria-hidden": true) %><%= t("reviews.item.accept") %>
-          <% end %>
+      <% end %>
+      <% if picks == "choose" && proposal.category %>
+        <%= button_to confirmations_path, params: { choices: { item.key => proposal.category.id } }, class: "#{button_classes(:soft, fit: true)} max-sm:px-3",
+                                          "aria-label": (t("reviews.item.accept_for", category: proposal.category.name, description: entry.description) unless item.pair?) do %>
+          <%= t(item.pair? ? "reviews.item.confirm_transfer" : "reviews.item.accept") %>
         <% end %>
+        <% if item.pair? %>
+          <%= button_to t("reviews.item.not_transfer"), transfer_refusals_path, params: { key: item.key }, class: button_classes(:ghost, fit: true), "aria-label": t("reviews.item.not_transfer_for") %>
+        <% end %>
+      <% elsif reason %>
+        <p class="min-w-36 flex-1 text-sm text-ink-muted"><%= reason %></p>
       <% end %>
     </div>
-    <p class="text-sm text-ink-muted"><%= proposal_reason(proposal, entry) %></p>
+    <% if reason && picks == "choose" && proposal.category %>
+      <p class="text-sm text-ink-muted"><%= reason %></p>
+    <% end %>
   </div>
 </li>

@@ -1,0 +1,75 @@
+<% content_for :title, t(".title") %>
+
+<%= render "shared/page_title", title: month_name(Date.current) %>
+
+<%= render partial: "bank_accesses/problem", collection: @problems, as: :connection %>
+
+<% if !@connected %>
+  <%= render "shared/empty", icon: "landmark", title: t(".start.title"), text: t(".start.text") do %>
+    <%= link_to t("overviews.show.start.connect"), new_bank_access_path, class: "#{button_classes} mt-6" %>
+  <% end %>
+<% elsif @review.entries.any? %>
+  <%= link_to review_path, class: "flex items-center gap-4 rounded-lg bg-primary p-4 text-on-primary hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus sm:px-6" do %>
+    <%= lucide_icon("circle-check", class: "size-7 shrink-0", "aria-hidden": true) %>
+    <span class="min-w-0 flex-1">
+      <span class="block text-lg font-semibold"><%= t(".review", count: @review.entries.size) %></span>
+      <% if (certain = @review.group("certain").size).positive? %>
+        <span class="block text-sm"><%= t(".certain", count: certain) %></span>
+      <% end %>
+    </span>
+    <%= lucide_icon("chevron-right", class: "size-5 shrink-0", "aria-hidden": true) %>
+  <% end %>
+<% else %>
+  <p class="flex items-center gap-2 text-base font-semibold text-success-ink"><%= lucide_icon("circle-check", class: "size-5", "aria-hidden": true) %><%= t(".reviewed") %></p>
+<% end %>
+
+<div class="grid gap-6 lg:grid-cols-2 lg:items-start">
+  <div class="min-w-0 space-y-6">
+    <% if @connected %>
+      <%= render layout: "shared/section", locals: { id: "month", title: t(".budget"), link: t(".see_budget"), path: budget_path } do %>
+        <div class="space-y-4 px-4 pt-1 pb-4 sm:px-6 sm:pb-6">
+          <%= render "budgets/total", budget: @budget %>
+          <% if (over = @budget.lines.select(&:over?)).any? %>
+            <ul role="list" class="space-y-1">
+              <% over.each do |line| %>
+                <li class="flex items-center justify-between gap-3 text-base">
+                  <span class="flex min-w-0 items-center gap-2"><%= lucide_icon("triangle-alert", class: "size-4 shrink-0 text-danger-ink", "aria-hidden": true) %><span class="break-words"><%= line.category.name %></span></span>
+                  <span class="font-semibold whitespace-nowrap text-danger-ink tabular-nums"><%= t("budgets.show.over") %> <%= cents(-line.available_cents, whole: line.planned_cents) %></span>
+                </li>
+              <% end %>
+            </ul>
+          <% end %>
+        </div>
+      <% end %>
+    <% end %>
+
+    <% if @connected || @dues.any? %>
+      <%= render layout: "shared/section", locals: { id: "payables", title: t(".payables"), link: t(".see_payables"), path: payables_path } do %>
+        <% if @dues.any? %>
+          <ul role="list" class="divide-y divide-line">
+            <%= render partial: "payables/due", collection: @dues %>
+          </ul>
+        <% else %>
+          <p class="px-4 pb-4 text-base text-ink-muted sm:px-6"><%= t("overviews.show.no_dues", count: Payable::Calendar::NOTICE) %></p>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <div class="min-w-0 space-y-6">
+    <% if @accounts.any? %>
+      <%= render layout: "shared/section", locals: { id: "accounts", title: t(".accounts") } do %>
+        <p class="flex items-baseline justify-between gap-3 px-4 pb-3 sm:px-6">
+          <span class="text-sm text-ink-muted"><%= t("overviews.show.balance") %></span>
+          <span class="text-2xl font-bold tabular-nums"><%= cents(@accounts.sum { it.balance_cents.to_i }) %></span>
+        </p>
+        <ul role="list" class="divide-y divide-line border-t border-line"><%= render partial: "account", collection: @accounts %></ul>
+      <% end %>
+    <% end %>
+    <% if @cards.any? %>
+      <%= render layout: "shared/section", locals: { id: "cards", title: t(".cards") } do %>
+        <ul role="list" class="divide-y divide-line"><%= render partial: "account", collection: @cards %></ul>
+      <% end %>
+    <% end %>
+  </div>
+</div>

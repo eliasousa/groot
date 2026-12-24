@@ -5,10 +5,10 @@ class EntriesController < EverydayController
   LIMIT = 200
 
   def index
-    @accounts = Account.in_order.load
-    ActiveRecord::Associations::Preloader.new(records: @accounts.select(&:card?), associations: :bills).call
+    @accounts = Account.in_order
     load_categories
     @months = months
+    @month = month_param unless params[:month] == "all"
     @entries = filtered.includes(:account, :category).newest_first
     @count, @total_cents = @entries.unscope(:includes).pick(Arel.sql("COUNT(*)"), Arel.sql("COALESCE(SUM(amount_cents), 0)"))
     @entries = @entries.limit(LIMIT)
@@ -31,7 +31,7 @@ class EntriesController < EverydayController
 
   def filtered
     entries = Entry.where(counted_on: ..Date.current.end_of_month)
-    entries = entries.in_month(month_param) unless params[:month] == "all"
+    entries = entries.in_month(@month) if @month
     entries = entries.where(account_id: params[:account]) if params[:account].present?
     entries = entries.search(params[:q]) if params[:q].present?
     in_category(entries)

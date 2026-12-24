@@ -8,6 +8,13 @@ class Budget
     def over? = available_cents.negative?
   end
 
+  # How much of an amount was used, from 0 to 100. Anything spent where nothing was planned is all of it.
+  def self.used_percent(spent_cents, planned_cents)
+    return spent_cents.positive? ? 100 : 0 unless planned_cents.positive?
+
+    (spent_cents * 100.0 / planned_cents).clamp(0, 100).round
+  end
+
   attr_reader :month
 
   def initialize(month)
@@ -41,6 +48,15 @@ class Budget
   end
 
   def planned_cents = lines.sum(&:planned_cents)
+
+  def available_cents = planned_cents - spent_cents
+
+  def over? = available_cents.negative?
+
+  # How much of the month has gone by, while it is the current one.
+  def elapsed_percent
+    Date.current.day * 100 / month.end_of_month.day if month == Date.current.beginning_of_month
+  end
 
   def spent_cents = lines.sum(&:spent_cents) + others.sum(&:last)
 

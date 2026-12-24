@@ -14,14 +14,14 @@
           <p class="text-base"><%= due_status(due) %></p>
           <% if due.pressing? %>
             <%= button_to t("payables.paid"), payable_settlements_path(payable), params: { month: l(due.date, format: "%Y-%m") },
-                                                                                 class: "#{button_classes(:secondary)} w-auto", "aria-label": t("payables.paid_one", name: payable.description) %>
+                                                                                 class: button_classes(:secondary, fit: true), "aria-label": t("payables.paid_one", name: payable.description) %>
           <% end %>
         </div>
         <% if paid %>
           <div class="flex items-center justify-between gap-3">
             <p class="min-w-0 text-sm break-words text-ink-muted"><%= paid_status(paid) %></p>
             <% if paid.settlement %>
-              <%= button_to t(".undo"), payable_settlement_path(payable, paid.settlement), method: :delete, class: "#{button_classes(:ghost)} w-auto", "aria-label": t(".undo_one", name: payable.description) %>
+              <%= button_to t(".undo"), payable_settlement_path(payable, paid.settlement), method: :delete, class: button_classes(:ghost, fit: true), "aria-label": t(".undo_one", name: payable.description) %>
             <% end %>
           </div>
         <% end %>

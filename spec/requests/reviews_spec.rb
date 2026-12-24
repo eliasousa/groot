@@ -26,8 +26,8 @@ RSpec.describe "Review" do
     get review_path
 
     expect(page.css("[role=alert]").map { it.text.squish }).to contain_exactly(
-      /\ABanco Dois · Ana: O banco pede uma nova autorização.+passport\.pluggy\.ai.+Atualizado pelo banco em 01 de dezembro/,
-      /\ABanco novo · Ana: O Pluggy recusou o acesso.+Ainda não trouxe nada/
+      /\ABanco Dois · Ana pede nova autorização O banco pede uma nova autorização.+passport\.pluggy\.ai.+Atualizado pelo banco em 01 de dezembro/,
+      /\ABanco novo · Ana recusou o acesso O Pluggy recusou o acesso.+Ainda não trouxe nada/
     )
   end
 
@@ -43,12 +43,12 @@ RSpec.describe "Review" do
 
     get review_path
 
-    expect(row(certain).text.squish).to include("R$ 1.234,56", "Conta Um · final 1111", "Você usou Mercado nas 3 últimas vezes neste cartão.")
+    expect(row(certain).text.squish).to include("R$ 1.234,56", "Conta Um · final 1111", "Igual às 3 últimas vezes neste cartão")
     expect(row(certain).at_css("input[type=checkbox]").to_h).to include("name" => "choices[#{certain.id}]", "value" => market.id.to_s, "checked" => "checked")
-    expect(row(other_card).text).to include("Você usou Mercado nas 3 últimas vezes.")
-    expect(row(tie).text).to include("Você usou Mercado em 1 das 2 últimas vezes.")
-    expect(row(guess).text).to include("Palpite da IA.", "Aceitar")
-    expect(row(unknown).text.squish).to include("+R$ 5,00", "final 9999 · parcela 2/3 · compra em 02/11", "Sem proposta.").and exclude("Aceitar")
+    expect(row(other_card).text).to include("Igual às 3 últimas vezes").and exclude("neste cartão")
+    expect(row(tie).text).to include("Em 1 das 2 últimas vezes")
+    expect(row(guess).text).to include("Palpite da IA", "Aceitar")
+    expect(row(unknown).text.squish).to include("+R$ 5,00", "final 9999 · parcela 2/3 · compra em 02/11", "Escolher categoria").and exclude("Aceitar")
     expect(row(unknown).at_css("input[type=checkbox]")["checked"]).to be_nil
     expect(page.css("h2").map { it.text.squish }.first(3)).to eq(["Certeza 2", "Sugestão 1", "Novo 2"])
   end
@@ -63,9 +63,9 @@ RSpec.describe "Review" do
 
     get review_path
 
-    expect(row(by_card).text).to include("5 das 5 compras do final 2222 foram para Mercado.")
-    expect(row(bill).text).to include("Parece o pagamento de uma fatura")
-    expect(page.at_css("#item-#{out.id}-#{arrived.id}").text).to include("Confirmar transferência", "Não é transferência", "O mesmo valor saiu")
+    expect(row(by_card).text).to include("Em 5 das 5 compras do final 2222")
+    expect(row(bill).text).to include("Parece pagamento de fatura")
+    expect(page.at_css("#item-#{out.id}-#{arrived.id}").text).to include("É transferência", "Não é", "O mesmo valor saiu")
     expect(page.text).to include("1 lançamento anterior está sem categoria")
   end
 

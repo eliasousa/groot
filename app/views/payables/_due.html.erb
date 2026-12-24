@@ -5,5 +5,5 @@
     <p class="text-sm text-ink-muted"><%= cents(due.payable.amount_cents) %> · <%= due_status(due) %></p>
   </div>
   <%= button_to t("payables.paid"), payable_settlements_path(due.payable), params: { month: l(due.date, format: "%Y-%m") },
-                                                                           class: "#{button_classes(:secondary)} w-auto shrink-0", "aria-label": t("payables.paid_one", name: due.payable.description) %>
+                                                                           class: button_classes(:secondary, fit: true), "aria-label": t("payables.paid_one", name: due.payable.description) %>
 </li>

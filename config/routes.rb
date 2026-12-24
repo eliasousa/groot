@@ -13,6 +13,8 @@ Rails.application.routes.draw do
   resources :holdings, except: %i[index show]
 
   # Dia a dia
+  resource :overview, only: :show
+  resource :menu, only: :show
   resource :review, only: :show
   resources :confirmations, only: :create
   resources :transfer_refusals, only: :create

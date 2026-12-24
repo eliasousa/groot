@@ -10,6 +10,8 @@ class BankConnection < ApplicationRecord
 
   validates :item_id, presence: true, uniqueness: true
 
+  scope :with_problem, -> { where(status: PROBLEMS).includes(:bank_access) }
+
   # Whether the bank answered. What it had before stays either way.
   def self.sync_all
     includes(:bank_access).map(&:sync).all?

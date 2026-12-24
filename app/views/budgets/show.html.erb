@@ -3,44 +3,27 @@
 
 <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
   <%= render "shared/page_title", title: t(".title") %>
-  <nav aria-label="<%= t(".months") %>" class="flex items-center justify-between gap-1">
-    <%= link_to budget_path(month: @budget.month.prev_month.strftime("%Y-%m")), "aria-label": t(".previous"), class: "flex size-touch items-center justify-center rounded-md hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-focus" do %>
-      <%= lucide_icon("chevron-left", class: "size-5", "aria-hidden": true) %>
-    <% end %>
-    <p class="min-w-40 text-center text-lg font-semibold"><%= month_name(@budget.month) %></p>
-    <% if @budget.month < Date.current.beginning_of_month %>
-      <%= link_to budget_path(month: @budget.month.next_month.strftime("%Y-%m")), "aria-label": t(".next"), class: "flex size-touch items-center justify-center rounded-md hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-focus" do %>
-        <%= lucide_icon("chevron-right", class: "size-5", "aria-hidden": true) %>
-      <% end %>
-    <% else %>
-      <span class="size-touch"></span>
-    <% end %>
-  </nav>
+  <%= render "shared/month_nav", name: month_name(@budget.month),
+                                 previous: budget_path(month: @budget.month.prev_month.strftime("%Y-%m")),
+                                 following: (budget_path(month: @budget.month.next_month.strftime("%Y-%m")) if @budget.month < Date.current.beginning_of_month) %>
 </div>
 
 <% if (pending = @budget.pending).any? %>
-  <section class="flex flex-col gap-3 rounded-lg border border-warning-line bg-warning-soft p-4 text-warning-ink sm:flex-row sm:items-center sm:justify-between">
-    <p class="text-base">
-      <span class="font-semibold"><%= t(".pending", count: pending.count) %></span>
-      <%= t(".pending_out") %> <span class="tabular-nums"><%= cents(-pending.outflow.sum(:amount_cents)) %></span>
-      <%= t(".pending_in") %> <span class="tabular-nums"><%= cents(pending.inflow.sum(:amount_cents)) %></span>
-      <span class="block"><%= t(".incomplete") %></span>
-    </p>
-    <%= link_to t(".see_pending"), entries_path(month: month_param, category: "none"), class: "#{button_classes(:secondary)} shrink-0" %>
-  </section>
+  <%= link_to entries_path(month: month_param, category: "none"), class: "flex items-center gap-3 rounded-lg border border-warning-line bg-warning-soft p-4 text-warning-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus sm:px-6" do %>
+    <span class="min-w-0 flex-1">
+      <span class="block text-base font-semibold"><%= t(".pending", count: pending.count) %></span>
+      <span class="block text-sm">
+        <%= t(".pending_out") %> <span class="tabular-nums"><%= cents(-pending.outflow.sum(:amount_cents)) %></span> ·
+        <%= t(".pending_in") %> <span class="tabular-nums"><%= cents(pending.inflow.sum(:amount_cents)) %></span>
+      </span>
+      <span class="block text-sm"><%= t(".incomplete") %></span>
+    </span>
+    <%= lucide_icon("chevron-right", class: "size-5 shrink-0", "aria-hidden": true) %>
+  <% end %>
 <% end %>
 
-<section class="space-y-3 p-4 sm:p-6 <%= card_classes %>">
-  <dl class="grid grid-cols-2 gap-4">
-    <div>
-      <dt class="text-sm text-ink-muted"><%= t(".spent") %></dt>
-      <dd class="mt-1 text-2xl font-bold tabular-nums"><%= cents(@budget.spent_cents, whole: @budget.salary_cents) %></dd>
-    </div>
-    <div class="text-right">
-      <dt class="text-sm text-ink-muted"><%= t(".income") %></dt>
-      <dd class="mt-1 text-2xl font-bold tabular-nums"><%= cents(@budget.income_cents) %></dd>
-    </div>
-  </dl>
+<section class="space-y-4 p-4 sm:p-6 <%= card_classes %>">
+  <%= render "total", budget: @budget %>
   <p class="text-base">
     <% if @budget.salary_month.nil? %>
       <span class="text-warning-ink"><%= t(".no_salary") %></span>
@@ -53,18 +36,19 @@
   </p>
 </section>
 
-<ul role="list" class="divide-y divide-line <%= card_classes %>">
+<ul role="list" class="divide-y divide-line overflow-hidden <%= card_classes %>">
   <%= render partial: "line", collection: @budget.lines, locals: { month: month_param } %>
 </ul>
 
 <% if @budget.others.any? %>
   <section class="space-y-3" aria-labelledby="others">
     <h2 id="others" class="text-xl font-semibold"><%= t(".others") %></h2>
-    <ul role="list" class="divide-y divide-line <%= card_classes %>">
+    <ul role="list" class="divide-y divide-line overflow-hidden <%= card_classes %>">
       <% @budget.others.each do |category, spent| %>
         <li>
           <%= link_to entries_path(month: month_param, category: category.id), class: "flex min-h-touch items-center justify-between gap-3 px-4 py-3 hover:bg-surface-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus sm:px-6" do %>
-            <span class="font-semibold"><%= category.name %></span>
+            <%= category_badge(category) %>
+            <span class="min-w-0 flex-1 font-semibold break-words"><%= category.name %></span>
             <span class="tabular-nums"><%= cents(spent) %></span>
           <% end %>
         </li>

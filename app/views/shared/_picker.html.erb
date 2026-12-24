@@ -23,7 +23,9 @@
           <% categories.fetch(kind, []).each do |category| %>
             <div class="flex flex-wrap gap-2">
               <% [category, *category.children.reject(&:archived?)].each_with_index do |choice, index| %>
-                <%= form.button choice.name, name: :category_id, value: choice.id, class: [chip_classes(:chosen), ("bg-surface-sunken" if index.zero?)] %>
+                <%= form.button name: :category_id, value: choice.id, class: [chip_classes(:chosen), ("bg-surface-sunken" if index.zero?)] do %>
+                  <%= category_badge(choice, size: :sm) if index.zero? %><%= choice.name %>
+                <% end %>
               <% end %>
             </div>
           <% end %>

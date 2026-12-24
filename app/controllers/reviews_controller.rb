@@ -4,7 +4,7 @@ class ReviewsController < EverydayController
   def show
     @review = Review.new
     @connected = BankConnection.exists?
-    @problems = BankConnection.where(status: BankConnection::PROBLEMS).includes(:bank_access)
+    @problems = BankConnection.with_problem
     @dues = Payable::Calendar.new.pressing
     load_categories if @review.items.any?
   end

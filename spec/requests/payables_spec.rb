@@ -40,12 +40,14 @@ RSpec.describe "Bills to pay" do
     create(:entry, :confirmed, amount_cents: -900_00, description: "PIX IMOBILIARIA")
 
     get review_path
+    expect(page.at_css("main a[href='#{payables_path}']").text.squish).to eq("1 conta para pagar 1 já venceu ou vence hoje")
+    get overview_path
     expect(page.css("[aria-labelledby=payables] li").map { it.text.squish }).to eq(["INSS R$ 200,00 •••• · Vence hoje Já paguei"])
 
     2.times { post payable_settlements_path(payable), params: { month: "2026-12" } }
     expect(response).to redirect_to(review_path)
     get review_path
-    expect(page.at_css("[aria-labelledby=payables]")).to be_nil
+    expect(page.at_css("main a[href='#{payables_path}']")).to be_nil
 
     get payables_path
     expect(rows).to eq([

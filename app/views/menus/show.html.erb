@@ -1,0 +1,18 @@
+<% content_for :title, t(".title") %>
+
+<%= render "shared/page_title", title: t(".title") %>
+
+<ul role="list" class="divide-y divide-line overflow-hidden <%= card_classes %>">
+  <% nav_items.select { it.only == :wide }.each do |item| %>
+    <li>
+      <%= link_to item.path, class: "flex items-center gap-3 px-4 py-3 hover:bg-surface-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus sm:px-6" do %>
+        <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-on-primary-soft"><%= lucide_icon(item.icon, class: "size-5", "aria-hidden": true) %></span>
+        <span class="min-w-0 flex-1">
+          <span class="block font-semibold"><%= t(item.name, scope: "shared.nav") %></span>
+          <span class="block text-sm text-ink-muted"><%= t(".#{item.name}") %></span>
+        </span>
+        <%= lucide_icon("chevron-right", class: "size-5 shrink-0 text-ink-muted", "aria-hidden": true) %>
+      <% end %>
+    </li>
+  <% end %>
+</ul>

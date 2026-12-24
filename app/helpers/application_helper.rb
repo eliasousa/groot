@@ -2,10 +2,10 @@
 
 module ApplicationHelper
   # Tailwind scans these strings to compile the utilities, so every class stays spelled out.
-  BUTTON_BASE = "inline-flex min-h-touch w-full items-center justify-center gap-2 rounded-md px-4 " \
+  BUTTON_BASE = "inline-flex min-h-touch items-center justify-center gap-2 rounded-md px-4 " \
                 "text-base font-semibold transition-colors focus-visible:outline-2 " \
                 "focus-visible:outline-offset-2 focus-visible:outline-focus " \
-                "disabled:cursor-not-allowed aria-busy:cursor-wait sm:w-auto"
+                "disabled:cursor-not-allowed aria-busy:cursor-wait"
 
   BUTTON_VARIANTS = {
     primary: "bg-primary text-on-primary hover:bg-primary-hover " \
@@ -14,6 +14,8 @@ module ApplicationHelper
                "disabled:border-line disabled:bg-surface disabled:text-ink-disabled",
     ghost: "text-primary hover:bg-primary-soft hover:text-on-primary-soft " \
            "disabled:bg-transparent disabled:text-ink-disabled",
+    soft: "bg-primary-soft text-on-primary-soft hover:bg-primary hover:text-on-primary " \
+          "disabled:bg-surface-sunken disabled:text-ink-disabled",
     danger: "bg-danger text-on-danger hover:bg-danger-hover " \
             "disabled:bg-surface-sunken disabled:text-ink-disabled"
   }.freeze
@@ -23,14 +25,21 @@ module ApplicationHelper
                 "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " \
                 "focus-visible:border-primary aria-invalid:border-danger aria-invalid:hover:border-danger"
 
-  def button_classes(variant = :primary)
-    "#{BUTTON_BASE} #{BUTTON_VARIANTS.fetch(variant)}"
+  # On a phone a button takes the whole width, unless it has to `fit` beside something.
+  def button_classes(variant = :primary, fit: false)
+    "#{BUTTON_BASE} #{fit ? "shrink-0 whitespace-nowrap" : "w-full sm:w-auto"} #{BUTTON_VARIANTS.fetch(variant)}"
   end
 
-  # The name of each page in the navigation, its path and whether it is the one open.
+  # A page in the menu. `only` says where it is, when it isn't in both: a :phone has room for five, and the rest are under
+  # "Mais"; a :wide screen shows them all.
+  NavItem = Data.define(:name, :icon, :path, :current, :only, :count)
+
   def nav_items
     items = current_area == "everyday" ? everyday_items : investment_items
-    items.map { |name, path, pages| [name, path, pages.intersect?([controller_name, "#{controller_name}##{action_name}"])] }
+    items.map do |name, icon, path, pages, only|
+      current = pages.intersect?([controller_name, "#{controller_name}##{action_name}"])
+      NavItem.new(name:, icon:, path:, current:, only:, count: (Entry.to_review.count if name == :review))
+    end
   end
 
   def field_input_classes
@@ -66,22 +75,27 @@ module ApplicationHelper
   private
 
   def everyday_items
+    others = %w[payables categories bank_accesses organizze_imports accuracies]
     [
-      [:review, review_path, %w[reviews accuracies payables]],
-      [:budget, budget_path, %w[budgets budget_plans]],
-      [:entries, entries_path, %w[entries]],
-      [:categories, categories_path, %w[categories]],
-      [:banks, bank_accesses_path, %w[bank_accesses organizze_imports]]
+      [:overview, "house", overview_path, %w[overviews]],
+      [:entries, "list", entries_path, %w[entries]],
+      [:review, "circle-check", review_path, %w[reviews]],
+      [:budget, "target", budget_path, %w[budgets budget_plans]],
+      [:payables, "calendar-clock", payables_path, %w[payables], :wide],
+      [:categories, "tags", categories_path, %w[categories], :wide],
+      [:banks, "landmark", bank_accesses_path, %w[bank_accesses organizze_imports], :wide],
+      [:accuracy, "gauge", accuracy_path, %w[accuracies], :wide],
+      [:more, "ellipsis", menu_path, ["menus", *others], :phone]
     ]
   end
 
   def investment_items
     [
-      [:portfolio, portfolio_path, %w[portfolios holdings]],
-      [:contribution, new_contribution_path, %w[contributions#new]],
-      [:goals, goals_path, %w[goals]],
-      [:questions, questions_path, %w[questions]],
-      [:history, contributions_path, %w[contributions#index]]
+      [:portfolio, "sprout", portfolio_path, %w[portfolios holdings]],
+      [:contribution, "circle-plus", new_contribution_path, %w[contributions#new]],
+      [:goals, "target", goals_path, %w[goals]],
+      [:questions, "circle-question-mark", questions_path, %w[questions]],
+      [:history, "history", contributions_path, %w[contributions#index]]
     ]
   end
 end

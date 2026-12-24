@@ -1,9 +1,10 @@
-<%# locals: (key:, entry:, category:) %>
-<%# Opens the picker for these entries. %>
-<button type="button" class="<%= chip_classes(category ? :chosen : :empty) %>"
+<%# locals: (key:, entry:, category:, row: false) %>
+<%# Opens the picker for these entries. In a list, the whole `row` is the button. %>
+<button type="button" class="<%= row ? row_button_classes(category) : chip_classes(category ? :chosen : :empty) %>"
         data-action="picker#open" data-picker-key-param="<%= key %>" data-picker-subject-param="<%= entry.description %>"
         data-picker-inflow-param="<%= entry.inflow? %>"
         aria-label="<%= category ? t(".change", category: category.name, description: entry.description) : t(".choose_for", description: entry.description) %>">
+  <%= category_badge(category, size: :sm) if category && !row %>
   <span class="truncate"><%= category ? category.name : t(".choose") %></span>
   <%= lucide_icon("chevron-down", class: "size-4 shrink-0 text-ink-muted", "aria-hidden": true) %>
 </button>

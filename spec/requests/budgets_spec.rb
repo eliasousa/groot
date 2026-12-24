@@ -14,13 +14,13 @@ RSpec.describe "Budget" do
 
   def named(name) = Category.find_by!(name:)
 
-  def lines = page.css("main ul li").to_h { [it.at_css("span span").children.first.text.strip, it.text.squish] }
+  def lines = page.css("main ul li").to_h { [it.at_css("span.font-semibold").text.strip, it.text.squish] }
 
   it "asks for the salary before anything" do
     get budget_path
 
     expect(page.text).to include("Nenhum salário confirmado ainda.")
-    expect(lines["Metas"]).to include("24%", "Disponível R$ 0,00")
+    expect(lines["Metas"]).to include("24% do salário", "Disponível R$ 0,00")
   end
 
   it "shows what each category has, spent and still has, and what is missing" do
@@ -39,6 +39,11 @@ RSpec.describe "Budget" do
     expect(page.at_css("[aria-labelledby=others]").text.squish).to include("Presentes R$ 5,00")
     expect(page.text.squish).to include("Falta revisar 2 lançamentos. Saídas: R$ 30,00", "Entradas: R$ 7,00", "Salário do mês: R$ 1.000,00")
     expect(page.at_css("[aria-label='Mês seguinte']")).to be_nil
+    expect(page.at_css("main dl").parent.text.squish).to include("Disponível R$ 695,00", "Hoje", "Gasto R$ 305,00", "Receita R$ 1.000,00")
+
+    confirm(-1_000_00, named("Conforto"))
+    get budget_path
+    expect(page.at_css("main dl").parent.text.squish).to include("Passou R$ 305,00")
   end
 
   it "says that the salary is from another month" do

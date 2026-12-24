@@ -1,5 +1,11 @@
 <%# locals: (connection:) %>
-<div role="alert" class="flex items-start gap-3 rounded-lg border border-warning-line bg-warning-soft p-4 text-warning-ink">
-  <%= lucide_icon("triangle-alert", class: "mt-0.5 size-5 shrink-0", "aria-hidden": true) %>
-  <p class="text-base"><span class="font-semibold"><%= connection.name %> · <%= connection.bank_access.name %>:</span> <%= connection_status(connection) %></p>
+<div role="alert" class="rounded-lg border border-warning-line bg-warning-soft text-warning-ink">
+  <details class="group">
+    <summary class="flex min-h-touch cursor-pointer items-center gap-3 rounded-lg px-4 py-3 text-base focus-visible:outline-2 focus-visible:outline-focus sm:px-6">
+      <%= lucide_icon("triangle-alert", class: "size-5 shrink-0", "aria-hidden": true) %>
+      <span class="min-w-0 flex-1"><span class="font-semibold"><%= connection.name %> · <%= connection.bank_access.name %></span> <%= t(connection.problem, scope: "bank_connections.short") %></span>
+      <%= lucide_icon("chevron-down", class: "size-5 shrink-0 group-open:rotate-180", "aria-hidden": true) %>
+    </summary>
+    <p class="px-4 pb-4 text-base sm:px-6"><%= connection_status(connection) %></p>
+  </details>
 </div>

@@ -2,7 +2,7 @@
 <html lang="<%= I18n.locale %>" <%= "data-values-hidden" if cookies[:groot_values] == "hidden" %>>
   <head>
     <title><%= [content_for(:title), t("app_name")].compact_blank.join(" · ") %></title>
-    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
     <%= csrf_meta_tags %>
     <%= yield :head %>
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -11,19 +11,19 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body class="min-h-screen bg-canvas font-sans text-ink antialiased">
-    <header class="bg-surface">
-      <div class="mx-auto flex h-header max-w-content items-center px-gutter lg:px-gutter-lg">
-        <%= link_to root_path, class: "-ml-2 flex min-h-touch items-center gap-2 rounded-md px-2 text-lg font-bold font-stretch-semi-expanded focus-visible:outline-2 focus-visible:outline-focus" do %>
-          <%= lucide_icon("sprout", class: "size-6 text-primary", "aria-hidden": true) %><span class="max-sm:sr-only"><%= t("app_name") %></span>
-        <% end %>
-        <%= render "shared/areas" %>
-        <%= render "shared/values_toggle" %>
-      </div>
-    </header>
-    <%= render "shared/nav" %>
+  <body class="min-h-dvh bg-canvas font-sans text-ink antialiased lg:flex">
+    <a href="#content" class="sr-only z-30 rounded-md bg-surface px-4 py-3 font-semibold text-primary shadow-lg focus:not-sr-only focus:fixed focus:top-2 focus:left-2"><%= t("shared.skip") %></a>
 
-    <main class="mx-auto max-w-content space-y-6 px-gutter py-6 lg:space-y-8 lg:px-gutter-lg lg:py-10">
+    <header class="flex h-header items-center bg-surface px-gutter lg:sticky lg:top-0 lg:h-dvh lg:w-sidebar lg:shrink-0 lg:flex-col lg:items-stretch lg:gap-4 lg:overflow-y-auto lg:border-r lg:border-line lg:p-4">
+      <%= link_to root_path, class: "-ml-2 flex min-h-touch items-center gap-2 rounded-md px-2 text-lg font-bold font-stretch-semi-expanded focus-visible:outline-2 focus-visible:outline-focus lg:ml-0" do %>
+        <%= lucide_icon("sprout", class: "size-6 text-primary", "aria-hidden": true) %><span class="max-sm:sr-only"><%= t("app_name") %></span>
+      <% end %>
+      <%= render "shared/areas" %>
+      <%= render "shared/nav" %>
+      <%= render "shared/values_toggle" %>
+    </header>
+
+    <main id="content" tabindex="-1" class="mx-auto w-full max-w-content min-w-0 flex-1 space-y-6 px-gutter pt-5 pb-dock outline-none lg:space-y-8 lg:px-gutter-lg lg:pt-10">
       <%= render "shared/flash" %>
       <%= yield %>
     </main>

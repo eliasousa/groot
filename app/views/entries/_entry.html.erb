@@ -1,11 +1,20 @@
 <%# locals: (entry:) %>
-<li id="entry-<%= entry.id %>" class="space-y-2 px-4 py-3 sm:px-6">
-  <%= render "entries/summary", entry: %>
-  <%= render "shared/category_button", key: entry.id, entry:, category: entry.category %>
-  <% if entry.gone? %>
-    <div class="flex flex-wrap items-center gap-x-3 text-sm text-warning-ink">
-      <p><%= t("entries.gone") %></p>
-      <%= button_to t("entries.remove"), entry_path(entry), method: :delete, class: "#{button_classes(:ghost)} w-auto", form: { data: { turbo_confirm: t("entries.confirm_remove", description: entry.description) } } %>
+<li id="entry-<%= entry.id %>" class="relative flex gap-3 px-4 py-3 hover:bg-surface-hover sm:px-6">
+  <%= category_badge(entry.category) %>
+  <div class="min-w-0 flex-1">
+    <div class="flex items-start justify-between gap-3">
+      <p class="min-w-0 font-semibold break-words"><%= entry.description %></p>
+      <p class="font-semibold whitespace-nowrap tabular-nums"><%= entry_amount(entry) %></p>
     </div>
-  <% end %>
+    <div class="flex flex-wrap items-center gap-x-2 text-sm">
+      <%= render "shared/category_button", key: entry.id, entry:, category: entry.category, row: true %>
+      <p class="text-ink-muted"><%= entry_details(entry, day: entry.counted_on) %></p>
+    </div>
+    <% if entry.gone? %>
+      <div class="relative z-1 flex flex-wrap items-center gap-x-3 text-sm text-warning-ink">
+        <p><%= t("entries.gone") %></p>
+        <%= button_to t("entries.remove"), entry_path(entry), method: :delete, class: button_classes(:ghost, fit: true), form: { data: { turbo_confirm: t("entries.confirm_remove", description: entry.description) } } %>
+      </div>
+    <% end %>
+  </div>
 </li>

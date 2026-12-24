@@ -5,6 +5,7 @@ pt-BR:
     formats:
       month: "%B de %Y"
       short_day: "%d/%m"
+      weekday: "%A, %d/%m"
 
   asset_classes:
     national_stocks: Ações nacionais
@@ -182,6 +183,11 @@ pt-BR:
               taken: "já está na carteira, nesta classe."
 
   shared:
+    skip: Ir para o conteúdo
+    month_nav:
+      label: Mês
+      previous: Mês anterior
+      next: Mês seguinte
     areas:
       label: Áreas do app
       everyday: Dia a dia
@@ -200,6 +206,10 @@ pt-BR:
       change: "%{category}, trocar a categoria de %{description}"
     nav:
       label: Principal
+      overview: Início
+      payables: Contas a pagar
+      accuracy: Acertos
+      more: Mais
       review: Revisar
       budget: Orçamento
       entries: Lançamentos
@@ -417,12 +427,47 @@ pt-BR:
     destroy:
       destroyed: "%{name} removido da carteira."
 
+  overviews:
+    show:
+      title: Início
+      review:
+        one: 1 lançamento para revisar
+        other: "%{count} lançamentos para revisar"
+      certain:
+        one: "1 já está marcado, é só confirmar"
+        other: "%{count} já estão marcados, é só confirmar"
+      reviewed: Tudo revisado
+      budget: Orçamento
+      see_budget: Ver orçamento
+      payables: Contas a pagar
+      see_payables: Ver todas
+      no_dues: "Nada para pagar nos próximos %{count} dias."
+      accounts: Contas
+      balance: Saldo somado
+      cards: Cartões
+      start:
+        title: Nenhum banco conectado
+        text: Conecte seus bancos para os lançamentos chegarem sozinhos, uma vez por dia.
+        connect: Conectar banco
+
+  menus:
+    show:
+      title: Mais
+      payables: O que você paga todo mês
+      categories: Criar, renomear e arquivar
+      banks: Bancos, histórico e backup
+      accuracy: Quantas propostas estavam certas
+
   accounts:
     last4: "final %{last4}"
+    closed_bill: fatura fechada
+    open_bill: fatura aberta
+    due_on: "vence em %{date}"
     unnamed: Conta do Organizze
 
   entries:
     no_description: Sem descrição
+    today: Hoje
     installment: "parcela %{number}/%{total}"
     purchased_on: "compra em %{date}"
     gone: O banco não mostra mais este lançamento.
@@ -430,7 +475,8 @@ pt-BR:
     confirm_remove: "Remover %{description}? O gasto dele sai do orçamento."
     index:
       title: Lançamentos
-      accounts: Contas e cartões
+      filters: Filtros
+      submit: Buscar
       search: Buscar por descrição
       month: Mês
       all_months: Todos os meses
@@ -446,29 +492,26 @@ pt-BR:
         other: "%{count} lançamentos"
       limited: "(os %{limit} mais recentes na lista)"
       total: Total
-    account:
-      balance: Saldo
-      closed_bill: Fatura fechada
-      open_bill: Fatura aberta
-      due_on: "vence em %{date}"
-      disconnected: sem conexão com o banco
     destroy:
       destroyed: "%{description} removido."
 
   reviews:
     show:
-      payables: Contas a pagar
-      all_payables: Ver todas as contas a pagar
+      payables:
+        one: 1 conta para pagar
+        other: "%{count} contas para pagar"
+      payables_now:
+        one: 1 já venceu ou vence hoje
+        other: "%{count} já venceram ou vencem hoje"
       title: Revisar
       count:
-        zero: Nada para revisar.
-        one: 1 lançamento para revisar.
-        other: "%{count} lançamentos para revisar."
+        zero: Nada para revisar
+        one: 1 lançamento
+        other: "%{count} lançamentos"
       confirm: Confirmar
       confirming: Confirmando…
       selected: selecionados
       choose: Escolher categoria
-      accuracy: Ver quantas propostas o app acertou
       older:
         one: 1 lançamento anterior está sem categoria e não entra nesta lista.
         other: "%{count} lançamentos anteriores estão sem categoria e não entram nesta lista."
@@ -486,29 +529,29 @@ pt-BR:
       suggested: Sugestão
       new: Novo
     hints:
-      certain: Desmarque o que não estiver certo e confirme o resto de uma vez.
-      suggested: Aceite a proposta ou toque nela para trocar.
+      certain: Desmarque o que não estiver certo.
+      suggested: Aceite ou toque na categoria para trocar.
       new: O app nunca viu estes.
     item:
       confirm: "Confirmar %{description}"
       choose: "Selecionar %{description}"
       accept: Aceitar
       accept_for: "Aceitar %{category} para %{description}"
-      confirm_transfer: Confirmar transferência
-      not_transfer: Não é transferência
+      confirm_transfer: É transferência
+      not_transfer: Não é
+      not_transfer_for: Não é transferência
     reasons:
       every_time:
-        one: "Você usou %{name} na última vez%{where}."
-        other: "Você usou %{name} nas %{count} últimas vezes%{where}."
+        one: "Igual à última vez%{where}"
+        other: "Igual às %{count} últimas vezes%{where}"
       most_times:
-        one: "Você usou %{name} em 1 das %{of} últimas vezes%{where}."
-        other: "Você usou %{name} em %{count} das %{of} últimas vezes%{where}."
+        one: "Em 1 das %{of} últimas vezes%{where}"
+        other: "Em %{count} das %{of} últimas vezes%{where}"
       on_card: " neste cartão"
-      card: "%{uses} das %{of} compras do final %{last4} foram para %{name}."
-      transfer: O mesmo valor saiu de uma conta e entrou na outra.
-      bill_payment: Parece o pagamento de uma fatura. As compras do cartão já contam como gasto.
-      guess: Palpite da IA.
-      none: Sem proposta.
+      card: "Em %{uses} das %{of} compras do final %{last4}"
+      transfer: O mesmo valor saiu de uma conta e entrou na outra
+      bill_payment: Parece pagamento de fatura, que não conta como gasto
+      guess: Palpite da IA
 
   accuracies:
     show:
@@ -525,9 +568,6 @@ pt-BR:
   budgets:
     show:
       title: Orçamento
-      months: Mês
-      previous: Mês anterior
-      next: Mês seguinte
       spent: Gasto
       income: Receita
       salary: "Salário do mês:"
@@ -539,6 +579,8 @@ pt-BR:
       spent_of: Gasto
       of: de
       adjusted: ajustado
+      share: "%{percent}% do salário"
+      today: Hoje
       others: Fora do orçamento
       pending:
         one: Falta revisar 1 lançamento.
@@ -546,7 +588,6 @@ pt-BR:
       pending_out: "Saídas:"
       pending_in: "Entradas:"
       incomplete: Eles não estão nos números abaixo.
-      see_pending: Ver o que falta
       adjust: Ajustar valores do mês
       percents: Mudar percentuais
     edit:
@@ -619,7 +660,7 @@ pt-BR:
       undo_one: "Desfazer o pagamento de %{name}"
       empty:
         title: Nenhuma conta a pagar
-        text: "Adicione as contas de todo mês, e elas aparecem em Revisar quando estiverem para vencer."
+        text: "Adicione as contas de todo mês, e elas aparecem no Início quando estiverem para vencer."
     new:
       title: Adicionar conta a pagar
     edit:
@@ -649,6 +690,12 @@ pt-BR:
     unnamed: Banco novo
     updated_at: "Atualizado pelo banco em %{time}."
     never: Ainda não trouxe nada.
+    short:
+      credentials: recusou o acesso
+      reauthorize: pede nova autorização
+      not_found: não foi encontrado
+      delayed: ainda não atualizou
+      unavailable: está sem resposta
     problems:
       credentials: "O Pluggy recusou o acesso. Em Conexões, digite de novo o Client ID e o Client Secret."
       reauthorize: "O banco pede uma nova autorização. Abra passport.pluggy.ai, escolha este banco e autorize de novo. O que já veio continua aqui."

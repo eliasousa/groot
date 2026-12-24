@@ -3,6 +3,16 @@
 /* While the amounts are hidden, which the button in the header turns on and off. */
 @custom-variant values-hidden (&:where([data-values-hidden] *));
 
+/* On a phone the menu is at the bottom of the screen: what sticks there stays above it, and the page ends before it. */
+@utility bottom-dock {
+  bottom: calc(var(--spacing-tabbar) + env(safe-area-inset-bottom) + 0.75rem);
+  @variant lg { bottom: 1rem; }
+}
+@utility pb-dock {
+  padding-bottom: calc(var(--spacing-tabbar) + env(safe-area-inset-bottom) + 1.5rem);
+  @variant lg { padding-bottom: 2.5rem; }
+}
+
 /* Served by the app, not Google Fonts. The absolute URL is resolved by Propshaft to the digested file. */
 @font-face {
   font-family: "Archivo";
@@ -32,22 +42,22 @@
   --text-3xl--line-height: calc(36 / 30);
   --text-4xl: 2.25rem;
   --text-4xl--line-height: calc(40 / 36);
-  --color-canvas: #f6f7f9;
+  --color-canvas: #f3f3f0;
   --color-surface: #ffffff;
-  --color-surface-sunken: #eceef2;
-  --color-surface-hover: #f1f3f6;
-  --color-line: #dde1e8;
-  --color-line-strong: #7f8899;
-  --color-ink: #161a22;
-  --color-ink-muted: #4d5564;
-  --color-ink-subtle: #5f6879;
-  --color-ink-disabled: #8e96a4;
-  --color-primary: #2456d6;
-  --color-primary-hover: #1d45b0;
+  --color-surface-sunken: #eaeae5;
+  --color-surface-hover: #f5f5f2;
+  --color-line: #e2e2dc;
+  --color-line-strong: #82827a;
+  --color-ink: #1a1a18;
+  --color-ink-muted: #53534d;
+  --color-ink-subtle: #64645d;
+  --color-ink-disabled: #92928a;
+  --color-primary: #17753d;
+  --color-primary-hover: #115c2f;
   --color-on-primary: #ffffff;
-  --color-primary-soft: #eef4ff;
-  --color-on-primary-soft: #1d3b8c;
-  --color-focus: #2456d6;
+  --color-primary-soft: #e2f3e8;
+  --color-on-primary-soft: #14532d;
+  --color-focus: #17753d;
   --color-danger: #c42b2b;
   --color-danger-hover: #a12020;
   --color-on-danger: #ffffff;
@@ -64,21 +74,34 @@
   --color-info-soft: #e9f6fb;
   --color-info-ink: #0b5a80;
   --color-info-line: #93cfe8;
-  --color-neutral-soft: #eef0f3;
-  --color-neutral-ink: #3e4553;
-  --color-neutral-line: #c3c9d3;
-  --color-brand-soft: #eef4ff;
-  --color-brand-ink: #1d3b8c;
-  --color-brand-line: #a9c3fc;
+  --color-neutral-soft: #eaeae5;
+  --color-neutral-ink: #43433e;
+  --color-neutral-line: #c7c7bf;
+  --color-brand-soft: #e2f3e8;
+  --color-brand-ink: #14532d;
+  --color-brand-line: #9fd4b2;
+  /* The circle of each category. White is readable over all of them, in both themes. */
+  --color-tone-1: #3a78c9;
+  --color-tone-2: #0f857a;
+  --color-tone-3: #c25a1a;
+  --color-tone-4: #7b57cf;
+  --color-tone-5: #c2478a;
+  --color-tone-6: #9a6d08;
+  --color-tone-7: #19809f;
+  --color-tone-8: #6d7a2a;
+  --color-tone-neutral: #6b6b64;
+  --color-on-tone: #ffffff;
   --spacing: 0.25rem;
   --spacing-touch: 2.75rem;
   --spacing-header: 3.5rem;
+  --spacing-tabbar: 4rem;
+  --spacing-sidebar: 16rem;
   --spacing-gutter: 1rem;
   --spacing-gutter-lg: 2rem;
   --radius-xs: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
   --radius-full: 9999px;
   --shadow-xs: 0 1px 2px 0 rgb(17 20 26 / 0.06);
   --shadow-md: 0 4px 12px -2px rgb(17 20 26 / 0.10), 0 2px 4px -2px rgb(17 20 26 / 0.06);
@@ -91,22 +114,22 @@
   @media (prefers-color-scheme: dark) {
     :root {
       color-scheme: dark;
-      --color-canvas: #0e1116;
-      --color-surface: #171b22;
-      --color-surface-sunken: #0a0c10;
-      --color-surface-hover: #1e232c;
-      --color-line: #2b313c;
-      --color-line-strong: #6c7587;
-      --color-ink: #eef0f4;
-      --color-ink-muted: #adb4c0;
-      --color-ink-subtle: #8f97a5;
-      --color-ink-disabled: #626a79;
-      --color-primary: #6a95f6;
-      --color-primary-hover: #94b5fb;
-      --color-on-primary: #0c1633;
-      --color-primary-soft: #17233f;
-      --color-on-primary-soft: #c0d3fd;
-      --color-focus: #94b5fb;
+      --color-canvas: #10100f;
+      --color-surface: #1c1c1a;
+      --color-surface-sunken: #121211;
+      --color-surface-hover: #262624;
+      --color-line: #2c2c29;
+      --color-line-strong: #78786f;
+      --color-ink: #f1f1ed;
+      --color-ink-muted: #b5b5ad;
+      --color-ink-subtle: #98988f;
+      --color-ink-disabled: #66665e;
+      --color-primary: #4fbf78;
+      --color-primary-hover: #76d298;
+      --color-on-primary: #06210f;
+      --color-primary-soft: #1c3425;
+      --color-on-primary-soft: #a9e5be;
+      --color-focus: #8adba6;
       --color-danger: #f07a7a;
       --color-danger-hover: #f7a3a3;
       --color-on-danger: #2b0909;
@@ -123,17 +146,26 @@
       --color-info-soft: #0b2230;
       --color-info-ink: #8fd0ee;
       --color-info-line: #245a74;
-      --color-neutral-soft: #20252e;
-      --color-neutral-ink: #c9ced8;
-      --color-neutral-line: #4a5260;
-      --color-brand-soft: #17233f;
-      --color-brand-ink: #b4cbfd;
-      --color-brand-line: #34508f;
+      --color-neutral-soft: #2c2c29;
+      --color-neutral-ink: #cdcdc6;
+      --color-neutral-line: #51514b;
+      --color-brand-soft: #1c3425;
+      --color-brand-ink: #a9e5be;
+      --color-brand-line: #2f6b46;
       --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.4);
       --shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.5), 0 2px 4px -2px rgb(0 0 0 / 0.4);
       --shadow-lg: 0 12px 32px -8px rgb(0 0 0 / 0.6), 0 4px 8px -4px rgb(0 0 0 / 0.5);
     }
   }
+
+  /* Keeps the page clear of the rounded corners of a phone on its side. */
+  body {
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  }
+
+  /* The arrow of a <summary> is drawn with an icon. */
+  summary { list-style: none; }
+  summary::-webkit-details-marker { display: none; }
 
   h1, h2, h3 { text-wrap: balance; }
   p, li, dd { text-wrap: pretty; }

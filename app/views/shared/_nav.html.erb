@@ -1,9 +1,16 @@
-<nav aria-label="<%= t(".label") %>" class="overflow-x-auto border-b border-line bg-surface">
-  <ul role="list" data-controller="reveal" class="mx-auto flex max-w-content px-gutter sm:gap-1 lg:px-gutter-lg">
-    <% nav_items.each do |name, path, current| %>
-      <li>
-        <%= link_to t(".#{name}"), path, "aria-current": ("page" if current), data: { reveal_target: ("current" if current) },
-                                         class: "flex min-h-touch items-center border-b-2 px-2 text-sm font-semibold sm:px-3 sm:text-base whitespace-nowrap focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus #{current ? "border-primary text-primary" : "border-transparent text-ink-muted hover:text-ink"}" %>
+<%# One menu: a bar at the bottom of a phone, within reach of the thumb, and a column on a wide screen. %>
+<nav aria-label="<%= t(".label") %>" class="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:static lg:border-0 lg:pb-0">
+  <ul role="list" class="mx-auto flex max-w-form lg:max-w-none lg:flex-col lg:gap-1">
+    <% nav_items.each do |item| %>
+      <li class="<%= { phone: "min-w-0 flex-1 lg:hidden", wide: "max-lg:hidden" }.fetch(item.only, "min-w-0 flex-1 lg:flex-none") %>">
+        <%= link_to item.path, "aria-current": ("page" if item.current),
+                               class: "group relative flex h-tabbar flex-col items-center justify-center gap-0.5 text-xs font-semibold font-stretch-semi-condensed focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus lg:h-auto lg:min-h-touch lg:flex-row lg:justify-start lg:gap-3 lg:rounded-md lg:px-3 lg:text-base lg:font-stretch-normal #{item.current ? "text-primary lg:bg-primary-soft lg:text-on-primary-soft" : "text-ink-muted hover:text-ink lg:hover:bg-surface-hover"}" do %>
+          <span class="rounded-full px-4 py-1 lg:p-0 <%= "max-lg:bg-primary-soft" if item.current %>"><%= lucide_icon(item.icon, class: "size-5", "aria-hidden": true) %></span>
+          <span><%= t(".#{item.name}") %></span>
+          <% if item.count.to_i.positive? %>
+            <span class="absolute top-1 left-1/2 ml-2 min-w-5 rounded-full bg-primary px-1.5 text-center text-xs leading-5 font-bold text-on-primary tabular-nums lg:static lg:ml-auto"><%= item.count > 99 ? "99+" : item.count %></span>
+          <% end %>
+        <% end %>
       </li>
     <% end %>
   </ul>

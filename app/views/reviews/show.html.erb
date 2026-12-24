@@ -2,7 +2,7 @@
 <%# Confirming comes back here: only what changed is redrawn, and the page stays where it was. %>
 <% turbo_refreshes_with method: :morph, scroll: :preserve %>
 
-<div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+<div class="flex flex-wrap items-start justify-between gap-x-3">
   <%= render "shared/page_title", title: t(".title"), subtitle: (t(".count", count: @review.entries.size) if @connected) %>
   <% if @connected %>
     <%= render "bank_updates/button" %>
@@ -12,12 +12,14 @@
 <%= render partial: "bank_accesses/problem", collection: @problems, as: :connection %>
 
 <% if @dues.any? %>
-  <section class="space-y-3" aria-labelledby="payables">
-    <h2 id="payables" class="text-xl font-semibold"><%= t(".payables") %></h2>
-    <ul role="list" class="divide-y divide-line <%= card_classes %>">
-      <%= render partial: "payables/due", collection: @dues %>
-    </ul>
-  </section>
+  <%= link_to payables_path, class: "flex min-h-touch items-center gap-3 px-4 py-3 sm:px-6 #{card_classes} hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" do %>
+    <%= lucide_icon("calendar-clock", class: "size-5 shrink-0 text-ink-muted", "aria-hidden": true) %>
+    <span class="min-w-0 flex-1">
+      <span class="font-semibold"><%= t(".payables", count: @dues.size) %></span>
+      <% if (now = @dues.count { it.date <= Date.current }).positive? %><span class="block text-sm font-semibold text-warning-ink"><%= t(".payables_now", count: now) %></span><% end %>
+    </span>
+    <%= lucide_icon("chevron-right", class: "size-5 shrink-0 text-ink-muted", "aria-hidden": true) %>
+  <% end %>
 <% end %>
 
 <% if !@connected && @review.items.none? %>
@@ -37,7 +39,7 @@
         <ul role="list" class="divide-y divide-line <%= card_classes %>">
           <%= render partial: "item", collection: items, locals: { picks: "confirm" } %>
         </ul>
-        <div class="sticky bottom-4 z-10">
+        <div class="sticky bottom-dock z-10">
           <%= form.button name: nil, class: "#{button_classes} shadow-lg", data: { selection_target: "submit", turbo_submits_with: t(".confirming") } do %>
             <%= lucide_icon("check-check", class: "size-5", "aria-hidden": true) %>
             <span><%= t(".confirm") %> <span data-selection-target="total"><%= items.size %></span></span>
@@ -58,9 +60,9 @@
           </section>
         <% end %>
         <div data-selection-target="bar" hidden
-             class="sticky bottom-4 z-10 flex items-center gap-3 rounded-lg border border-line bg-surface p-3 shadow-lg [&[hidden]]:hidden">
+             class="sticky bottom-dock z-10 flex items-center gap-3 rounded-lg border border-line bg-surface p-3 shadow-lg [&[hidden]]:hidden">
           <p class="mr-auto text-base font-semibold"><span data-selection-target="total">0</span> <%= t(".selected") %></p>
-          <button type="button" class="<%= button_classes %> max-sm:w-auto" data-action="picker#openSelected"><%= t(".choose") %></button>
+          <button type="button" class="<%= button_classes(fit: true) %>" data-action="picker#openSelected"><%= t(".choose") %></button>
         </div>
       </div>
     <% end %>
@@ -69,13 +71,9 @@
   </div>
 <% end %>
 
-<div class="space-y-1 border-t border-line pt-4">
-  <% if (older = @review.older_count).positive? %>
-    <p class="text-base text-ink-muted">
-      <%= t(".older", count: older) %>
-      <%= link_to t(".see_older"), entries_path(month: "all", category: "none"), class: "inline-flex min-h-touch items-center font-semibold text-primary underline-offset-2 hover:underline" %>
-    </p>
-  <% end %>
-  <%= link_to t(".all_payables"), payables_path, class: "flex min-h-touch items-center font-semibold text-primary underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-focus" %>
-  <%= link_to t(".accuracy"), accuracy_path, class: "inline-flex min-h-touch items-center font-semibold text-primary underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-focus" %>
-</div>
+<% if (older = @review.older_count).positive? %>
+  <p class="border-t border-line pt-4 text-base text-ink-muted">
+    <%= t(".older", count: older) %>
+    <%= link_to t(".see_older"), entries_path(month: "all", category: "none"), class: "inline-flex min-h-touch items-center font-semibold text-primary underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-focus" %>
+  </p>
+<% end %>

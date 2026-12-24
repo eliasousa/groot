@@ -1,0 +1,14 @@
+<%# locals: (account:) %>
+<% bill = account.current_bill %>
+<% amount = bill ? bill.total_cents : account.balance_cents %>
+<li>
+  <%= link_to entries_path(account: account.id), class: "flex items-center gap-3 px-4 py-3 hover:bg-surface-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus sm:px-6" do %>
+    <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-neutral-soft text-neutral-ink"><%= lucide_icon(bill ? "credit-card" : "landmark", class: "size-5", "aria-hidden": true) %></span>
+    <span class="min-w-0 flex-1">
+      <span class="block font-semibold break-words"><%= account.name %></span>
+      <% details = [(t("accounts.last4", last4: account.last4) if account.last4), (account_status(bill) if bill)].compact %>
+      <% if details.any? %><span class="block text-sm text-ink-muted"><%= details.join(" · ") %></span><% end %>
+    </span>
+    <span class="font-semibold whitespace-nowrap tabular-nums <%= "text-danger-ink" if !bill && amount.to_i.negative? %>"><%= amount ? cents(amount) : "–" %></span>
+  <% end %>
+</li>

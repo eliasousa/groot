@@ -110,4 +110,16 @@ RSpec.describe Budget do
     expect(budget.others).to eq([[gifts, 50_00]])
     expect(budget.pending).to eq([pending])
   end
+
+  it "says how much of an amount was used" do
+    expect([[50, 200], [300, 200], [-10, 200], [5, 0], [0, 0]].map { |spent, planned| described_class.used_percent(spent, planned) }).
+      to eq([25, 100, 0, 100, 0])
+  end
+
+  it "says how much of the month has gone by, only in the current one" do
+    travel_to Time.zone.local(2026, 11, 15, 12)
+
+    expect(described_class.new(Date.current).elapsed_percent).to eq(50)
+    expect(described_class.new(Date.new(2026, 10, 1)).elapsed_percent).to be_nil
+  end
 end

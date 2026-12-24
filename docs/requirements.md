@@ -167,6 +167,12 @@ Conferido com o Santander de verdade: chegam o final do cartão, as parcelas, a 
 
 O Organizze junta os lançamentos dos bancos, mas toda semana é preciso revisar dezenas deles à mão, inclusive de lugares já categorizados muitas vezes. Transferências entre contas da família entram como gasto e receita, e o orçamento do mês é calculado por fora. O app importa sozinho, aprende com as categorias do dono e deixa para revisar só o que precisa dele.
 
+### Início
+
+É onde o Dia a dia abre. Mostra só o que o app já sabe, nesta ordem: banco com problema, quantos lançamentos faltam revisar, o orçamento do mês e as categorias que passaram, as contas a pagar, o saldo das contas e a fatura atual de cada cartão. Contas e cartões sem conexão não aparecem, porque o saldo deles não é atualizado.
+
+No celular, o menu fica embaixo: Início, Lançamentos, Revisar, Orçamento e Mais, que leva a Contas a pagar, Categorias, Conexões e Acertos.
+
 ### Conexões
 
 - Contas e cartões por Open Finance, com o Pluggy Passport (antigo Meu Pluggy), de qualquer banco que ele conecte.
@@ -187,7 +193,7 @@ Criar, renomear e arquivar categorias e subcategorias, de despesa e de receita. 
 
 É a tela mais importante: abrir, resolver e fechar em poucos minutos, inclusive no celular.
 
-- Cada lançamento novo mostra data, descrição, valor, conta ou cartão com o final, parcela (se houver), a categoria proposta e por que ela foi proposta. Por exemplo: "você usou Mercado nas 3 últimas vezes".
+- Cada lançamento novo mostra data, descrição, valor, conta ou cartão com o final, parcela (se houver), a categoria proposta e por que ela foi proposta. Por exemplo: "igual às 3 últimas vezes".
 - Três grupos: **Certeza**, já marcados para confirmar todos de uma vez; **Sugestão**, com uma proposta para aceitar ou trocar; e **Novo**, que o app nunca viu.
 - Trocar a categoria com o mínimo de toques. Selecionar vários e aplicar a mesma.
 - Nada é confirmado sem o dono, nem os que têm certeza.
@@ -289,14 +295,14 @@ Se o resultado divergir, mostrar a conta em vez de mudar o esperado.
 
 ### Lançamentos
 
-Buscar por descrição e filtrar por mês, conta ou cartão e categoria. Ver o saldo de cada conta e a fatura atual de cada cartão, com o vencimento.
+Buscar por descrição e filtrar por mês, conta ou cartão e categoria. Os lançamentos ficam agrupados pelo dia em que contam. O saldo de cada conta e a fatura atual de cada cartão, com o vencimento, ficam no Início.
 
 ### Contas a pagar
 
 Sem isso, é preciso lembrar das contas por fora, ou lançá-las à mão e apagar cada uma quando o banco traz o pagamento.
 
 - Uma conta tem descrição, valor aproximado e o dia do mês em que vence.
-- **Revisar** mostra no topo o que vence nos próximos 10 dias e o que passou do dia.
+- O **Início** mostra o que vence nos próximos 10 dias e o que passou do dia. **Revisar** diz no topo quantas são.
 - Quando o pagamento chega pelo banco, a conta do mês recebe baixa sozinha. Nada precisa ser apagado.
 - O pagamento é reconhecido pelo valor exato ou, se o dono disser como ele aparece no banco, por esse nome, com até 50% de diferença no valor. Vale de 10 dias antes a 17 dias depois do vencimento.
 - O que é pago por uma conta que o app não vê recebe baixa em **Já paguei**, que pode ser desfeito.
