@@ -1,0 +1,18 @@
+<%# locals: (line:, month:) %>
+<% used = line.planned_cents.positive? ? (line.spent_cents * 100.0 / line.planned_cents).clamp(0, 100).round : (line.over? ? 100 : 0) %>
+<li>
+  <%= link_to entries_path(month:, category: line.category.id), class: "block space-y-2 px-4 py-3 hover:bg-surface-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus sm:px-6" do %>
+    <span class="flex flex-wrap items-baseline justify-between gap-x-3">
+      <span class="font-semibold"><%= line.category.name %> <span class="text-sm font-normal text-ink-muted"><%= line.adjusted ? t("budgets.show.adjusted") : "#{line.percent}%" %></span></span>
+      <span class="ml-auto font-semibold tabular-nums <%= "text-danger-ink" if line.over? %>">
+        <%= t(line.over? ? "over" : "available", scope: "budgets.show") %> <%= cents(line.available_cents.abs, whole: line.planned_cents) %>
+      </span>
+    </span>
+    <span aria-hidden="true" class="block h-2 rounded-full bg-neutral-soft">
+      <span class="block h-full rounded-full <%= line.over? ? "bg-danger" : "bg-primary" %>" style="width: <%= used %>%"></span>
+    </span>
+    <span class="block text-sm text-ink-muted tabular-nums">
+      <%= t("budgets.show.spent_of") %> <%= cents(line.spent_cents, whole: line.planned_cents) %><span class="values-hidden:hidden"> <%= t("budgets.show.of") %> <%= cents(line.planned_cents) %></span>
+    </span>
+  <% end %>
+</li>

@@ -4,6 +4,7 @@
     <title><%= [content_for(:title), t("app_name")].compact_blank.join(" · ") %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <%= csrf_meta_tags %>
+    <%= yield :head %>
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="preload" href="<%= asset_path("archivo-latin.woff2") %>" as="font" type="font/woff2" crossorigin>
     <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
@@ -14,8 +15,9 @@
     <header class="bg-surface">
       <div class="mx-auto flex h-header max-w-content items-center px-gutter lg:px-gutter-lg">
         <%= link_to root_path, class: "-ml-2 flex min-h-touch items-center gap-2 rounded-md px-2 text-lg font-bold font-stretch-semi-expanded focus-visible:outline-2 focus-visible:outline-focus" do %>
-          <%= lucide_icon("sprout", class: "size-6 text-primary", "aria-hidden": true) %><%= t("app_name") %>
+          <%= lucide_icon("sprout", class: "size-6 text-primary", "aria-hidden": true) %><span class="max-sm:sr-only"><%= t("app_name") %></span>
         <% end %>
+        <%= render "shared/areas" %>
         <%= render "shared/values_toggle" %>
       </div>
     </header>

@@ -11,7 +11,7 @@ class HoldingsController < ApplicationController
     @holding = current_portfolio.holdings.new(holding_params)
 
     if @holding.save
-      redirect_to root_path, notice: t(".created", name: @holding.name), status: :see_other
+      redirect_to portfolio_path, notice: t(".created", name: @holding.name), status: :see_other
     else
       render :new, status: :unprocessable_content
     end
@@ -22,7 +22,7 @@ class HoldingsController < ApplicationController
 
   def update
     if @holding.update(holding_params.except(:asset_class_key))
-      redirect_to root_path, notice: t(".updated", name: @holding.name), status: :see_other
+      redirect_to portfolio_path, notice: t(".updated", name: @holding.name), status: :see_other
     else
       render :edit, status: :unprocessable_content
     end
@@ -30,7 +30,7 @@ class HoldingsController < ApplicationController
 
   def destroy
     @holding.destroy!
-    redirect_to root_path, notice: t(".destroyed", name: @holding.name), status: :see_other
+    redirect_to portfolio_path, notice: t(".destroyed", name: @holding.name), status: :see_other
   end
 
   private

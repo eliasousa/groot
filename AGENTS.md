@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Groot tells one person where to put each month's investment, following the "Diagrama do Cerrado" method. Rails 8.1, Ruby 4.0.10, SQLite, Hotwire + Tailwind (importmap, no JS build). It runs on the owner's machine: no sign-in, and the server only answers on localhost unless the owner opens it to their network. Others self-host it with Docker (`compose.yml`), which is the only place production mode is used.
+Groot has two areas, each with its own menu. **Investimentos** tells one person where to put each month's investment, following the "Diagrama do Cerrado" method. **Dia a dia** brings what goes in and out of their accounts and cards, learns its categories and follows the month's budget. Rails 8.1, Ruby 4.0.10, SQLite, Hotwire + Tailwind (importmap, no JS build). It runs on the owner's machine: no sign-in, and the server only answers on localhost unless the owner opens it to their network. Others self-host it with Docker (`compose.yml`), which is the only place production mode is used.
 
 `docs/requirements.md` (Portuguese) is the source of truth for scope. Read the relevant section before implementing a feature. `README.md` (English) is for who runs and uses the app: update it when either changes. Bring only what this product needs, and keep it simple.
 
@@ -13,6 +13,7 @@ COVERAGE=true bin/rspec                  # full suite with the 100% coverage gat
 bin/rubocop -A                           # Ruby lint
 bundle exec erb_lint --lint-all          # ERB lint
 bin/ci                                   # every gate
+bin/rails sample:load                    # made-up banks for Dia a dia, only in development and with no bank connected
 docker compose up -d --build             # the self-hosted app; its data stays in a volume, apart from storage/
 ```
 
@@ -29,8 +30,13 @@ The owner's real portfolio is in the `groot_storage` Docker volume, and the `sto
 - Behavior lives on the models and reads like the domain; controllers load, call and render. Complex processes are plain objects namespaced under the model and reached through one of its methods.
 - A holding (`Holding`) is what the UI calls "ativo". Rails keeps `asset_path` and `/assets` for static files, so the model can't be called `Asset`.
 - The seven classes are fixed and live in `AssetClass`, not in a table.
-- Numbers are decimals, not cents, because prices and quantities need up to 8 places; `LocalizedDecimal` reads them as people type them. Money is rounded only when a purchase is priced.
-- `Quotes` is the only code that reaches the network, and specs block it: `stub_quotes` says what it answers.
+- In Investimentos numbers are decimals, not cents, because prices and quantities need up to 8 places; `LocalizedDecimal` reads them as people type them. Money is rounded only when a purchase is priced.
+- In Dia a dia money is in integer cents (`_cents`), negative when it goes out. An entry counts in the month of `counted_on`, which for an installment isn't the day of the purchase.
+- An entry has a category only after the owner confirms it. What the app thinks is an `Entry::Proposal`, worked out on the spot by `Entry::Learning`; it is stored only at confirmation, to measure how often it was right.
+- `Category.transfer` and `Category.bill_payment` are neither income nor spending.
+- Only `Quotes`, `Pluggy::Client`, `Organizze::Client` and `Entry::Guesser` reach the network, and specs block it: `stub_quotes` and `stub_bank` say what the first two answer. The guesser sends descriptions, amounts, categories and examples, never balances, accounts or card numbers.
+- Bank credentials are encrypted in the database and never go into the backup, the logs or a page.
+- A controller belongs to an area: `EverydayController` is the base for Dia a dia, and the others are Investimentos. The root opens the last one used.
 - Migrations are created with the generator, never by hand.
 - Comments only explain a non-obvious flow.
 

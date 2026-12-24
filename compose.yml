@@ -8,6 +8,8 @@ services:
       - "${GROOT_BIND:-127.0.0.1}:4100:4100"
     environment:
       GROOT_HOSTS: ${GROOT_HOSTS:-}
+      # Optional: guesses for places that were never categorized.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
     volumes:
       - storage:/rails/storage
 

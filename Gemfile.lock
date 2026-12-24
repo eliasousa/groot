@@ -77,6 +77,11 @@ GEM
       uri (>= 0.13.1)
     addressable (2.10.0)
       public_suffix (>= 2.0.2, < 8.0)
+    anthropic (2.25.0)
+      base64 (~> 0.1)
+      connection_pool (>= 2, < 4)
+      opentelemetry-api (>= 1.2.4, < 2)
+      standardwebhooks (~> 1.0)
     ast (2.4.3)
     base64 (0.3.0)
     better_html (2.2.1)
@@ -129,11 +134,16 @@ GEM
       rubocop (>= 1)
       smart_properties
     erubi (1.13.1)
+    et-orbi (1.4.2)
+      tzinfo
     factory_bot (6.7.0)
       activesupport (>= 7.0.0)
     factory_bot_rails (6.5.1)
       factory_bot (~> 6.5)
       railties (>= 6.1.0)
+    fugit (1.14.0)
+      et-orbi (~> 1.4)
+      raabro (~> 1.4)
     globalid (1.5.0)
       activesupport (>= 6.1)
     hashdiff (2.0.1)
@@ -197,6 +207,8 @@ GEM
       racc (~> 1.4)
     nokogiri (1.19.7-x86_64-linux-musl)
       racc (~> 1.4)
+    opentelemetry-api (1.12.0)
+      logger
     parallel (2.3.0)
     parser (3.3.14.0)
       ast (~> 2.4.1)
@@ -219,6 +231,7 @@ GEM
     public_suffix (7.1.0)
     puma (8.2.1)
       nio4r (~> 2.0)
+    raabro (1.5.0)
     racc (1.8.1)
     rack (3.2.9)
     rack-session (2.1.2)
@@ -341,6 +354,13 @@ GEM
       activesupport (>= 7.2)
     simplecov (1.3.3)
     smart_properties (1.17.0)
+    solid_queue (1.7.2)
+      activejob (>= 7.1)
+      activerecord (>= 7.1)
+      concurrent-ruby (>= 1.3.1)
+      fugit (~> 1.11)
+      railties (>= 7.1)
+      thor (>= 1.3.1)
     sqlite3 (2.11.0-aarch64-linux-gnu)
     sqlite3 (2.11.0-aarch64-linux-musl)
     sqlite3 (2.11.0-arm-linux-gnu)
@@ -349,6 +369,8 @@ GEM
     sqlite3 (2.11.0-x86_64-darwin)
     sqlite3 (2.11.0-x86_64-linux-gnu)
     sqlite3 (2.11.0-x86_64-linux-musl)
+    standardwebhooks (1.4.2)
+      base64 (~> 0.3.0)
     stimulus-rails (1.3.4)
       railties (>= 6.0.0)
     tailwindcss-rails (4.7.1)
@@ -404,6 +426,7 @@ PLATFORMS
   x86_64-linux-musl
 
 DEPENDENCIES
+  anthropic
   bootsnap
   brakeman
   bullet
@@ -426,6 +449,7 @@ DEPENDENCIES
   selenium-webdriver
   shoulda-matchers (~> 8.0)
   simplecov
+  solid_queue
   sqlite3 (>= 2.1)
   stimulus-rails
   tailwindcss-rails
@@ -447,6 +471,7 @@ CHECKSUMS
   activestorage (8.1.4.1) sha256=0f4e2f114f3584723a80a2c089aacc6170e765a0b2c385c9782e26ed78f05c66
   activesupport (8.1.4.1) sha256=16ac4f341ca65c85a1fcdb8ac73f68891aae9e3c4a6f9c3a27daed8b00017ed7
   addressable (2.10.0) sha256=5e13b9c001adf01dd65ad6e0d2a91d2bc07885c0ff2b83f48cbcd95e08d9de62
+  anthropic (2.25.0) sha256=87a59a89738a44c1d89721595977788af81e03cf18bd236c633246902bb43557
   ast (2.4.3) sha256=954615157c1d6a382bc27d690d973195e79db7f55e9765ac7c481c60bdb4d383
   base64 (0.3.0) sha256=27337aeabad6ffae05c265c450490628ef3ebd4b67be58257393227588f5a97b
   better_html (2.2.1) sha256=36fccbdf7e4106d91ecbb6ef9a805bb3629171a93f3ea056e65ac93eaac723a1
@@ -469,8 +494,10 @@ CHECKSUMS
   erb (6.1.0) sha256=23b3069b7da84f36519eb4a18f40bb8e79b98efa9afacdaaf19e39eff350037b
   erb_lint (0.9.0) sha256=dfb5e40ad839e8d1f0d56ca85ec9a7ac4c9cd966ec281138282f35b323ca7c31
   erubi (1.13.1) sha256=a082103b0885dbc5ecf1172fede897f9ebdb745a4b97a5e8dc63953db1ee4ad9
+  et-orbi (1.4.2) sha256=bb555dae668419cb24caa2a293a170e58be6d4df1e017c51f5030bdc133cd20c
   factory_bot (6.7.0) sha256=9cd9c5ae97939e900631b401d8a5e0b4e67a411e497aa47be83c897f8104299a
   factory_bot_rails (6.5.1) sha256=d3cc4851eae4dea8a665ec4a4516895045e710554d2b5ac9e68b94d351bc6d68
+  fugit (1.14.0) sha256=e311a9cc85a54bb67649df45060e721282a1e2c8ebad40e41874a3a7d576f37e
   globalid (1.5.0) sha256=2b38ddb12f0765feba4a38b71032d8917ee341aaec0931f5d362eb5b192de4a3
   hashdiff (2.0.1) sha256=3c87c4ab7991b7481de66616081821f4785246c49bc3e40e7aed014e041cf55d
   i18n (1.15.2) sha256=00f9eb62412fe593b2a65a97daa75300d37abb8f7202ec748e94b6d46a9dd1b5
@@ -502,6 +529,7 @@ CHECKSUMS
   nokogiri (1.19.7-x86_64-darwin) sha256=508e81e8c5f84aaa240dce981bf1c43faae60808726f0ce7024ee92effc5cafe
   nokogiri (1.19.7-x86_64-linux-gnu) sha256=25865ccb462f714e712fdf8906fde07849cb6704a808e3d629d75baa5af5dd3b
   nokogiri (1.19.7-x86_64-linux-musl) sha256=464d1f3dfb0d53cf54c0c6a7e23e8e91cf68ec3cafc2b27dc4a7682f2d9bf546
+  opentelemetry-api (1.12.0) sha256=44f8cffd8a1020105c1bcccd58ad2cbb02c88a9c233b8a52df158d7ae612a071
   parallel (2.3.0) sha256=f75a3e904101ce6a1ccb6b8dc800cbafd42166d83330192438dcf29395167a6f
   parser (3.3.14.0) sha256=62f8f76af7b919425ee2d811880e9dcb8011ab40bfd59970dfb583141697e58f
   pp (0.6.4) sha256=dfcb0fce700c41456265922884f9fe195d7fbb0674a3578e6c0f69588e82b570
@@ -517,6 +545,7 @@ CHECKSUMS
   propshaft (1.3.2) sha256=1d56a3e56a92c21bfc29caf07406b5386b00d4c47ddf357cf989a5a234b1389e
   public_suffix (7.1.0) sha256=065ce917c650e71ed3b79f29f950cc64bcec8bf360baf664e0d850a8f3d79db9
   puma (8.2.1) sha256=cc7dd32aa23331099407b3337600bc6e51612e6f7a0cc7d413f0e1e1fafed7b0
+  raabro (1.5.0) sha256=3f998a7bc84f9c84df3ab580634d2e0a5bda4f0841168d56035f529c9877440a
   racc (1.8.1) sha256=4a7f6929691dbec8b5209a0b373bc2614882b55fc5d2e447a21aaa691303d62f
   rack (3.2.9) sha256=8235c1d08f0c461bedcff4413bbeba888173e5b09e1332ae951c98f0ee460dcc
   rack-session (2.1.2) sha256=595434f8c0c3473ae7d7ac56ecda6cc6dfd9d37c0b2b5255330aa1576967ffe8
@@ -553,6 +582,7 @@ CHECKSUMS
   shoulda-matchers (8.0.1) sha256=5dbb46e5765b9da225111b085e0819e8c8a121ff94bba430a153eb1ea2c60288
   simplecov (1.3.3) sha256=a24750402d426b580bcc84f65058b2e290bbc230b90122dbadc685af81a3a427
   smart_properties (1.17.0) sha256=f9323f8122e932341756ddec8e0ac9ec6e238408a7661508be99439ca6d6384b
+  solid_queue (1.7.2) sha256=a22685e1d2ee14ce7b4e5d4592c9d8e837951884c51555609dee58679ed03325
   sqlite3 (2.11.0-aarch64-linux-gnu) sha256=62c91c67eaec370f635b65bb38629afee6a495bb9e12353de1549a7e219182da
   sqlite3 (2.11.0-aarch64-linux-musl) sha256=0209a6e1e633ed53babc5fb8650fa06d07d5c85a0bbab81411d45596cd4c52fa
   sqlite3 (2.11.0-arm-linux-gnu) sha256=efcb466065fa2e1cce60a54945f5ce1c6fab4755fcc724aa5eaed5df3c437e9a
@@ -561,6 +591,7 @@ CHECKSUMS
   sqlite3 (2.11.0-x86_64-darwin) sha256=0e77177c918a332dec718aa31a5017441ec4cb33c9328a0fdb3bc6a7fbcb50a8
   sqlite3 (2.11.0-x86_64-linux-gnu) sha256=4f38857684e582f7c9c1558666b9edcf953c6ada7539c9d349bcc9605fd4755b
   sqlite3 (2.11.0-x86_64-linux-musl) sha256=946104f0b4990a145ae7e8c492ef7a0cdb1c1b8c377e513f901f083e31d18cc0
+  standardwebhooks (1.4.2) sha256=f20a2f7abeeecc1f7c8a7aa96a2f5874e4b3526376fd4f8f293307fe37f771e4
   stimulus-rails (1.3.4) sha256=765676ffa1f33af64ce026d26b48e8ffb2e0b94e0f50e9119e11d6107d67cb06
   tailwindcss-rails (4.7.1) sha256=20c29eddd8bdd3b82c768a95b2bad6b096457b53a540248f6ae618a6f767417f
   tailwindcss-ruby (4.3.5) sha256=e5f6fb317ea5db194671a56aee49ee13316b24a3f9da067ec4decaf9c40518cd

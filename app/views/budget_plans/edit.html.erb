@@ -1,0 +1,32 @@
+<% content_for :title, t(".title") %>
+
+<div class="mx-auto max-w-form space-y-6">
+  <%= render "shared/page_title", title: t(".title"), subtitle: t(".subtitle") %>
+
+  <%= form_with url: budget_plan_path, method: :patch, class: "space-y-5 p-4 sm:p-6 #{card_classes}",
+                data: {
+                  controller: "goals",
+                  action: "input->goals#add",
+                  goals_done_value: t("goals.show.total.done"),
+                  goals_missing_value: t("goals.show.total.missing"),
+                  goals_extra_value: t("goals.show.total.extra")
+                } do |form| %>
+    <% @principals.each do |category| %>
+      <div class="flex items-center justify-between gap-4">
+        <%= form.label "percent_#{category.id}", category.name, class: "min-w-0 text-base font-semibold break-words" %>
+        <div class="relative w-28 shrink-0">
+          <%= text_field_tag "budget_plan[percents][#{category.id}]", @plan.percent_of(category), id: "percent_#{category.id}",
+                                                                                                  inputmode: "numeric", autocomplete: "off", class: "#{field_input_classes} pr-8 text-right tabular-nums", data: { goals_target: "goal" } %>
+          <span aria-hidden="true" class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-ink-muted">%</span>
+        </div>
+      </div>
+    <% end %>
+
+    <p data-goals-target="total" role="status" class="text-base font-semibold <%= "text-danger-ink" if @plan.errors.any? %>"><%= percents_total(@plan.total) %></p>
+
+    <div class="flex flex-col gap-2 sm:flex-row-reverse">
+      <%= form.button t(".save"), name: nil, class: button_classes, data: { turbo_submits_with: t(".saving") } %>
+      <%= link_to t(".cancel"), budget_path, class: button_classes(:secondary) %>
+    </div>
+  <% end %>
+</div>

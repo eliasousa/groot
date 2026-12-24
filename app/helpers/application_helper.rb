@@ -29,13 +29,8 @@ module ApplicationHelper
 
   # The name of each page in the navigation, its path and whether it is the one open.
   def nav_items
-    [
-      [:portfolio, root_path, %w[portfolios holdings]],
-      [:contribution, new_contribution_path, %w[contributions#new]],
-      [:goals, goals_path, %w[goals]],
-      [:questions, questions_path, %w[questions]],
-      [:history, contributions_path, %w[contributions#index]]
-    ].map { |name, path, pages| [name, path, pages.intersect?([controller_name, "#{controller_name}##{action_name}"])] }
+    items = current_area == "everyday" ? everyday_items : investment_items
+    items.map { |name, path, pages| [name, path, pages.intersect?([controller_name, "#{controller_name}##{action_name}"])] }
   end
 
   def field_input_classes
@@ -66,5 +61,27 @@ module ApplicationHelper
   def number_field_value(record, name, decimals: 0)
     value = record.public_send(name)
     value ? number(value, decimals:) : record.public_send(:"#{name}_before_type_cast")
+  end
+
+  private
+
+  def everyday_items
+    [
+      [:review, review_path, %w[reviews accuracies]],
+      [:budget, budget_path, %w[budgets budget_plans]],
+      [:entries, entries_path, %w[entries]],
+      [:categories, categories_path, %w[categories]],
+      [:banks, bank_accesses_path, %w[bank_accesses organizze_imports]]
+    ]
+  end
+
+  def investment_items
+    [
+      [:portfolio, portfolio_path, %w[portfolios holdings]],
+      [:contribution, new_contribution_path, %w[contributions#new]],
+      [:goals, goals_path, %w[goals]],
+      [:questions, questions_path, %w[questions]],
+      [:history, contributions_path, %w[contributions#index]]
+    ]
   end
 end

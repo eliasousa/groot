@@ -4,6 +4,8 @@ You have money to invest this month. Groot tells you where to put it.
 
 You say how much you want in each asset class and score what you own. Groot compares that with what you have today and says what to buy, how much of each, and what is left over. It is made for investors in Brazil: values are in reais and the interface is in Portuguese.
 
+It also follows your day to day: it brings what goes in and out of your bank accounts and cards, learns how you categorize it, and shows how much of each month's budget is left. This part is optional.
+
 Groot is inspired by the *Diagrama do Cerrado*, the method taught by AUVP. It is an independent project, not a copy of their tool, and has no connection with them. It does the math with your own goals and scores, and is not investment advice.
 
 ## Run it
@@ -28,7 +30,7 @@ Open <http://localhost:4100>. The first build takes a few minutes. After that, G
 
 Next month, start from step 4.
 
-To show your portfolio to someone without showing how much you have, choose *Esconder valores* at the top. Only the percentages stay, on that device, until you choose *Mostrar valores*.
+To show Groot to someone without showing how much you have, choose *Esconder valores* at the top. The amounts disappear, on that device, until you choose *Mostrar valores*.
 
 Groot splits the money among all the classes below their goals and, inside each one, among the holdings below their ideal share. The more one lacks, the more it gets.
 
@@ -36,13 +38,37 @@ Groot splits the money among all the classes below their goals and, inside each 
 
 With [Claude Code](https://claude.com/claude-code) open in this folder, type `/fill-portfolio` and give it a screenshot, a spreadsheet or a statement from your broker. It shows you what will change before saving anything.
 
+## Follow your day to day
+
+Choose *Dia a dia* at the top.
+
+1. **Connect your banks.** Groot reads them through Open Finance, with a [Pluggy Passport](https://passport.pluggy.ai) account. *Conexões* → *Conectar banco* explains each step. Each person connects their own banks with their own access.
+2. **Bring what you already categorized (optional).** If you use Organizze, *Conexões* can import the last 24 months of the accounts you choose, so Groot starts out knowing your categories.
+3. **Review.** *Revisar* shows what is new in three groups: what Groot is certain of, what it suggests, and what it doesn't know. Nothing is confirmed without you, and each confirmation teaches it.
+4. **Follow the budget.** *Orçamento* splits the month's salary among your categories, by percentages you can change, and shows what is left in each one.
+
+New entries come in by themselves while Groot is running. When a bank asks for a new authorization, *Revisar* tells you.
+
+### Guesses from Claude
+
+For places you never categorized, Groot can ask Claude for a guess. It is off until you put an [API key](https://platform.claude.com) in the `.env` file and run `docker compose up -d` again. The use of the key is billed to you by Anthropic.
+
+```sh
+ANTHROPIC_API_KEY=sk-ant-...
+```
+
 ## Your data
 
-Everything stays on your machine, in a Docker volume. Only the tickers leave it, to fetch prices from Yahoo Finance.
+Everything is stored on your machine, in a Docker volume. What leaves it:
+
+- **Yahoo Finance** gets the tickers, to answer with prices.
+- **Pluggy** gets your access, if you connect a bank. It is who reads the bank and gives the entries to Groot.
+- **Organizze** gets your e-mail and token when you import from it. Groot doesn't keep them.
+- **Anthropic** gets the description and amount of new entries, your categories and some examples, if you set the key. Never balances, or account and card numbers.
 
 ### Back up and restore
 
-At the end of *Carteira*, choose *Baixar backup* to download everything in the app as one small file. Keep it somewhere safe.
+At the end of *Carteira*, choose *Baixar backup* to download everything in the app as one small file. In *Dia a dia*, it is at the end of *Conexões*. Keep it somewhere safe. The bank credentials are not in it, so on another machine you type them again.
 
 To put it back, on this machine or on another one, choose *Restaurar backup* and pick the file. It **replaces everything** in the app, and asks before doing it.
 
@@ -61,7 +87,7 @@ docker compose up -d --build
 
 ## Open it from your phone or another computer
 
-Groot has no login: whoever reaches the address can see and change your portfolio. That is why it only answers on the machine it runs on. Open it only to a network you trust, and never to the internet.
+Groot has no login: whoever reaches the address can see and change everything in it, your bank entries included. That is why it only answers on the machine it runs on. Open it only to a network you trust, and never to the internet.
 
 ### With Tailscale
 
@@ -94,7 +120,7 @@ Run `docker compose up -d` again and open `http://192.168.0.10:4100` on the othe
 
 ## Develop
 
-You need Ruby 4.0.10. `bin/setup` installs the rest, prepares the database and opens the app at <http://localhost:4100>. After the first time, `bin/dev` is enough. This portfolio is in `storage/development.sqlite3`, apart from the one in Docker. If that one is running, use another port: `PORT=4101 bin/dev`.
+You need Ruby 4.0.10. `bin/setup` installs the rest, prepares the database and opens the app at <http://localhost:4100>. After the first time, `bin/dev` is enough. This portfolio is in `storage/development.sqlite3`, apart from the one in Docker. If that one is running, use another port: `PORT=4101 bin/dev`. To try *Dia a dia* with made-up banks, run `bin/rails sample:load`.
 
 `bin/ci` runs the linters, the security checks and the tests, with 100% coverage. The conventions are in [AGENTS.md](AGENTS.md) and the scope is in [docs/requirements.md](docs/requirements.md), in Portuguese.
 

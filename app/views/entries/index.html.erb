@@ -1,0 +1,51 @@
+<% content_for :title, t(".title") %>
+<%# Confirming comes back here: only what changed is redrawn, and the page stays where it was. %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
+
+<%= render "shared/page_title", title: t(".title") %>
+
+<% if @accounts.any? %>
+  <section aria-label="<%= t(".accounts") %>">
+    <ul role="list" class="divide-y divide-line sm:grid sm:grid-cols-2 sm:gap-3 sm:divide-y-0 max-sm:rounded-lg max-sm:border max-sm:border-line max-sm:bg-surface max-sm:shadow-xs">
+      <%= render partial: "account", collection: @accounts %>
+    </ul>
+  </section>
+<% end %>
+
+<%= form_with url: entries_path, method: :get, class: "grid grid-cols-2 gap-3 p-4 sm:grid-cols-4 #{card_classes}" do |form| %>
+  <div class="col-span-2 space-y-1.5 sm:col-span-4">
+    <%= form.label :q, t(".search"), class: "block text-sm font-semibold" %>
+    <%= form.search_field :q, value: params[:q], class: field_input_classes, autocomplete: "off" %>
+  </div>
+  <div class="space-y-1.5">
+    <%= form.label :month, t(".month"), class: "block text-sm font-semibold" %>
+    <%= form.select :month, options_for_select([*@months.map { [month_name(it), it.strftime("%Y-%m")] }, [t(".all_months"), "all"]], params[:month] || Date.current.strftime("%Y-%m")),
+                    {}, class: field_input_classes %>
+  </div>
+  <div class="space-y-1.5">
+    <%= form.label :account, t(".account"), class: "block text-sm font-semibold" %>
+    <%= form.select :account, options_from_collection_for_select(@accounts, :id, :label, params[:account]), { include_blank: t(".all_accounts") }, class: field_input_classes %>
+  </div>
+  <div class="space-y-1.5">
+    <%= form.label :category, t(".category"), class: "block text-sm font-semibold" %>
+    <%= form.select :category, options_for_select([[t(".uncategorized"), "none"], *category_options(@categories)], params[:category]), { include_blank: t(".all_categories") }, class: field_input_classes %>
+  </div>
+  <div class="flex items-end">
+    <%= form.button t(".filter"), name: nil, class: "#{button_classes(:secondary)} sm:w-full" %>
+  </div>
+<% end %>
+
+<div data-controller="picker" class="space-y-3">
+  <% if @count.zero? %>
+    <p class="text-base text-ink-muted"><%= t(".empty") %></p>
+  <% else %>
+    <p class="flex flex-wrap justify-between gap-x-4 text-base">
+      <span><%= t(".count", count: @count) %><%= " #{t(".limited", limit: EntriesController::LIMIT)}" if @count > EntriesController::LIMIT %></span>
+      <span class="font-semibold tabular-nums"><%= t(".total") %> <%= cents(@total_cents) %></span>
+    </p>
+    <ul role="list" class="divide-y divide-line <%= card_classes %>">
+      <%= render partial: "entry", collection: @entries %>
+    </ul>
+  <% end %>
+  <%= render "shared/picker", categories: @categories %>
+</div>

@@ -2,6 +2,11 @@
 
 Fonte da verdade do escopo. Uma mudança de escopo é uma mudança neste arquivo.
 
+O app tem duas áreas, cada uma com o próprio menu, e abre na última usada:
+
+- **Investimentos**: carteira, notas, metas da carteira e aportes. É tudo o que vem abaixo, até [Dia a dia](#dia-a-dia).
+- **Dia a dia**: o que entra e sai das contas e dos cartões, por categoria, e o orçamento do mês.
+
 ## O problema
 
 Quem investe todo mês precisa decidir em quais ativos colocar a quantia. Pelo método do Diagrama do Cerrado, da AUVP, define quanto quer ter em cada classe, dá uma nota à qualidade de cada ativo, e o aporte vai para onde a carteira está mais longe da meta. O app tem um só usuário e roda na máquina dele, direto ou pelo Docker. Não tem login, então só responde nessa máquina, a não ser que o dono o abra para a rede dele.
@@ -146,6 +151,163 @@ SIM é sempre a resposta boa.
 5. Dependência — Tem vários inquilinos e vários imóveis?
 6. Yield — O yield está na média do segmento ou acima dela?
 
+## Dia a dia
+
+Conferido com o Santander de verdade: chegam o final do cartão, as parcelas, a data da compra e as faturas. Faltam o Bradesco e o Nubank. Para ver as telas sem conectar um banco, `bin/rails sample:load` cria bancos de exemplo, e `script/pluggy_probe` mostra o que um banco manda.
+
+1. **Revisar** — feita
+2. **Orçamento** — feita
+3. **Lançamentos e categorias** — feita
+4. **Histórico do Organizze** — feita
+5. **Bancos pelo Pluggy Passport** — feita, falta conferir com o Bradesco e o Nubank
+6. **Palpites da IA** — feita, falta conferir com uma chave de verdade
+7. **[Contas a pagar](#contas-a-pagar)** — depois de conferir os bancos de verdade
+
+### O problema
+
+O Organizze junta os lançamentos dos bancos, mas toda semana é preciso revisar dezenas deles à mão, inclusive de lugares já categorizados muitas vezes. Transferências entre contas da família entram como gasto e receita, e o orçamento do mês é calculado por fora. O app importa sozinho, aprende com as categorias do dono e deixa para revisar só o que precisa dele.
+
+### Conexões
+
+- Contas e cartões por Open Finance, com o Pluggy Passport (antigo Meu Pluggy), de qualquer banco que ele conecte.
+- As contas podem ser de mais de uma pessoa da família, e cada uma autoriza com o próprio acesso.
+- Os lançamentos novos chegam sozinhos, uma vez por dia. A tela diz quando cada banco atualizou pela última vez.
+- Se uma conexão cair, o app avisa e diz o que fazer. O que já foi importado continua lá.
+- O mesmo lançamento nunca entra duas vezes. Se o banco mudar um lançamento, ele é atualizado e mantém a categoria escolhida.
+
+### Histórico do Organizze
+
+Vêm as categorias e os lançamentos já categorizados, para o app começar sabendo. Um lançamento que vier do Organizze e também do banco aparece uma vez só.
+
+### Categorias
+
+Criar, renomear e arquivar categorias e subcategorias, de despesa e de receita. O gasto de uma subcategoria conta na principal. Renomear não faz o app esquecer o que aprendeu.
+
+### Revisar
+
+É a tela mais importante: abrir, resolver e fechar em poucos minutos, inclusive no celular.
+
+- Cada lançamento novo mostra data, descrição, valor, conta ou cartão com o final, parcela (se houver), a categoria proposta e por que ela foi proposta. Por exemplo: "você usou Mercado nas 3 últimas vezes".
+- Três grupos: **Certeza**, já marcados para confirmar todos de uma vez; **Sugestão**, com uma proposta para aceitar ou trocar; e **Novo**, que o app nunca viu.
+- Trocar a categoria com o mínimo de toques. Selecionar vários e aplicar a mesma.
+- Nada é confirmado sem o dono, nem os que têm certeza.
+- Um lançamento confirmado pode ser corrigido depois, e o app aprende com isso também.
+
+### Aprendizado
+
+O app aprende só com o que foi confirmado. Compara lançamentos do mesmo tipo (entrada com entrada, saída com saída) e trata como **mesmo nome** as descrições que só mudam em números, pontuação, acentos ou maiúsculas.
+
+Para propor a categoria, segue esta ordem:
+
+1. **Mesmo nome no mesmo cartão**, se já apareceu ali 2 vezes ou mais.
+2. Se não, **mesmo nome em qualquer conta ou cartão**.
+3. Se o nome é inédito, **o cartão**: se ele já tem 5 compras ou mais e pelo menos 70% delas são da mesma categoria, propõe essa categoria. Alguns finais são de cartões adicionais, que quase sempre vão para "Cartões adicionais".
+4. Se nada disso resolver, o lançamento é **Novo**. Uma IA pode dar um palpite usando as categorias e exemplos do dono.
+
+Nos casos 1 e 2, a proposta é a categoria mais usada; em empate, a mais recente. É **Certeza** se há 2 exemplos ou mais e pelo menos 90% são da mesma categoria. Se não, é **Sugestão**. O cartão sozinho só gera Sugestão. O palpite da IA vem identificado como tal e nunca vira Certeza por conta própria.
+
+**Quando uma Certeza é corrigida**, o app esquece o que valia antes para aquele nome, em todos os cartões. Passa a contar só a partir da correção, que já é o primeiro exemplo. A Certeza volta quando houver 2 exemplos ou mais desde então, todos na mesma categoria.
+
+Para a IA vão só a descrição, o valor, as categorias e os exemplos. Nunca saldos, números de conta ou de cartão. Sem IA, o app funciona normalmente e o lançamento só fica sem palpite.
+
+A cada mês, o app mostra quantas propostas foram aceitas sem trocar, em cada grupo.
+
+#### Exemplo de conferência
+
+Já confirmado, tudo despesa:
+
+| Descrição | Final do cartão | Categoria |
+|---|---|---|
+| MERCADO BOM | 1111 | Mercado, 3 vezes |
+| POSTO SOL | 1111 | Carros, 1 vez |
+| UBER TRIP | 1111 | Carros, depois Viagens, depois Carros |
+| FARMACIA VIDA | 1111 | Saúde, 2 vezes |
+| FARMACIA VIDA | 2222 | Cartões adicionais, 2 vezes |
+| LOJA AZUL | 2222 | Cartões adicionais, 1 vez |
+| PADARIA REAL | 2222 | Cartões adicionais, 1 vez |
+| RESTAURANTE LUA | 2222 | Comida fora, 1 vez |
+
+O que chega e o que o app deve propor:
+
+| Descrição | Final | Proposta | Grupo |
+|---|---|---|---|
+| Mercado Bom #0042 | 1111 | Mercado | Certeza |
+| POSTO SOL | 1111 | Carros | Sugestão |
+| UBER TRIP | 1111 | Carros | Sugestão |
+| FARMACIA VIDA | 1111 | Saúde | Certeza |
+| FARMACIA VIDA | 2222 | Cartões adicionais | Certeza |
+| LIVRARIA NOVA | 2222 | Cartões adicionais, por causa do cartão | Sugestão |
+| LIVRARIA NOVA | 1111 | nenhuma, ou palpite da IA | Novo |
+
+Se "Mercado Bom #0042" for trocado para Casa, o próximo MERCADO BOM vem como **Casa, Sugestão**. Aceito esse, o seguinte vem como **Casa, Certeza**.
+
+### Não contar dinheiro duas vezes
+
+- **Transferência interna**, entre contas do dono ou da família, não é gasto nem receita. O app reconhece as duas pontas, propõe o par e o dono confirma.
+- **Pagamento de fatura** também não é gasto. O que conta são as compras do cartão.
+- **Estorno** diminui o gasto da categoria.
+- **Compra parcelada:** cada parcela conta no mês dela.
+
+### Orçamento
+
+Chama-se Orçamento, e não Metas, porque Metas já é a tela das classes da carteira.
+
+- O dono define que percentual do salário vai para cada categoria. A soma precisa ser 100%. Começa com:
+
+| Categoria | % do salário |
+|---|---|
+| Liberdade Financeira | 30 |
+| Metas | 24 |
+| Custos Fixos | 20 |
+| Conforto | 20 |
+| Prazeres | 5 |
+| Conhecimento | 1 |
+
+- Todo mês, o app soma o que entrou na categoria **Salário** e calcula o valor de cada categoria em reais. Outras receitas não contam. Se entrar mais salário, os valores acompanham.
+- Enquanto o salário do mês não entrar, valem os valores do mês anterior, identificados como provisórios.
+- O valor de um mês pode ser ajustado sem mudar os percentuais. Meses passados não mudam quando os percentuais mudam.
+- Cada categoria mostra o valor previsto, o gasto, quanto ainda dá para gastar e se passou. Tocar nela mostra os lançamentos.
+- Só o que foi confirmado entra no gasto. O que falta revisar aparece à parte, com o total, para deixar claro que o número está incompleto.
+
+#### Exemplo de conferência
+
+Salário do mês: R$ 12.345,67. Os centavos são arredondados para baixo e a diferença vai para a categoria de maior percentual:
+
+| Categoria | Valor |
+|---|---|
+| Liberdade Financeira | R$ 3.703,72 |
+| Metas | R$ 2.962,96 |
+| Custos Fixos | R$ 2.469,13 |
+| Conforto | R$ 2.469,13 |
+| Prazeres | R$ 617,28 |
+| Conhecimento | R$ 123,45 |
+| **Total** | **R$ 12.345,67** |
+
+No mesmo mês foram confirmados: uma compra de R$ 500,00 no cartão em Mercado, que fica dentro de Custos Fixos; um estorno de R$ 80,00 em Mercado; o pagamento da fatura, de R$ 500,00; e uma transferência de R$ 1.000,00 entre contas da família. Custos Fixos deve mostrar **R$ 420,00 gastos e R$ 2.049,13 disponíveis**. A receita do mês continua R$ 12.345,67.
+
+Se o resultado divergir, mostrar a conta em vez de mudar o esperado.
+
+### Lançamentos
+
+Buscar por descrição e filtrar por mês, conta ou cartão e categoria. Ver o saldo de cada conta e a fatura atual de cada cartão, com o vencimento.
+
+### Contas a pagar
+
+Sem isso, é preciso lembrar das contas por fora, ou lançá-las à mão e apagar cada uma quando o banco traz o pagamento.
+
+- Uma conta tem descrição, valor aproximado e o dia do mês em que vence.
+- **Revisar** mostra no topo o que vence nos próximos dias e o que passou do dia.
+- Quando o pagamento chega pelo banco, a conta do mês recebe baixa sozinha. Nada precisa ser apagado.
+- É só um aviso: não entra no gasto nem no orçamento. O que conta é o pagamento que veio do banco.
+- O app não manda notificações.
+
+### Dados
+
+- O backup do app inclui o Dia a dia. As credenciais do Pluggy ficam fora dele.
+- O Dia a dia é opcional: sem banco conectado, Investimentos funciona como sempre.
+
 ## Fora do escopo
 
-Comprar ou vender de verdade, sugerir vendas, recomendar ativos, conectar com corretora ou banco, calcular rentabilidade, proventos ou imposto, e ter outros usuários.
+- **Investimentos:** comprar ou vender de verdade, sugerir vendas, recomendar ativos, conectar com corretora, calcular rentabilidade, proventos ou imposto.
+- **Dia a dia:** agenda, além das contas a pagar, relatórios e gráficos de análise, fazer pagamentos ou transferências, e lançar gastos à mão.
+- **Nos dois:** ter outros usuários.

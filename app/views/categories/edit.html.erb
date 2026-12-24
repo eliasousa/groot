@@ -1,0 +1,11 @@
+<% content_for :title, @category.name_was %>
+
+<div class="mx-auto max-w-form space-y-6">
+  <%= render "shared/page_title", title: @category.name_was, subtitle: @category.parent&.name || t(@category.kind, scope: "categories.kinds") %>
+  <%= render "form", category: @category %>
+  <% unless @category.system? %>
+    <%= button_to category_archive_path(@category), class: "#{button_classes(:ghost)} text-danger-ink", form: { data: { turbo_confirm: t(".confirm") } } do %>
+      <%= lucide_icon("archive", class: "size-5", "aria-hidden": true) %><%= t(".archive") %>
+    <% end %>
+  <% end %>
+</div>

@@ -39,6 +39,12 @@ plugin :tmp_restart
 # Rebuilds the stylesheet as the views change, with no process of its own to start.
 plugin :tailwindcss if ENV.fetch("RAILS_ENV", "development") == "development"
 
+# Runs the jobs in threads of the server, so the app is still a single process.
+if ENV["RAILS_ENV"] == "production"
+  plugin :solid_queue
+  solid_queue_mode :async
+end
+
 # Specify the PID file. Defaults to tmp/pids/server.pid in development.
 # In other environments, only set the PID file if requested.
 pidfile ENV["PIDFILE"] if ENV["PIDFILE"]

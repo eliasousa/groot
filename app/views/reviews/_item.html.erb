@@ -1,0 +1,37 @@
+<%# locals: (item:, picks:) %>
+<%# In Certeza the box says what to confirm, with the category that is on the screen. In the others it picks what will get
+    the same category. %>
+<% entry = item.entry %>
+<% proposal = item.proposal %>
+<li id="item-<%= item.key %>" class="flex gap-3 px-3 py-3 sm:px-5">
+  <label class="-m-1 flex min-h-touch cursor-pointer items-start p-1 pt-1.5">
+    <%= check_box_tag (picks == "confirm" ? "choices[#{item.key}]" : nil), proposal.category&.id, picks == "confirm",
+                      id: "pick-#{item.key}", class: checkbox_classes, autocomplete: "off",
+                      aria: { label: t("reviews.item.#{picks}", description: entry.description) },
+                      data: { selection_target: "box", key: item.key, inflow: entry.inflow? } %>
+  </label>
+
+  <div class="min-w-0 flex-1 space-y-2">
+    <% item.entries.each do |each_entry| %>
+      <%= render "entries/summary", entry: each_entry %>
+    <% end %>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <% if item.pair? %>
+        <% if picks == "choose" %>
+          <%= button_to t("reviews.item.confirm_transfer"), confirmations_path, params: { choices: { item.key => proposal.category.id } }, class: button_classes(:secondary) %>
+        <% end %>
+        <%= button_to t("reviews.item.not_transfer"), transfer_refusals_path, params: { key: item.key }, class: button_classes(:ghost) if picks == "choose" %>
+      <% else %>
+        <%= render "shared/category_button", key: item.key, entry:, category: proposal.category %>
+        <% if picks == "choose" && proposal.category %>
+          <%= button_to confirmations_path, params: { choices: { item.key => proposal.category.id } }, class: "#{button_classes(:ghost)} w-auto max-sm:px-2",
+                                            "aria-label": t("reviews.item.accept_for", category: proposal.category.name, description: entry.description) do %>
+            <%= lucide_icon("check", class: "size-5", "aria-hidden": true) %><%= t("reviews.item.accept") %>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+    <p class="text-sm text-ink-muted"><%= proposal_reason(proposal, entry) %></p>
+  </div>
+</li>

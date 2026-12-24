@@ -16,6 +16,8 @@ RSpec.describe Portfolio::Backup do
     portfolio.contributions.build(amount: "5.000").tap(&:suggest).record
     portfolio.holdings.find_by!(name: "SHOP11").destroy!
     portfolio.holdings.find_by!(name: "BTC").update!(manual_price: "500.000,12345678", paused: true)
+    Pluggy::Sample.load
+    Budget.new(Date.current).adjust(Category.named("Metas").id => "100")
     portfolio.questions.create!(questionnaire: "stocks", criterion: "Cultura", text: "É um lugar “bom” de se trabalhar?")
   end
 
@@ -57,6 +59,27 @@ RSpec.describe Portfolio::Backup do
     expect(Purchase.count).to eq(0)
     expect(Contribution.count).to eq(1)
     expect(Holding.where(paused: true)).to be_empty
+  end
+
+  it "leaves the everyday part alone when the file is from before it" do
+    old = content(Portfolio.backup)
+    described_class::EVERYDAY.each { |model| old["tables"].delete(model.table_name) }
+
+    expect { expect(Portfolio.restore(old.to_json)).to be(true) }.not_to change { everything.values.last(9) }
+  end
+
+  it "never has the bank credentials, and keeps the ones this machine has" do
+    access = create(:bank_access, name: "Ana", client_secret: "segredo")
+    backup = Portfolio.backup
+    expect(backup).not_to include(access.client_id)
+    expect(content(backup)["tables"]["bank_accesses"].last.keys).not_to include("client_id", "client_secret")
+
+    expect(Portfolio.restore(backup)).to be(true)
+    expect(BankAccess.find(access.id)).to have_attributes(client_id: access.client_id, client_secret: "segredo")
+
+    access.update!(name: "Bia")
+    expect(Portfolio.restore(backup)).to be(true)
+    expect(BankAccess.find(access.id)).to have_attributes(client_id: nil, ready?: false)
   end
 
   describe "a file that isn't a good backup" do

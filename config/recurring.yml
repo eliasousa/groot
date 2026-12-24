@@ -1,0 +1,9 @@
+# Pluggy reads each bank once a day, at an hour of its own. Asking every hour gets what is new soon after, and makes up
+# for the hours the machine was off.
+production:
+  refresh_banks:
+    class: RefreshBanksJob
+    schedule: every hour
+  clear_finished_jobs:
+    command: "SolidQueue::Job.clear_finished_in_batches"
+    schedule: every day at 4am

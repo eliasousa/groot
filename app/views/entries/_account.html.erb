@@ -1,0 +1,16 @@
+<%# locals: (account:) %>
+<li class="flex items-start justify-between gap-3 px-4 py-3 sm:rounded-lg sm:border sm:border-line sm:bg-surface sm:shadow-xs">
+  <div class="min-w-0">
+    <p class="font-semibold break-words"><%= account.label %></p>
+    <p class="text-sm text-ink-muted">
+      <% if (bill = account.current_bill) %>
+        <%= t(bill.closed ? ".closed_bill" : ".open_bill") %><%= " · #{t(".due_on", date: l(bill.due_on, format: :short_day))}" if bill.due_on %>
+      <% else %>
+        <%= t(".balance") %>
+      <% end %>
+      <%= "· #{t(".disconnected")}" unless account.bank_connection_id %>
+    </p>
+  </div>
+  <% amount = bill ? bill.total_cents : account.balance_cents %>
+  <p class="font-semibold whitespace-nowrap tabular-nums"><%= amount ? cents(amount) : "–" %></p>
+</li>

@@ -11,7 +11,7 @@ RSpec.describe "Portfolio" do
 
   describe "GET /" do
     it "invites to add the first holding" do
-      get root_path
+      get portfolio_path
 
       expect(response).to have_http_status(:ok)
       expect(page.at_css("h2").text).to eq("Sua carteira está vazia")
@@ -23,7 +23,7 @@ RSpec.describe "Portfolio" do
       create(:holding, :international, portfolio:, name: "TECH", quantity: "5", price: "200")
       create(:holding, :fixed_income, portfolio:, name: "Tesouro", institution: "Banco A", amount: "600")
 
-      get root_path
+      get portfolio_path
 
       text = page.text.squish
       expect(text).to include("Total R$ 10.000,00")
@@ -40,7 +40,7 @@ RSpec.describe "Portfolio" do
       create(:holding, :international, portfolio:)
       create(:holding, portfolio:, paused: true)
 
-      get root_path
+      get portfolio_path
 
       expect(page.text).to include("Falta o preço", "Falta o dólar")
       expect(page.text.scan("Fora: aportes pausados").size).to eq(1)
@@ -49,12 +49,12 @@ RSpec.describe "Portfolio" do
 
   it "compares the classes and the holdings with the goals, once there are some" do
     create(:holding, :fixed_income, portfolio:, typed_score: 9)
-    get root_path
+    get portfolio_path
     expect(page.text).to include("Defina quanto quer ter em cada classe").and exclude("Atual e meta")
 
     create_worked_example(portfolio)
     portfolio.holdings.find_by!(name: "SHOP11").answers.first.destroy!
-    get root_path
+    get portfolio_path
 
     rows = page.css("main form li").to_h { [it.at_css("a").text.strip, it.text.squish] }
     expect(rows["ACAO3"]).to include("Nota 9", "Comprar", "ideal 16,1%")
@@ -65,7 +65,7 @@ RSpec.describe "Portfolio" do
   end
 
   it "loads the font from the asset pipeline" do
-    get root_path
+    get portfolio_path
 
     expect(page.at_css("link[rel=preload]")["href"]).to start_with("/assets/archivo-latin-")
   end
@@ -81,7 +81,7 @@ RSpec.describe "Portfolio" do
         }
       }
 
-      expect(response).to redirect_to(root_path)
+      expect(response).to redirect_to(portfolio_path)
       expect(flash[:notice]).to eq("Carteira atualizada.")
       expect(stock.reload).to have_attributes(quantity: 120, price: 40)
       expect(bond.reload.amount).to eq(BigDecimal("1250.75"))

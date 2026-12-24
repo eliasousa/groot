@@ -9,7 +9,7 @@ RSpec.describe "Hiding the values" do
     portfolio.update!(prices_checked_at: Time.current)
     portfolio.contributions.build(amount: "5.000").tap(&:suggest).record
 
-    visit root_path
+    visit portfolio_path
     expect(page).to have_css("dd", text: /R\$ [\d.]+,\d\d/)
     fill_in "Quantidade de LOGI11", with: "40"
     click_button "Esconder valores"

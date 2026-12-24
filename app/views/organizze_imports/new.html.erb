@@ -1,0 +1,28 @@
+<% content_for :title, t(".title") %>
+
+<div class="mx-auto max-w-form space-y-6">
+  <%= render "shared/page_title", title: t(".title"), subtitle: t(".subtitle", months: Organizze::Import::MONTHS) %>
+  <%= form_with model: @import, url: organizze_import_path, class: "space-y-5 p-4 sm:p-6 #{card_classes}" do |form| %>
+    <% if @import.errors[:base].any? %>
+      <p role="alert" class="text-base font-medium text-danger-ink"><%= @import.errors[:base].to_sentence %></p>
+    <% end %>
+    <%= render "shared/field", form:, name: :email, options: { type: "email", autocapitalize: "off" } %>
+    <%= render "shared/field", form:, name: :token, hint: t(".token_hint"), options: { type: "password", value: (@import.token if @import.options), autocomplete: "new-password" } %>
+    <% if @import.options %>
+      <fieldset>
+        <legend class="text-base font-semibold"><%= t(".choose") %></legend>
+        <%= hidden_field_tag "organizze_import[accounts][]", "", id: nil %>
+        <% @import.options.each do |option| %>
+          <label class="flex min-h-touch cursor-pointer items-center gap-3 py-1 text-base">
+            <%= check_box_tag "organizze_import[accounts][]", option.key, @import.chosen?(option), id: "account-#{option.key}", class: checkbox_classes %>
+            <span><%= option.name %> <span class="text-ink-muted">· <%= t(".kinds.#{option.kind}") %><%= t(".archived") if option.archived %></span></span>
+          </label>
+        <% end %>
+      </fieldset>
+    <% end %>
+    <div class="flex flex-col gap-2 sm:flex-row-reverse">
+      <%= form.button t(@import.options ? ".import" : ".continue"), name: nil, class: button_classes, data: { turbo_submits_with: t(".importing") } %>
+      <%= link_to t(".cancel"), bank_accesses_path, class: button_classes(:secondary) %>
+    </div>
+  <% end %>
+</div>

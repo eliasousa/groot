@@ -1,0 +1,18 @@
+<%# locals: (access:) %>
+<%= form_with model: access, class: "space-y-5 p-4 sm:p-6 #{card_classes}" do |form| %>
+  <%= render "shared/field", form:, name: :name, hint: t(".name_hint") %>
+  <%= render "shared/field", form:, name: :client_id %>
+  <%= render "shared/field", form:, name: :client_secret, hint: (t(".client_secret_hint") if access.client_secret_was.present?),
+                             options: { type: "password", value: nil, autocomplete: "new-password" } %>
+  <% errors = access.errors[:item_ids] %>
+  <div class="space-y-1.5">
+    <%= form.label :item_ids, class: "block text-sm font-semibold text-ink" %>
+    <%= form.text_area :item_ids, rows: 3, autocomplete: "off", autocapitalize: "off", spellcheck: false, class: "#{field_input_classes} py-2.5",
+                                  aria: { invalid: errors.any?.presence, describedby: "item-ids-hint" } %>
+    <p id="item-ids-hint" class="text-sm <%= errors.any? ? "font-medium text-danger-ink" : "text-ink-muted" %>"><%= errors.any? ? errors.to_sentence.upcase_first : t(".item_ids_hint") %></p>
+  </div>
+  <div class="flex flex-col gap-2 sm:flex-row-reverse">
+    <%= form.button t(".save"), name: nil, class: button_classes, data: { turbo_submits_with: t(".saving") } %>
+    <%= link_to t(".cancel"), bank_accesses_path, class: button_classes(:secondary) %>
+  </div>
+<% end %>

@@ -1,0 +1,45 @@
+<% content_for :title, t(".title") %>
+
+<%= render "shared/page_title", title: t(".title"), subtitle: t(".subtitle") %>
+
+<% %w[expense income].each do |kind| %>
+  <section class="space-y-3" aria-labelledby="<%= kind %>">
+    <h2 id="<%= kind %>" class="text-xl font-semibold"><%= t(kind, scope: "categories.kinds") %></h2>
+    <ul role="list" class="divide-y divide-line <%= card_classes %>">
+      <% @categories.fetch(kind, []).each do |category| %>
+        <li class="px-4 py-2 sm:px-6">
+          <div class="flex items-center justify-between gap-3">
+            <%= link_to category.name, edit_category_path(category), class: "inline-flex min-h-touch min-w-0 items-center font-semibold break-words text-primary underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-focus" %>
+            <%= link_to new_category_path(parent_id: category.id), class: "inline-flex min-h-touch shrink-0 items-center gap-1 text-sm font-semibold text-ink-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-focus", "aria-label": t(".add_to", category: category.name) do %>
+              <%= lucide_icon("plus", class: "size-4", "aria-hidden": true) %><%= t(".subcategory") %>
+            <% end %>
+          </div>
+          <% if (children = category.children.reject(&:archived?)).any? %>
+            <ul role="list" class="flex flex-wrap gap-2 pb-2">
+              <% children.each do |child| %>
+                <li><%= link_to child.name, edit_category_path(child), class: chip_classes(:chosen) %></li>
+              <% end %>
+            </ul>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+    <%= link_to new_category_path(kind:), class: button_classes(:ghost) do %>
+      <%= lucide_icon("plus", class: "size-5", "aria-hidden": true) %><%= t(".add_#{kind}") %>
+    <% end %>
+  </section>
+<% end %>
+
+<% if @archived.any? %>
+  <section class="space-y-3" aria-labelledby="archived">
+    <h2 id="archived" class="text-xl font-semibold"><%= t(".archived") %></h2>
+    <ul role="list" class="divide-y divide-line <%= card_classes %>">
+      <% @archived.each do |category| %>
+        <li class="flex items-center justify-between gap-3 px-4 py-2 sm:px-6">
+          <span class="min-w-0 break-words text-ink-muted"><%= category.full_name %></span>
+          <%= button_to t(".unarchive"), category_archive_path(category), method: :delete, class: "#{button_classes(:ghost)} w-auto", "aria-label": t(".unarchive_one", category: category.name) %>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>

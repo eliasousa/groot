@@ -19,6 +19,10 @@ gem "stimulus-rails"
 gem "tailwindcss-rails"
 # Lucide icons, the design system's icon set [https://github.com/heyvito/lucide-rails]
 gem "lucide-rails"
+# Runs the daily bank update inside Puma, with a database of its own [https://github.com/rails/solid_queue]
+gem "solid_queue"
+# Guesses the category of what was never seen before; without a key nothing is asked [https://github.com/anthropics/anthropic-sdk-ruby]
+gem "anthropic", require: false
 # Locale data for pt-BR (dates, numbers, validation messages) [https://github.com/svenfuchs/rails-i18n]
 gem "rails-i18n", "~> 8.1.2"
 # Reduces boot times through caching; required in config/boot.rb

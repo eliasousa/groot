@@ -1,0 +1,38 @@
+<% content_for :title, t(".title") %>
+
+<div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+  <%= render "shared/page_title", title: t(".title"), subtitle: t(".subtitle") %>
+  <% if @accesses.any? %>
+    <%= render "bank_updates/button" %>
+  <% end %>
+</div>
+
+<% @accesses.each do |access| %>
+  <section class="space-y-3" aria-labelledby="access-<%= access.id %>">
+    <h2 id="access-<%= access.id %>" class="text-xl font-semibold"><%= access.name %></h2>
+    <% if access.sample? %><p class="text-base text-ink-muted"><%= t(".sample") %></p><% end %>
+    <ul role="list" class="divide-y divide-line <%= card_classes %>">
+      <% access.bank_connections.each do |connection| %>
+        <li class="space-y-1 px-4 py-3 sm:px-6">
+          <p class="font-semibold"><%= connection.name %></p>
+          <p class="text-sm <%= connection.problem ? "text-warning-ink" : "text-ink-muted" %>"><%= connection_status(connection) %></p>
+          <% if connection.accounts.any? %>
+            <p class="text-sm text-ink-muted"><%= connection.accounts.map(&:label).to_sentence %></p>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+    <% unless access.sample? %>
+      <%= link_to t(".edit"), edit_bank_access_path(access), class: button_classes(:ghost), "aria-label": t(".edit_one", name: access.name) %>
+    <% end %>
+  </section>
+<% end %>
+
+<div class="flex flex-col gap-2 sm:flex-row">
+  <%= link_to t(".add"), new_bank_access_path, class: button_classes(@accesses.any? ? :secondary : :primary) %>
+  <%= link_to t(".organizze"), new_organizze_import_path, class: button_classes(:secondary) %>
+</div>
+
+<p class="text-base text-ink-muted"><%= t(Entry::Guesser.available? ? ".ai_on" : ".ai_off") %></p>
+
+<%= render "shared/backup" %>

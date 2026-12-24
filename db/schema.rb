@@ -10,7 +10,22 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_212246) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_120222) do
+  create_table "accounts", force: :cascade do |t|
+    t.integer "bank_connection_id"
+    t.string "kind", null: false
+    t.string "name", null: false
+    t.string "last4"
+    t.string "external_id"
+    t.integer "balance_cents"
+    t.date "due_on"
+    t.date "review_since"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["bank_connection_id"], name: "index_accounts_on_bank_connection_id"
+    t.index ["external_id"], name: "index_accounts_on_external_id", unique: true
+  end
+
   create_table "answers", force: :cascade do |t|
     t.integer "holding_id", null: false
     t.integer "question_id", null: false
@@ -19,6 +34,79 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_212246) do
     t.datetime "updated_at", null: false
     t.index ["holding_id", "question_id"], name: "index_answers_on_holding_id_and_question_id", unique: true
     t.index ["question_id"], name: "index_answers_on_question_id"
+  end
+
+  create_table "bank_accesses", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "client_id"
+    t.text "client_secret"
+    t.boolean "sample", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
+  create_table "bank_connections", force: :cascade do |t|
+    t.integer "bank_access_id", null: false
+    t.string "item_id", null: false
+    t.string "bank_name"
+    t.string "status"
+    t.datetime "bank_updated_at"
+    t.datetime "checked_at"
+    t.datetime "consent_expires_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["bank_access_id"], name: "index_bank_connections_on_bank_access_id"
+    t.index ["item_id"], name: "index_bank_connections_on_item_id", unique: true
+  end
+
+  create_table "bills", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.string "external_id", null: false
+    t.date "due_on", null: false
+    t.integer "total_cents", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_bills_on_account_id"
+    t.index ["external_id"], name: "index_bills_on_external_id", unique: true
+  end
+
+  create_table "budget_adjustments", force: :cascade do |t|
+    t.integer "category_id", null: false
+    t.date "month", null: false
+    t.integer "amount_cents", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["category_id"], name: "index_budget_adjustments_on_category_id"
+    t.index ["month", "category_id"], name: "index_budget_adjustments_on_month_and_category_id", unique: true
+  end
+
+  create_table "budget_plans", force: :cascade do |t|
+    t.date "starts_on", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["starts_on"], name: "index_budget_plans_on_starts_on", unique: true
+  end
+
+  create_table "budget_shares", force: :cascade do |t|
+    t.integer "budget_plan_id", null: false
+    t.integer "category_id", null: false
+    t.integer "percent", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["budget_plan_id", "category_id"], name: "index_budget_shares_on_budget_plan_id_and_category_id", unique: true
+    t.index ["category_id"], name: "index_budget_shares_on_category_id"
+  end
+
+  create_table "categories", force: :cascade do |t|
+    t.integer "parent_id"
+    t.string "name", null: false
+    t.string "kind", null: false
+    t.string "key"
+    t.datetime "archived_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["key"], name: "index_categories_on_key", unique: true
+    t.index ["parent_id"], name: "index_categories_on_parent_id"
   end
 
   create_table "contributions", force: :cascade do |t|
@@ -30,6 +118,48 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_212246) do
     t.string "token"
     t.index ["portfolio_id"], name: "index_contributions_on_portfolio_id"
     t.index ["token"], name: "index_contributions_on_token", unique: true
+  end
+
+  create_table "entries", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.integer "bill_id"
+    t.integer "category_id"
+    t.string "external_id"
+    t.string "provider_id"
+    t.string "organizze_id"
+    t.string "description", null: false
+    t.string "name_key", null: false
+    t.integer "amount_cents", null: false
+    t.date "occurred_on", null: false
+    t.date "counted_on", null: false
+    t.string "card_last4"
+    t.integer "installment"
+    t.integer "installments"
+    t.date "purchased_on"
+    t.date "bill_month"
+    t.string "operation_type"
+    t.datetime "missing_since"
+    t.datetime "confirmed_at"
+    t.datetime "learned_at"
+    t.boolean "forgotten", default: false, null: false
+    t.string "proposed_group"
+    t.integer "proposed_category_id"
+    t.integer "guessed_category_id"
+    t.datetime "guessed_at"
+    t.integer "counterpart_id"
+    t.boolean "not_transfer", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_entries_on_account_id"
+    t.index ["bill_id"], name: "index_entries_on_bill_id"
+    t.index ["card_last4", "confirmed_at"], name: "index_entries_on_card_last4_and_confirmed_at"
+    t.index ["category_id"], name: "index_entries_on_category_id"
+    t.index ["counted_on"], name: "index_entries_on_counted_on"
+    t.index ["external_id"], name: "index_entries_on_external_id", unique: true
+    t.index ["guessed_category_id"], name: "index_entries_on_guessed_category_id"
+    t.index ["name_key", "confirmed_at"], name: "index_entries_on_name_key_and_confirmed_at"
+    t.index ["organizze_id"], name: "index_entries_on_organizze_id", unique: true
+    t.index ["proposed_category_id"], name: "index_entries_on_proposed_category_id"
   end
 
   create_table "holdings", force: :cascade do |t|
@@ -90,9 +220,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_212246) do
     t.index ["portfolio_id", "default_number"], name: "index_questions_on_portfolio_id_and_default_number", unique: true
   end
 
+  add_foreign_key "accounts", "bank_connections", on_delete: :nullify
   add_foreign_key "answers", "holdings"
   add_foreign_key "answers", "questions"
+  add_foreign_key "bank_connections", "bank_accesses"
+  add_foreign_key "bills", "accounts"
+  add_foreign_key "budget_adjustments", "categories"
+  add_foreign_key "budget_shares", "budget_plans"
+  add_foreign_key "budget_shares", "categories"
+  add_foreign_key "categories", "categories", column: "parent_id"
   add_foreign_key "contributions", "portfolios"
+  add_foreign_key "entries", "accounts"
+  add_foreign_key "entries", "bills", on_delete: :nullify
+  add_foreign_key "entries", "categories"
+  add_foreign_key "entries", "categories", column: "guessed_category_id"
+  add_foreign_key "entries", "categories", column: "proposed_category_id"
   add_foreign_key "holdings", "portfolios"
   add_foreign_key "purchases", "contributions"
   add_foreign_key "purchases", "holdings", on_delete: :nullify

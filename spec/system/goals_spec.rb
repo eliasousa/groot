@@ -9,7 +9,7 @@ RSpec.describe "Setting goals and scores" do
     create(:holding, portfolio:, name: "ACAO3", quantity: "10", price: "40")
     create(:holding, :fixed_income, portfolio:, name: "Tesouro", amount: "1.600", typed_score: 10)
 
-    visit root_path
+    visit portfolio_path
     click_link "Definir metas"
     fill_in "Ações nacionais", with: "30"
     expect(page).to have_text("Soma: 30%. Faltam 70 pontos para fechar 100%.")

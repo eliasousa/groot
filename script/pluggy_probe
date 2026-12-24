@@ -1,0 +1,212 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Shows what the banks really send through Pluggy, before anything is built on it: the last digits of the card,
+# the installments, the purchase date and an id that survives the closing of a bill. It only reads.
+#
+#   script/pluggy_probe            asks for the credentials the first time, then reports
+#   script/pluggy_probe --setup    asks for them again
+#
+# Credentials stay in .env.pluggy and the transactions read in storage/pluggy_probe, both readable only by the
+# owner and ignored by git. Balances, account numbers and the other party of a transfer are never written.
+
+require "date"
+require "fileutils"
+require "io/console"
+require "json"
+require "net/http"
+require "time"
+
+class PluggyProbe
+  ROOT = File.expand_path("..", __dir__)
+  CREDENTIALS = File.join(ROOT, ".env.pluggy")
+  SNAPSHOTS = File.join(ROOT, "storage/pluggy_probe")
+  BASE_URL = ENV.fetch("PLUGGY_URL", "https://api.pluggy.ai")
+  UUID = /\h{8}-\h{4}-\h{4}-\h{4}-\h{12}/
+  KEPT = %w[
+    id providerId date description amount amountInAccountCurrency currencyCode type status operationType
+    createdAt creditCardMetadata
+  ].freeze
+
+  def run
+    setup if ARGV.include?("--setup") || !File.exist?(CREDENTIALS)
+    load_credentials
+    @api_key = post("/auth", clientId: @client_id, clientSecret: @client_secret).fetch("apiKey")
+    snapshot = @item_ids.map { report_item(it) }
+    save(snapshot)
+  end
+
+  private
+
+  def setup
+    abort "Rode em um terminal seu: script/pluggy_probe --setup" unless $stdin.tty?
+
+    print "Client ID: "
+    client_id = $stdin.gets.to_s[UUID] || abort("O Client ID tem o formato 00000000-0000-0000-0000-000000000000.")
+    client_secret = $stdin.getpass("Client Secret (não aparece ao colar): ").strip
+    abort "Cole o Client Secret." if client_secret.empty?
+    print "itemId de cada conexão, separados por espaço: "
+    item_ids = $stdin.gets.to_s.scan(UUID)
+    abort "Cole ao menos um itemId." if item_ids.empty?
+
+    write_private(CREDENTIALS, <<~ENV_FILE)
+      PLUGGY_CLIENT_ID=#{client_id}
+      PLUGGY_CLIENT_SECRET=#{client_secret}
+      PLUGGY_ITEM_IDS=#{item_ids.uniq.join(',')}
+    ENV_FILE
+  end
+
+  def load_credentials
+    values = File.readlines(CREDENTIALS, chomp: true).to_h { it.split("=", 2) }
+    @client_id = values.fetch("PLUGGY_CLIENT_ID")
+    @client_secret = values.fetch("PLUGGY_CLIENT_SECRET")
+    @item_ids = values.fetch("PLUGGY_ITEM_IDS").split(",")
+  end
+
+  def report_item(id)
+    item = get("/items/#{id}")
+    title "#{item.dig('connector', 'name')} · #{item['status']} / #{item['executionStatus']}"
+    line "Última atualização", time(item["lastUpdatedAt"])
+    line "Próxima automática", time(item["nextAutoSyncAt"])
+    line "Autorização vence em", time(item["consentExpiresAt"])
+    report_warnings(item)
+
+    accounts = get("/accounts?itemId=#{id}").fetch("results")
+    puts "\n  Nenhuma conta nem cartão veio nesta conexão." if accounts.empty?
+    { "connector" => item.dig("connector", "name"), "accounts" => accounts.map { report_account(it) } }
+  end
+
+  def report_warnings(item)
+    (item["statusDetail"] || {}).each do |product, detail|
+      next unless detail.is_a?(Hash)
+
+      (detail["warnings"] || []).each { puts "  ! #{product}: #{it['message']}" }
+    end
+  end
+
+  def report_account(account)
+    transactions = all_transactions(account["id"])
+    card = account["type"] == "CREDIT"
+    puts "\n  #{card ? 'Cartão' : 'Conta'} #{account['marketingName'] || account['name']} · final #{last4(account['number'])}"
+    line "Lançamentos", "#{transactions.size}#{period(transactions)}"
+    line "Id do banco (providerId)", share(transactions) { it["providerId"] }
+    line "Tipos de operação", tally(transactions) { it["operationType"] }
+    line "Situação", tally(transactions) { it["status"] }
+    bills = card ? report_card(account, transactions) : []
+
+    {
+      "type" => account["type"], "subtype" => account["subtype"], "name" => account["name"],
+      "last4" => last4(account["number"]), "bills" => bills, "transactions" => transactions.map { it.slice(*KEPT) }
+    }
+  end
+
+  def report_card(account, transactions)
+    line "Final do cartão", share(transactions) { metadata(it)["cardNumber"] }
+    line "Finais que vieram", tally(transactions) { last4(metadata(it)["cardNumber"]) }
+    without = transactions.reject { filled?(metadata(it)["cardNumber"]) }
+    line "Sem final, por operação", tally(without) { it["operationType"] } if without.any?
+
+    installments = transactions.select { metadata(it)["totalInstallments"].to_i > 1 }
+    line "Parceladas", installments.size
+    line "  com número da parcela", share(installments) { metadata(it)["installmentNumber"] }
+    line "  com data da compra", share(installments) { metadata(it)["purchaseDate"] }
+    line "Data e hora da compra", share(transactions) { metadata(it)["transactionDateTime"] }
+    line "Mês previsto da fatura", share(transactions) { metadata(it)["billForecastDate"] }
+    line "Ligadas a uma fatura", share(transactions) { metadata(it)["billId"] }
+
+    bills = get("/bills?accountId=#{account['id']}").fetch("results")
+    due_dates = bills.map { it["dueDate"].to_s[0, 10] }.sort.last(3)
+    line "Faturas", "#{bills.size}#{" · últimos vencimentos #{due_dates.join(', ')}" if due_dates.any?}"
+    line "Próximo vencimento", account.dig("creditData", "balanceDueDate").to_s[0, 10]
+
+    samples "Compras mais recentes", transactions.sort_by { it["date"] }.reverse.reject { installments.include?(it) }
+    samples "Parceladas", installments.sort_by { it["date"] }.reverse
+    samples "Créditos (estorno, pagamento)", transactions.select { it["type"] == "CREDIT" }
+    bills.map { it.slice("id", "dueDate", "totalAmount") }
+  end
+
+  def samples(label, transactions)
+    return if transactions.empty?
+
+    puts "    #{label}:"
+    transactions.first(5).each do |transaction|
+      data = metadata(transaction)
+      installment = "#{data['installmentNumber'] || '?'}/#{data['totalInstallments']}" if data["totalInstallments"].to_i > 1
+      purchased = "compra em #{data['purchaseDate'].to_s[0, 10]}" if filled?(data["purchaseDate"])
+      details = [
+        transaction["date"].to_s[0, 10], transaction["description"], transaction["amount"],
+        "final #{last4(data['cardNumber'])}", installment, purchased, transaction["operationType"]
+      ]
+      puts "      #{details.compact.join(' · ')}"
+    end
+  end
+
+  # The next page comes as a query string ready to use.
+  def all_transactions(account_id)
+    query = "?accountId=#{account_id}"
+    results = []
+    while query
+      page = get("/v2/transactions#{query}")
+      results.concat(page.fetch("results"))
+      query = page["next"]
+    end
+    results
+  end
+
+  def save(snapshot)
+    FileUtils.mkdir_p(SNAPSHOTS, mode: 0o700)
+    path = File.join(SNAPSHOTS, "#{Time.now.strftime('%Y%m%d-%H%M%S')}.json")
+    write_private(path, JSON.pretty_generate(snapshot))
+    puts "\nDados lidos guardados em #{path}"
+  end
+
+  def write_private(path, content)
+    File.open(path, File::WRONLY | File::CREAT | File::TRUNC, 0o600) do |file|
+      file.chmod(0o600)
+      file.write(content)
+    end
+  end
+
+  def metadata(transaction) = transaction["creditCardMetadata"] || {}
+
+  def filled?(value) = !value.to_s.strip.empty?
+
+  def last4(number) = filled?(number) ? number.to_s.gsub(/[^\dA-Za-z]/, "")[-4..] || number : "—"
+
+  def share(rows, &) = rows.empty? ? "—" : "#{rows.count { |row| filled?(yield(row)) }} de #{rows.size}"
+
+  def tally(rows)
+    counts = rows.map { yield(it) || "—" }.tally.sort_by { -it.last }
+    counts.empty? ? "—" : counts.map { |value, count| "#{value} (#{count})" }.join(", ")
+  end
+
+  def period(rows)
+    dates = rows.map { it["date"].to_s[0, 10] }.minmax
+    " · #{dates.join(' a ')}" if rows.any?
+  end
+
+  def time(value) = value ? Time.parse(value).localtime.strftime("%d/%m/%Y %H:%M") : "—"
+
+  def title(text) = puts("\n#{text}\n#{'─' * text.length}")
+
+  def line(label, value) = puts("    #{label.ljust(26)} #{filled?(value) ? value : '—'}")
+
+  def get(path) = request(Net::HTTP::Get.new(URI.join(BASE_URL, path)))
+
+  def post(path, body)
+    request(Net::HTTP::Post.new(URI.join(BASE_URL, path)).tap { it.body = body.to_json })
+  end
+
+  def request(request)
+    request["Content-Type"] = "application/json"
+    request["X-API-KEY"] = @api_key if @api_key
+    uri = request.uri
+    response = Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == "https", open_timeout: 10,
+                                                   read_timeout: 60) { it.request(request) }
+    return JSON.parse(response.body) if response.is_a?(Net::HTTPSuccess)
+
+    abort "Pluggy respondeu #{response.code} em #{uri.path}: #{response.body.to_s[0, 300]}"
+  end
+end
+
+PluggyProbe.new.run if $PROGRAM_NAME == __FILE__

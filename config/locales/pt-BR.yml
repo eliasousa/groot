@@ -1,6 +1,11 @@
 pt-BR:
   app_name: Groot
 
+  date:
+    formats:
+      month: "%B de %Y"
+      short_day: "%d/%m"
+
   asset_classes:
     national_stocks: Ações nacionais
     international_stocks: Ações internacionais
@@ -60,8 +65,35 @@ pt-BR:
       - criterion: "Yield"
         text: "O yield está na média do segmento ou acima dela?"
 
+  activemodel:
+    attributes:
+      organizze/import:
+        email: E-mail da sua conta no Organizze
+        token: Token de acesso
+    errors:
+      models:
+        organizze/import:
+          attributes:
+            base:
+              unauthorized: "O Organizze recusou esse e-mail ou token. Confira os dois e tente de novo."
+              nothing_chosen: "Escolha ao menos uma conta ou um cartão."
+              unavailable: "Não foi possível falar com o Organizze. Nada foi trazido. Tente de novo em alguns minutos."
+            email:
+              blank: "informe o e-mail que você usa no Organizze."
+            token:
+              blank: "cole o token."
+
   activerecord:
     attributes:
+      bank_access:
+        name: De quem são as contas
+        client_id: Client ID
+        client_secret: Client Secret
+        item_ids: Conexões (itemId)
+      category:
+        name: Nome
+      budget_adjustment:
+        amount: Valor
       portfolio:
         dollar_rate: Dólar
       holding:
@@ -84,6 +116,30 @@ pt-BR:
         not_written_number: "informe um número com até %{count} casas decimais, ex.: 1.200,50."
         not_positive: "informe um valor maior que zero ou deixe em branco."
       models:
+        bank_access:
+          attributes:
+            name:
+              blank: "informe de quem são as contas."
+            client_id:
+              invalid: "cole o Client ID inteiro, no formato 00000000-0000-0000-0000-000000000000."
+            client_secret:
+              blank: "cole o Client Secret."
+            item_ids:
+              blank: "cole ao menos um itemId, no formato 00000000-0000-0000-0000-000000000000."
+              taken: "uma dessas conexões já está em outro acesso."
+        category:
+          attributes:
+            base:
+              system: "O app precisa dessa categoria, então ela não pode ser arquivada."
+              in_budget: "Essa categoria tem uma parte do salário. Passe o percentual dela para outra antes de arquivar."
+              parent_archived: "A categoria principal está arquivada. Desarquive ela antes."
+            name:
+              blank: "informe o nome."
+              taken: "já existe uma categoria com esse nome."
+        budget_plan:
+          attributes:
+            base:
+              total: "os percentuais somam %{total}% e precisam somar 100%."
         contribution:
           attributes:
             base:
@@ -112,16 +168,38 @@ pt-BR:
               taken: "já está na carteira, nesta classe."
 
   shared:
+    areas:
+      label: Áreas do app
+      everyday: Dia a dia
+      investments: Investimentos
+    backup:
+      title: Backup
+      text: Um arquivo com tudo o que está no app, das duas áreas. As credenciais dos bancos ficam de fora.
+      download: Baixar backup
+      restore: Restaurar backup
+    picker:
+      title: Escolher categoria
+      close: Fechar
+    category_button:
+      choose: Escolher categoria
+      choose_for: "Escolher categoria de %{description}"
+      change: "%{category}, trocar a categoria de %{description}"
     nav:
       label: Principal
+      review: Revisar
+      budget: Orçamento
+      entries: Lançamentos
+      categories: Categorias
+      banks: Conexões
       portfolio: Carteira
       contribution: Aporte
       goals: Metas
       questions: Perguntas
       history: Histórico
     values_toggle:
-      hide: Esconder valores
-      show: Mostrar valores
+      hide: Esconder
+      show: Mostrar
+      values: valores
     no_goals:
       text: Defina quanto quer ter em cada classe para saber o que comprar.
       set: Definir metas
@@ -133,11 +211,6 @@ pt-BR:
       title: Carteira
       updating_prices: Atualizando os preços…
       allocation: Atual e meta
-      backup:
-        title: Backup
-        text: Um arquivo com tudo o que está no app.
-        download: Baixar backup
-        restore: Restaurar backup
       add: Adicionar ativo
       empty:
         title: Sua carteira está vazia
@@ -276,7 +349,7 @@ pt-BR:
   backups:
     new:
       title: Restaurar backup
-      subtitle: "O backup substitui tudo o que está no app: ativos, notas, metas, perguntas e histórico. Para poder voltar atrás, baixe antes um backup do que está aqui."
+      subtitle: "O backup substitui tudo o que está no app, nas duas áreas. Se ele for de antes do Dia a dia, essa parte fica como está. Para poder voltar atrás, baixe antes um backup do que está aqui."
       file: Arquivo de backup
       confirm: "Substituir tudo o que está no app pelo que está neste arquivo?"
       restore: Restaurar
@@ -329,3 +402,263 @@ pt-BR:
       updated: "%{name} atualizado."
     destroy:
       destroyed: "%{name} removido da carteira."
+
+  accounts:
+    last4: "final %{last4}"
+    unnamed: Conta do Organizze
+
+  entries:
+    no_description: Sem descrição
+    installment: "parcela %{number}/%{total}"
+    purchased_on: "compra em %{date}"
+    gone: O banco não mostra mais este lançamento.
+    remove: Remover
+    confirm_remove: "Remover %{description}? O gasto dele sai do orçamento."
+    index:
+      title: Lançamentos
+      accounts: Contas e cartões
+      search: Buscar por descrição
+      month: Mês
+      all_months: Todos os meses
+      account: Conta ou cartão
+      all_accounts: Todos
+      category: Categoria
+      all_categories: Todas
+      uncategorized: Sem categoria
+      filter: Filtrar
+      empty: Nenhum lançamento encontrado. Mude os filtros para ver outros.
+      count:
+        one: 1 lançamento
+        other: "%{count} lançamentos"
+      limited: "(os %{limit} mais recentes na lista)"
+      total: Total
+    account:
+      balance: Saldo
+      closed_bill: Fatura fechada
+      open_bill: Fatura aberta
+      due_on: "vence em %{date}"
+      disconnected: sem conexão com o banco
+    destroy:
+      destroyed: "%{description} removido."
+
+  reviews:
+    show:
+      title: Revisar
+      count:
+        zero: Nada para revisar.
+        one: 1 lançamento para revisar.
+        other: "%{count} lançamentos para revisar."
+      confirm: Confirmar
+      confirming: Confirmando…
+      selected: selecionados
+      choose: Escolher categoria
+      accuracy: Ver quantas propostas o app acertou
+      older:
+        one: 1 lançamento anterior está sem categoria e não entra nesta lista.
+        other: "%{count} lançamentos anteriores estão sem categoria e não entram nesta lista."
+      see_older: Ver todos
+      start:
+        title: Nenhum banco conectado
+        text: Conecte seus bancos para os lançamentos chegarem sozinhos, uma vez por dia.
+        connect: Conectar banco
+      empty:
+        title: Tudo revisado
+        text: O que chegar dos bancos aparece aqui.
+        budget: Ver orçamento
+    groups:
+      certain: Certeza
+      suggested: Sugestão
+      new: Novo
+    hints:
+      certain: Desmarque o que não estiver certo e confirme o resto de uma vez.
+      suggested: Aceite a proposta ou toque nela para trocar.
+      new: O app nunca viu estes.
+    item:
+      confirm: "Confirmar %{description}"
+      choose: "Selecionar %{description}"
+      accept: Aceitar
+      accept_for: "Aceitar %{category} para %{description}"
+      confirm_transfer: Confirmar transferência
+      not_transfer: Não é transferência
+    reasons:
+      every_time:
+        one: "Você usou %{name} na última vez%{where}."
+        other: "Você usou %{name} nas %{count} últimas vezes%{where}."
+      most_times:
+        one: "Você usou %{name} em 1 das %{of} últimas vezes%{where}."
+        other: "Você usou %{name} em %{count} das %{of} últimas vezes%{where}."
+      on_card: " neste cartão"
+      card: "%{uses} das %{of} compras do final %{last4} foram para %{name}."
+      transfer: O mesmo valor saiu de uma conta e entrou na outra.
+      bill_payment: Parece o pagamento de uma fatura. As compras do cartão já contam como gasto.
+      guess: Palpite da IA.
+      none: Sem proposta.
+
+  accuracies:
+    show:
+      title: Acertos
+      subtitle: Quantas propostas você aceitou sem trocar, por mês.
+      month: Mês
+      accepted: "%{accepted} de %{total}"
+      empty: Os acertos aparecem aqui depois que você confirmar as primeiras propostas.
+      groups:
+        certain: Certeza
+        suggested: Sugestão
+        guess: IA
+
+  budgets:
+    show:
+      title: Orçamento
+      months: Mês
+      previous: Mês anterior
+      next: Mês seguinte
+      spent: Gasto
+      income: Receita
+      salary: "Salário do mês:"
+      provisional: Provisório
+      salary_from: "O salário deste mês ainda não entrou. Valem os valores de %{month}:"
+      no_salary: "Nenhum salário confirmado ainda. Os valores aparecem quando você confirmar um lançamento na categoria Salário."
+      available: Disponível
+      over: Passou
+      spent_of: Gasto
+      of: de
+      adjusted: ajustado
+      others: Fora do orçamento
+      pending:
+        one: Falta revisar 1 lançamento.
+        other: "Falta revisar %{count} lançamentos."
+      pending_out: "Saídas:"
+      pending_in: "Entradas:"
+      incomplete: Eles não estão nos números abaixo.
+      see_pending: Ver o que falta
+      adjust: Ajustar valores do mês
+      percents: Mudar percentuais
+    edit:
+      title: Ajustar valores
+      subtitle: "Só %{month} muda. Deixe em branco para usar o percentual do salário."
+      share: "%{percent}% do salário:"
+      save: Salvar
+      saving: Salvando…
+      cancel: Cancelar
+    update:
+      updated: Valores do mês atualizados.
+
+  budget_plans:
+    edit:
+      title: Percentuais do salário
+      subtitle: Valem deste mês em diante. Os meses passados não mudam.
+      save: Salvar
+      saving: Salvando…
+      cancel: Cancelar
+    update:
+      updated: Percentuais atualizados.
+
+  categories:
+    kinds:
+      expense: Despesas
+      income: Receitas
+      internal: Nem gasto nem receita
+    system:
+      salary: Salário
+      transfer: Transferência interna
+      bill_payment: Pagamento de fatura
+    index:
+      title: Categorias
+      subtitle: O gasto de uma subcategoria conta na principal. Toque em uma para renomear ou arquivar.
+      subcategory: Subcategoria
+      add_to: "Adicionar subcategoria em %{category}"
+      add_expense: Adicionar despesa
+      add_income: Adicionar receita
+      archived: Arquivadas
+      unarchive: Desarquivar
+      unarchive_one: "Desarquivar %{category}"
+    new:
+      title: Adicionar categoria
+      inside: "Dentro de %{category}"
+    edit:
+      archive: Arquivar categoria
+      confirm: "Arquivar esta categoria? Ela sai das propostas, e os lançamentos dela continuam como estão."
+    form:
+      save: Salvar
+      saving: Salvando…
+      cancel: Cancelar
+    create:
+      created: "%{name} adicionada."
+    update:
+      updated: "%{name} atualizada."
+
+  category_archives:
+    create:
+      done: "%{name} arquivada."
+    destroy:
+      done: "%{name} está de volta."
+
+  bank_connections:
+    unnamed: Banco novo
+    updated_at: "Atualizado pelo banco em %{time}."
+    never: Ainda não trouxe nada.
+    problems:
+      credentials: "O Pluggy recusou o acesso. Em Conexões, digite de novo o Client ID e o Client Secret."
+      reauthorize: "O banco pede uma nova autorização. Abra passport.pluggy.ai, escolha este banco e autorize de novo. O que já veio continua aqui."
+      not_found: "O Pluggy não encontrou esta conexão. Em Conexões, confira o itemId."
+      delayed: "O banco não respondeu na última tentativa. O Pluggy tenta de novo sozinho."
+      unavailable: "Não foi possível falar com o Pluggy. O app tenta de novo em uma hora."
+
+  bank_updates:
+    update: Atualizar agora
+    updating: Atualizando…
+    create:
+      updated: Bancos atualizados.
+      incomplete: Nem todos os bancos atualizaram. Veja o que fazer em cada um.
+
+  bank_accesses:
+    saved: "Acesso de %{name} salvo."
+    index:
+      title: Conexões
+      subtitle: Os lançamentos novos chegam sozinhos, uma vez por dia.
+      sample: Dados de exemplo, para experimentar. Nada aqui é de um banco de verdade.
+      edit: Editar acesso
+      edit_one: "Editar acesso de %{name}"
+      add: Conectar banco
+      organizze: Trazer histórico do Organizze
+      ai_on: "Palpites da IA ligados, para o que o app nunca viu. Ela recebe só descrições, valores, categorias e exemplos."
+      ai_off: "Palpites da IA desligados. Para ligar, veja o README."
+    new:
+      title: Conectar banco
+      subtitle: As contas chegam pelo Pluggy Passport, o antigo Meu Pluggy. Cada pessoa da família usa o dela.
+      steps:
+        - Em passport.pluggy.ai, crie sua conta e conecte seus bancos.
+        - "Lá mesmo, abra Acesso à API, escolha os bancos e crie o acesso. Copie o Client ID e o Client Secret, que só aparece uma vez."
+        - Na mesma página, copie o itemId que aparece embaixo de cada banco.
+    edit:
+      remove: Remover este acesso
+      confirm: "Remover este acesso? Os lançamentos que já vieram continuam aqui, e os novos param de chegar."
+    form:
+      name_hint: "O nome da pessoa, por exemplo."
+      client_secret_hint: Já está guardado. Preencha só para trocar.
+      item_ids_hint: "Um por linha. É o código de cada banco que você conectou."
+      save: Salvar
+      saving: Conectando…
+      cancel: Cancelar
+    destroy:
+      destroyed: "Acesso de %{name} removido. O que já tinha vindo continua aqui."
+
+  organizze_imports:
+    new:
+      title: Trazer histórico do Organizze
+      subtitle: "Vêm as categorias e os lançamentos já categorizados dos últimos %{months} meses, para o app começar sabendo. O que também veio do banco aparece uma vez só, e nada muda no Organizze."
+      token_hint: "Você cria um em app.organizze.com.br/configuracoes/api-keys. Ele é usado só agora e não fica guardado."
+      choose: Escolha o que trazer
+      kinds:
+        checking: conta
+        card: cartão
+      archived: ", arquivado"
+      continue: Continuar
+      import: Trazer histórico
+      importing: Trazendo, pode levar um minuto…
+      cancel: Cancelar
+    create:
+      imported:
+        zero: Nada novo para trazer do Organizze.
+        one: 1 lançamento veio categorizado do Organizze.
+        other: "%{count} lançamentos vieram categorizados do Organizze."

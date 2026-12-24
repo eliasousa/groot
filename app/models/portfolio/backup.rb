@@ -7,7 +7,13 @@ require "zlib"
 # refuses to download anything but plain files from an address without HTTPS, such as the app's in a private network.
 class Portfolio::Backup
   # Each one only refers to those before it.
-  MODELS = [Portfolio, Question, Holding, Answer, Contribution, Purchase].freeze
+  INVESTMENTS = [Portfolio, Question, Holding, Answer, Contribution, Purchase].freeze
+  EVERYDAY = [
+    BankAccess, BankConnection, Account, Bill, Category, Entry, BudgetPlan, BudgetShare, BudgetAdjustment
+  ].freeze
+  MODELS = [*INVESTMENTS, *EVERYDAY].freeze
+  # They open the owner's bank data, so they never leave this machine.
+  SECRETS = { BankAccess => %w[client_id client_secret] }.freeze
   GZIP = "\x1F\x8B".b
 
   class Invalid < StandardError; end
@@ -16,10 +22,15 @@ class Portfolio::Backup
 
   def self.write
     tables = ActiveRecord::Base.transaction do
-      MODELS.to_h { |model| [model.table_name, model.lease_connection.select_all(model.unscoped.to_sql).to_a] }
+      MODELS.to_h { |model| [model.table_name, rows(model)] }
     end
     { app: "groot", version:, tables: }.to_json
   end
+
+  def self.rows(model)
+    model.lease_connection.select_all(model.unscoped.to_sql).map { it.except(*SECRETS[model]) }
+  end
+  private_class_method :rows
 
   def initialize(data)
     @data = data
@@ -28,10 +39,15 @@ class Portfolio::Backup
   # Whether the file was good, and so is now what the app has. If it wasn't, nothing changes.
   def restore
     tables = read
+    # A file from before the everyday part has nothing to put in its place.
+    models = EVERYDAY.any? { tables.key?(it.table_name.to_sym) } ? MODELS : INVESTMENTS
     ActiveRecord::Base.transaction do
-      MODELS.reverse_each(&:delete_all)
-      MODELS.each { |model| insert(model, tables.fetch(model.table_name.to_sym, [])) }
+      secrets = BankAccess.where.not(client_id: nil).to_a
+      models.reverse_each(&:delete_all)
+      models.each { |model| insert(model, tables.fetch(model.table_name.to_sym, [])) }
       raise Invalid unless Portfolio.one? && Portfolio.current.holdings.all?(&:valid?)
+
+      keep(secrets)
     end
     true
   rescue Invalid, NoMatchingPatternError, JSON::ParserError, Zlib::Error, ActiveRecord::StatementInvalid
@@ -49,10 +65,19 @@ class Portfolio::Backup
     tables
   end
 
+  # The credentials aren't in the file, but the ones this machine has go on working for the same people.
+  def keep(accesses)
+    accesses.each do |access|
+      BankAccess.find_by(id: access.id, name: access.name)&.
+        update_columns(client_id: access.client_id, client_secret: access.client_secret)
+    end
+  end
+
   # A column that no longer exists is left out, and one that didn't exist yet gets its default.
   def insert(model, rows)
     connection = model.lease_connection
-    rows.each do |row|
+    # Principal categories go before their subcategories.
+    rows.sort_by { it[:parent_id] ? 1 : 0 }.each do |row|
       columns = row.keys.map(&:to_s) & model.column_names
       names = columns.map { connection.quote_column_name(it) }.join(", ")
       connection.exec_insert(

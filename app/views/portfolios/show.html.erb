@@ -29,27 +29,9 @@
     <%= render "form", portfolio: @portfolio %>
   </div>
 <% else %>
-  <section class="flex flex-col items-center rounded-xl border border-dashed border-line-strong bg-surface px-6 py-10 text-center">
-    <span class="flex size-12 items-center justify-center rounded-full bg-primary-soft text-on-primary-soft">
-      <%= lucide_icon("sprout", class: "size-6", "aria-hidden": true) %>
-    </span>
-    <h2 class="mt-4 text-lg font-semibold text-ink"><%= t(".empty.title") %></h2>
-    <p class="mt-1 max-w-80 text-base text-ink-muted"><%= t(".empty.text") %></p>
-    <%= link_to t(".add"), new_holding_path, class: "#{button_classes} mt-6" %>
-  </section>
+  <%= render "shared/empty", icon: "sprout", title: t(".empty.title"), text: t(".empty.text") do %>
+    <%= link_to t("portfolios.show.add"), new_holding_path, class: "#{button_classes} mt-6" %>
+  <% end %>
 <% end %>
 
-<section class="flex flex-col gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between" aria-labelledby="backup">
-  <div>
-    <h2 id="backup" class="text-lg font-semibold"><%= t(".backup.title") %></h2>
-    <p class="text-base text-ink-muted"><%= t(".backup.text") %></p>
-  </div>
-  <div class="flex shrink-0 flex-col gap-2 sm:flex-row">
-    <%= link_to backup_path, class: button_classes(:secondary), data: { turbo: false } do %>
-      <%= lucide_icon("download", class: "size-5", "aria-hidden": true) %><%= t(".backup.download") %>
-    <% end %>
-    <%= link_to new_backup_path, class: button_classes(:secondary) do %>
-      <%= lucide_icon("upload", class: "size-5", "aria-hidden": true) %><%= t(".backup.restore") %>
-    <% end %>
-  </div>
-</section>
+<%= render "shared/backup" %>

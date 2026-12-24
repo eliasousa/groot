@@ -1,0 +1,33 @@
+<% content_for :title, t(".title") %>
+<% month_param = @budget.month.strftime("%Y-%m") %>
+
+<div class="mx-auto max-w-form space-y-6">
+  <%= render "shared/page_title", title: t(".title"), subtitle: t(".subtitle", month: l(@budget.month, format: :month)) %>
+
+  <%= form_with url: budget_path(month: month_param), method: :patch, class: "space-y-5 p-4 sm:p-6 #{card_classes}" do |form| %>
+    <% @budget.lines.each do |line| %>
+      <% id = "amount_#{line.category.id}" %>
+      <% adjustment = @budget.adjustments[line.category.id] || BudgetAdjustment.new %>
+      <% errors = adjustment.errors[:amount] %>
+      <div class="space-y-1.5">
+        <%= form.label id, line.category.name, class: "block text-sm font-semibold text-ink" %>
+        <div class="relative">
+          <span aria-hidden="true" class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-base text-ink-muted">R$</span>
+          <%= text_field_tag "budget[amounts][#{line.category.id}]", number_field_value(adjustment, :amount, decimals: 2), id:, inputmode: "decimal", autocomplete: "off",
+                                                                                                                           class: "#{field_input_classes} pl-10 text-right tabular-nums", aria: { invalid: errors.any?.presence, describedby: "#{id}-hint" } %>
+        </div>
+        <p id="<%= id %>-hint" class="text-sm <%= errors.any? ? "font-medium text-danger-ink" : "text-ink-muted" %>">
+          <% if errors.any? %>
+            <%= errors.to_sentence.upcase_first %>
+          <% else %>
+            <%= t(".share", percent: line.percent) %> <%= cents(@budget.share_cents(line.category)) %>
+          <% end %>
+        </p>
+      </div>
+    <% end %>
+    <div class="flex flex-col gap-2 sm:flex-row-reverse">
+      <%= form.button t(".save"), name: nil, class: button_classes, data: { turbo_submits_with: t(".saving") } %>
+      <%= link_to t(".cancel"), budget_path(month: month_param), class: button_classes(:secondary) %>
+    </div>
+  <% end %>
+</div>

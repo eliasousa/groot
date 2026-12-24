@@ -1,0 +1,61 @@
+# frozen_string_literal: true
+
+# A bank account or a card. The ones with no connection came from Organizze, or lost theirs.
+class Account < ApplicationRecord
+  # With fewer entries in common than this, two accounts may only look alike.
+  ALIKE = 3
+
+  belongs_to :bank_connection, optional: true
+  has_many :entries, dependent: :destroy, inverse_of: :account
+  has_many :bills, dependent: :destroy, inverse_of: :account
+
+  enum :kind, { checking: "checking", card: "card" }, validate: true
+
+  normalizes :name, with: -> { it.squish }
+  validates :name, presence: true
+
+  scope :in_order, -> { order(kind: :desc).order(Arel.sql("name COLLATE NOCASE")) }
+
+  # The account that already has the most of these entries, if it has enough of them.
+  def self.most_alike(rows)
+    return if rows.empty?
+
+    counts = all.index_with { Entry::Matcher.new(it.entries.to_a, rows).matches(loose: false).size }
+    account, count = counts.max_by(&:last)
+    account if count.to_i >= [ALIKE, rows.size].min
+  end
+
+  def label
+    [name, (I18n.t("accounts.last4", last4:) if last4)].compact.join(" · ")
+  end
+
+  # What is to be paid next: the bill that closed and isn't due yet or, if there is none, what the open one has so far.
+  def current_bill
+    return unless card?
+
+    closed = bills.select { it.due_on >= Date.current }.min_by(&:due_on)
+    closed ? CurrentBill.new(closed.due_on, closed.total_cents, true) : CurrentBill.new(next_due_on, open_bill_cents, false)
+  end
+
+  CurrentBill = Data.define(:due_on, :total_cents, :closed)
+
+  private
+
+  def next_due_on
+    return due_on if due_on && due_on >= Date.current
+
+    last = bills.map(&:due_on).max or return
+    last = last.next_month while last < Date.current
+    last
+  end
+
+  # Unknown when the bank doesn't say which bill each purchase goes to.
+  def open_bill_cents
+    open = entries.present_in_bank.where(bill_id: nil).where.not(bill_month: nil)
+    last_closed = bills.map(&:due_on).max
+    open = open.where(bill_month: last_closed.next_month.beginning_of_month..) if last_closed
+    month = open.minimum(:bill_month) or return
+
+    -open.where(bill_month: month).where("operation_type IS NOT 'PAGAMENTO_FATURA'").sum(:amount_cents)
+  end
+end

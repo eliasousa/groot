@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class BackupsController < ApplicationController
+  self.area = nil
+
   def show
     send_data Portfolio.backup, filename: "groot-#{Date.current}.json", type: "application/json"
   end

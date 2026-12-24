@@ -8,7 +8,7 @@ RSpec.describe "Making a contribution" do
     portfolio.holdings.update_all(price_updated_at: Time.current)
     portfolio.update!(prices_checked_at: Time.current)
 
-    visit root_path
+    visit portfolio_path
     click_link "Aporte"
     fill_in "Quanto vai aportar", with: "5.000"
     click_button "Calcular"

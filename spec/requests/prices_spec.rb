@@ -13,7 +13,7 @@ RSpec.describe "Prices" do
 
     travel_to Time.zone.local(2026, 12, 23, 17, 5) do
       patch prices_path
-      expect(response).to redirect_to(root_path)
+      expect(response).to redirect_to(portfolio_path)
       expect(flash[:notice]).to eq("Preços atualizados.")
       follow_redirect!
     end

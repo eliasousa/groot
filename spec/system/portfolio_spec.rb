@@ -6,7 +6,7 @@ RSpec.describe "Keeping the portfolio" do
   it "adds, prices, corrects, pauses and removes holdings" do
     stub_quotes("BRL=X" => 5.4, "TECH" => 200)
 
-    visit root_path
+    visit portfolio_path
     click_link "Adicionar ativo"
     click_link "Ações internacionais"
     fill_in "Ticker", with: "tech"
@@ -52,7 +52,7 @@ RSpec.describe "Keeping the portfolio" do
       { body: { "BRL=X" => { close: [5.5] }, "ACAO3.SA" => { close: [41] } }.to_json }
     end
 
-    visit root_path
+    visit portfolio_path
     expect(page).to have_text("Atualizando os preços…")
     fill_in "Quantidade de ACAO3", with: "150"
     typed << true
@@ -66,7 +66,7 @@ RSpec.describe "Keeping the portfolio" do
   describe "with changes not saved" do
     before do
       create(:holding, portfolio: Portfolio.current, name: "ACAO3", quantity: "100")
-      visit root_path
+      visit portfolio_path
       fill_in "Quantidade de ACAO3", with: "150"
     end
 

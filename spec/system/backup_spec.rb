@@ -10,7 +10,7 @@ RSpec.describe "Restoring a backup" do
     file.close
     saved.update!(name: "Depois")
 
-    visit root_path
+    visit portfolio_path
     expect(page).to have_link("Baixar backup", href: backup_path)
     click_link "Restaurar backup"
     attach_file "Arquivo de backup", file.path

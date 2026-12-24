@@ -1,0 +1,74 @@
+# frozen_string_literal: true
+
+# What went in or out of an account or a card ("lançamento"). The amount is in cents, negative when it went out.
+class Entry < ApplicationRecord
+  # What comes from the bank, and is brought up to date with it. The rest is the owner's.
+  FROM_BANK = %w[
+    external_id provider_id bill_id description name_key amount_cents occurred_on counted_on card_last4 installment
+    installments purchased_on bill_month operation_type
+  ].freeze
+
+  belongs_to :account
+  belongs_to :bill, optional: true
+  belongs_to :category, optional: true
+  belongs_to :proposed_category, class_name: "Category", optional: true
+  belongs_to :guessed_category, class_name: "Category", optional: true
+  belongs_to :counterpart, class_name: "Entry", optional: true
+
+  normalizes :description, with: -> { it.squish }
+  validates :description, :occurred_on, :counted_on, presence: true
+
+  scope :confirmed, -> { where.not(confirmed_at: nil) }
+  scope :unconfirmed, -> { where(confirmed_at: nil) }
+  scope :outflow, -> { where(amount_cents: ...0) }
+  scope :inflow, -> { where(amount_cents: 0..) }
+  scope :in_month, ->(month) { where(counted_on: month.all_month) }
+  scope :newest_first, -> { order(counted_on: :desc, id: :desc) }
+  # What the bank stopped showing for days, and so isn't coming back.
+  scope :gone, -> { where(missing_since: ..BankConnection::Sync::GONE_AFTER.ago) }
+  scope :present_in_bank, -> { where(missing_since: nil).or(where(missing_since: BankConnection::Sync::GONE_AFTER.ago..)) }
+  # Installments to come wait for their month, and what is older than the connection isn't asked for.
+  scope :to_review, lambda {
+    unconfirmed.present_in_bank.where(counted_on: ..Date.current.end_of_month).
+      joins(:account).where("entries.counted_on >= accounts.review_since")
+  }
+
+  # What two descriptions have in common when only numbers, punctuation, accents, spaces or capitals change.
+  def self.name_key(description)
+    I18n.transliterate(description.to_s).downcase.gsub(/[^a-z]/, "").presence || description.to_s.squish
+  end
+
+  # Takes the category chosen for each one, by the ids of the entries it is for.
+  def self.confirm(choices)
+    Confirmation.new(choices).save
+  end
+
+  # Asks the AI about what the app has never seen, if there is one to ask.
+  def self.guess_new
+    Guesser.new(Review.new.unknown).run if Guesser.available?
+  end
+
+  def self.search(text)
+    where("entries.name_key LIKE ?", "%#{sanitize_sql_like(name_key(text))}%")
+  end
+
+  # What the name is known by goes along with it.
+  def description=(value)
+    super
+    self.name_key = self.class.name_key(description)
+  end
+
+  def inflow? = amount_cents >= 0
+
+  def confirmed? = confirmed_at.present?
+
+  def gone? = missing_since.present? && missing_since <= BankConnection::Sync::GONE_AFTER.ago
+
+  # Brings what the bank says now, keeping what the owner decided. Organizze doesn't know which card was used, so nothing
+  # is replaced by a blank.
+  def receive(row)
+    assign_attributes(row.attributes.slice(*FROM_BANK).compact)
+    self.missing_since = nil
+    save!
+  end
+end

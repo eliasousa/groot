@@ -1,8 +1,8 @@
 <nav aria-label="<%= t(".label") %>" class="overflow-x-auto border-b border-line bg-surface">
-  <ul role="list" class="mx-auto flex max-w-content px-gutter sm:gap-1 lg:px-gutter-lg">
+  <ul role="list" data-controller="reveal" class="mx-auto flex max-w-content px-gutter sm:gap-1 lg:px-gutter-lg">
     <% nav_items.each do |name, path, current| %>
       <li>
-        <%= link_to t(".#{name}"), path, "aria-current": ("page" if current),
+        <%= link_to t(".#{name}"), path, "aria-current": ("page" if current), data: { reveal_target: ("current" if current) },
                                          class: "flex min-h-touch items-center border-b-2 px-2 text-sm font-semibold sm:px-3 sm:text-base whitespace-nowrap focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus #{current ? "border-primary text-primary" : "border-transparent text-ink-muted hover:text-ink"}" %>
       </li>
     <% end %>

@@ -35,7 +35,7 @@ RSpec.describe "Holdings" do
     it "adds the holding to the portfolio" do
       post holdings_path, params: { holding: { asset_class_key: "crypto", name: "btc", quantity: "0,004", manual_price: "500.000" } }
 
-      expect(response).to redirect_to(root_path)
+      expect(response).to redirect_to(portfolio_path)
       expect(flash[:notice]).to eq("BTC adicionado à carteira.")
       expect(portfolio.holdings.sole).to have_attributes(name: "BTC", quantity: BigDecimal("0.004"), manual_price: 500_000)
     end
@@ -56,14 +56,14 @@ RSpec.describe "Holdings" do
     it "changes the holding, but not its class" do
       patch holding_path(holding), params: { holding: { name: "acao4", paused: "1", asset_class_key: "crypto" } }
 
-      expect(response).to redirect_to(root_path)
+      expect(response).to redirect_to(portfolio_path)
       expect(holding.reload).to have_attributes(name: "ACAO4", paused: true, asset_class_key: "national_stocks")
     end
 
     it "asks the questions of its class and keeps the answers" do
       first, second = holding.questions
       patch holding_path(holding), params: { holding: { replies: { first.id => "yes", second.id => "no" } } }
-      expect(response).to redirect_to(root_path)
+      expect(response).to redirect_to(portfolio_path)
 
       get edit_holding_path(holding)
 
@@ -82,7 +82,7 @@ RSpec.describe "Holdings" do
       get edit_holding_path(holding)
       expect(page.at_css("#holding_typed_score")["value"]).to eq("8")
       expect(page.at_css("[data-score-target=answers]").key?("hidden")).to be(true)
-      get root_path
+      get portfolio_path
       expect(page.at_css("main").text.squish).to include("Nota 8").and exclude("sem resposta")
     end
 
@@ -100,7 +100,7 @@ RSpec.describe "Holdings" do
 
       delete holding_path(holding)
 
-      expect(response).to redirect_to(root_path)
+      expect(response).to redirect_to(portfolio_path)
       expect(flash[:notice]).to eq("ACAO3 removido da carteira.")
       expect(portfolio.holdings).to be_empty
     end

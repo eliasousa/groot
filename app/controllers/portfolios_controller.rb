@@ -10,7 +10,7 @@ class PortfoliosController < ApplicationController
     @portfolio = current_portfolio
 
     if @portfolio.update(portfolio_params)
-      redirect_to root_path, notice: t(".updated"), status: :see_other
+      redirect_to portfolio_path, notice: t(".updated"), status: :see_other
     else
       flash.now[:alert] = t(".not_updated")
       @portfolio.load_scores

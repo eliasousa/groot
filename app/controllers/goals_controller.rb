@@ -9,7 +9,7 @@ class GoalsController < ApplicationController
     @portfolio = current_portfolio
 
     if @portfolio.update(goals_params)
-      redirect_to root_path, notice: t(".updated"), status: :see_other
+      redirect_to portfolio_path, notice: t(".updated"), status: :see_other
     else
       render :show, status: :unprocessable_content
     end

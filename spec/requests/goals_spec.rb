@@ -18,7 +18,7 @@ RSpec.describe "Goals" do
   it "saves goals that add up to 100%" do
     patch goals_path, params: { portfolio: { national_stocks_goal: "40", fixed_income_goal: "60" } }
 
-    expect(response).to redirect_to(root_path)
+    expect(response).to redirect_to(portfolio_path)
     expect(flash[:notice]).to eq("Metas atualizadas.")
     expect(portfolio.reload).to have_attributes(national_stocks_goal: 40, fixed_income_goal: 60, goals_set?: true)
   end

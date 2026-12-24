@@ -1,0 +1,34 @@
+<%# locals: (categories:) %>
+<%# One for the whole page: each category button says which entries it is for. Choosing one confirms them. %>
+<dialog data-picker-target="dialog" aria-labelledby="picker-title"
+        data-action="click->picker#closeOutside turbo:submit-end->picker#close"
+        class="m-0 mt-auto max-h-[85dvh] w-full max-w-none overflow-y-auto rounded-t-xl border border-line bg-surface text-ink shadow-lg backdrop:bg-ink/40 sm:m-auto sm:max-w-form sm:rounded-xl">
+  <%= form_with url: confirmations_path, class: "p-4 sm:p-6" do |form| %>
+    <span data-picker-target="keys" hidden></span>
+    <div class="flex items-start gap-3">
+      <div class="min-w-0">
+        <h2 id="picker-title" class="text-lg font-semibold"><%= t(".title") %></h2>
+        <p data-picker-target="subject" class="text-sm break-words text-ink-muted"></p>
+      </div>
+      <button type="button" data-action="picker#close" aria-label="<%= t(".close") %>"
+              class="-m-2 ml-auto flex size-touch shrink-0 cursor-pointer items-center justify-center rounded-md hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+        <%= lucide_icon("x", class: "size-5", "aria-hidden": true) %>
+      </button>
+    </div>
+
+    <div class="mt-4 flex flex-col gap-5">
+      <% Category::KINDS.each do |kind| %>
+        <section data-picker-target="kind" data-kind="<%= kind %>" class="space-y-3 [&[hidden]]:hidden" aria-labelledby="picker-<%= kind %>">
+          <h3 id="picker-<%= kind %>" class="text-sm font-semibold text-ink-muted"><%= t(kind, scope: "categories.kinds") %></h3>
+          <% categories.fetch(kind, []).each do |category| %>
+            <div class="flex flex-wrap gap-2">
+              <% [category, *category.children.reject(&:archived?)].each_with_index do |choice, index| %>
+                <%= form.button choice.name, name: :category_id, value: choice.id, class: [chip_classes(:chosen), ("bg-surface-sunken" if index.zero?)] %>
+              <% end %>
+            </div>
+          <% end %>
+        </section>
+      <% end %>
+    </div>
+  <% end %>
+</dialog>

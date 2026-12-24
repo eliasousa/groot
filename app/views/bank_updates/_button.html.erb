@@ -1,0 +1,3 @@
+<%= button_to bank_update_path, class: button_classes(:secondary), data: { turbo_submits_with: t("bank_updates.updating") } do %>
+  <%= lucide_icon("refresh-cw", class: "size-5", "aria-hidden": true) %><%= t("bank_updates.update") %>
+<% end %>

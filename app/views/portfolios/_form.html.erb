@@ -36,7 +36,7 @@
   <div data-unsaved-target="bar" hidden
        class="sticky bottom-4 flex flex-col gap-3 rounded-lg border border-line bg-surface p-4 shadow-lg sm:flex-row sm:items-center [&[hidden]]:hidden">
     <p class="text-base font-semibold sm:mr-auto"><%= t(".unsaved") %></p>
-    <%= link_to t(".discard"), root_path, class: "#{button_classes(:secondary)} max-sm:order-last", data: { action: "unsaved#discard" } %>
+    <%= link_to t(".discard"), portfolio_path, class: "#{button_classes(:secondary)} max-sm:order-last", data: { action: "unsaved#discard" } %>
     <%= form.button t(".save"), class: button_classes, data: { turbo_submits_with: t(".saving") } %>
   </div>
 <% end %>
