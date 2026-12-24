@@ -10,15 +10,20 @@ Groot is inspired by the *Diagrama do Cerrado*, the method taught by AUVP. It is
 
 ## Run it
 
-You need [Docker](https://docs.docker.com/get-docker/) with Compose, which Docker Desktop already includes.
+1. Install [Git](https://git-scm.com/downloads) and [Docker](https://docs.docker.com/get-docker/) with Compose, which Docker Desktop already includes. Leave Docker running.
+2. In a terminal, download Groot and start it. The first time takes a few minutes.
 
-```sh
-git clone https://github.com/eliasousa/groot.git
-cd groot
-docker compose up -d --build
-```
+   ```sh
+   git clone https://github.com/eliasousa/groot.git
+   cd groot
+   docker compose up -d --build
+   ```
 
-Open <http://localhost:4100>. The first build takes a few minutes. After that, Groot starts together with Docker.
+3. Open <http://localhost:4100>. There is no account to create.
+
+After that, Groot starts together with Docker, also when the computer restarts. If the page doesn't open, `docker compose logs app` says why.
+
+*Investimentos* is ready to use. *Dia a dia* needs your banks: see [Connect your banks](#connect-your-banks).
 
 ## Use it
 
@@ -42,13 +47,40 @@ With [Claude Code](https://claude.com/claude-code) open in this folder, type `/f
 
 Choose *Dia a dia* at the top. It opens in *Início*, which shows what needs you and how the month is going.
 
-1. **Connect your banks.** Groot reads them through Open Finance, with a [Pluggy Passport](https://passport.pluggy.ai) account. *Conexões* → *Conectar banco* explains each step. Each person connects their own banks with their own access.
+1. **Connect your banks.** The steps are [below](#connect-your-banks).
 2. **Bring what you already categorized (optional).** If you use Organizze, *Conexões* can import the last 24 months of the accounts you choose, so Groot starts out knowing your categories.
 3. **Review.** *Revisar* shows what is new in three groups: what Groot is certain of, what it suggests, and what it doesn't know. Nothing is confirmed without you, and each confirmation teaches it.
 4. **Follow the budget.** *Orçamento* splits the month's salary among your categories, by percentages you can change, and shows what is left in each one.
 5. **Remember the bills (optional).** *Contas a pagar* (under *Mais* on a phone) keeps what you pay every month. *Início* reminds you when one is due, until its payment comes from the bank or you say you paid it. It never counts as spending.
 
 New entries come in by themselves while Groot is running. When a bank asks for a new authorization, *Início* and *Revisar* tell you.
+
+### Connect your banks
+
+Groot reads your banks through Open Finance, with [Pluggy Passport](https://passport.pluggy.ai) (it used to be called Meu Pluggy). It is [free to read your own data](https://passport.pluggy.ai/en/api-guide). You authorize each bank in the bank's own app or site, and your bank password never goes through Groot.
+
+In Pluggy Passport:
+
+1. Create your account at [passport.pluggy.ai](https://passport.pluggy.ai) and connect your banks.
+2. Open [*Acesso à API*](https://passport.pluggy.ai/en/acesso-api). If it asks, verify your CPF and create a personal team.
+3. Choose the banks to share and create the access.
+4. Copy the **Client ID** and the **Client Secret**, and keep them in a password manager. The secret is shown only once.
+5. On the same page, wait until each bank is available in the API and copy its **itemId**, which is under the bank's name. The IDs shown in other parts of Passport don't work here.
+
+In Groot:
+
+1. Choose *Dia a dia* → *Conexões* (under *Mais* on a phone) → *Conectar banco*.
+2. Fill in whose accounts these are, the Client ID, the Client Secret and the itemIds, one per line.
+3. Choose *Salvar*. Groot reads the banks right away, and each one appears with its accounts and when it was last updated.
+
+*Revisar* starts with the entries of the current month. The older ones are in *Lançamentos*, and don't ask to be reviewed.
+
+- **Someone else's accounts:** they create their own Passport account and access, and you add it with *Conectar banco* again. Each access only reads the banks of who owns it.
+- **One more bank:** connect it in Passport and add it to the access there, because it isn't shared by itself. Then add its itemId to the others in *Conexões* → *Editar acesso*.
+- **A bank asks for a new authorization:** open Passport, choose the bank and authorize it again. What Groot already has stays.
+- **Pluggy refuses the access:** generate a new secret in *Acesso à API* and type it in *Conexões* → *Editar acesso*. Pluggy's secrets [expire](https://docs.pluggy.ai/docs/authentication), in general 180 days after they are generated.
+
+To see the screens before connecting a bank, there are made-up ones: see [Develop](#develop).
 
 ### Guesses from Claude
 
