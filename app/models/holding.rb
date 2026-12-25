@@ -1,6 +1,11 @@
 # frozen_string_literal: true
 
 class Holding < ApplicationRecord
+  # PETR3 and PETR4, but not units, ETFs and BDRs, which end in two digits: the source mixes what a unit earns with what
+  # each share in it does.
+  SHARE = /\D\d\z/
+  FUNDAMENTALS_LAST = 1.day
+
   belongs_to :portfolio
   has_many :answers, autosave: true, dependent: :delete_all
   has_many :purchases, dependent: :nullify
@@ -8,6 +13,7 @@ class Holding < ApplicationRecord
   attribute :quantity, LocalizedDecimal.new(precision: 18, scale: 8)
   attribute :price, LocalizedDecimal.new(precision: 18, scale: 8)
   attribute :manual_price, LocalizedDecimal.new(precision: 18, scale: 8)
+  attribute :manual_fair_price, LocalizedDecimal.new(precision: 18, scale: 8)
   attribute :amount, LocalizedDecimal.new(precision: 15, scale: 2)
 
   normalizes :name, :institution, with: -> { it.squish }
@@ -18,10 +24,10 @@ class Holding < ApplicationRecord
   validates :name, presence: true,
                    uniqueness: { scope: %i[portfolio_id asset_class_key institution], case_sensitive: false }
   validates :quantity, :amount, written_number: true
-  validates :price, :manual_price, written_number: { positive: true }
+  validates :price, :manual_price, :manual_fair_price, written_number: { positive: true }
   validates :typed_score, numericality: { only_integer: true, in: -100..100 }, allow_nil: true
 
-  delegate :fixed_income?, :in_dollars?, :questionnaire, to: :asset_class, allow_nil: true
+  delegate :fixed_income?, :in_dollars?, :fair_priced?, :questionnaire, to: :asset_class, allow_nil: true
 
   def asset_class
     AssetClass.find(asset_class_key)
@@ -38,6 +44,15 @@ class Holding < ApplicationRecord
 
   def never_quoted?
     !fixed_income? && price_updated_at.nil? && price_error.nil?
+  end
+
+  # Beside its fair price, for the classes that have one.
+  def valuation
+    Valuation.new(self) if fair_priced?
+  end
+
+  def fundamentals_stale?
+    fair_priced? && name.match?(SHARE) && (fundamentals_updated_at.nil? || fundamentals_updated_at < FUNDAMENTALS_LAST.ago)
   end
 
   # In reais, or nil while something it depends on is unknown.
@@ -117,7 +132,8 @@ class Holding < ApplicationRecord
 
   # It was another ticker's.
   def forget_price
-    assign_attributes(price: nil, price_updated_at: nil, price_error: nil)
+    assign_attributes(price: nil, price_updated_at: nil, price_error: nil,
+                      earnings_per_share: nil, book_value_per_share: nil, fundamentals_updated_at: nil)
   end
 
   def zero_what_was_left_blank

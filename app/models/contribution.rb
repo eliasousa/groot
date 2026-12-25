@@ -7,6 +7,9 @@ class Contribution < ApplicationRecord
 
   attribute :amount, LocalizedDecimal.new(precision: 15, scale: 2)
 
+  # The ids of the holdings to go without this time. It is part of the question, and isn't kept.
+  attr_writer :left_out_ids
+
   has_secure_token
 
   validates :amount, presence: { if: -> { amount_before_type_cast.blank? } }, written_number: { positive: true }
@@ -29,6 +32,17 @@ class Contribution < ApplicationRecord
         "purchases" => purchases.map { it.as_json(only: %i[holding_id asset_class_key name quantity cost]) }
       )
     )
+  end
+
+  def left_out
+    portfolio.holdings.select { left_out_ids.include?(it.id) }
+  end
+
+  def left_out_ids = Array(@left_out_ids).map(&:to_i)
+
+  # Why a holding can't receive a part of this one, or nil when it can.
+  def blocked_by(holding)
+    left_out_ids.include?(holding.id) ? :left_out : holding.blocked_by(accept_empty:)
   end
 
   # Works out what to buy, changing nothing in the portfolio.

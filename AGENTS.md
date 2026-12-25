@@ -37,11 +37,12 @@ The owner's real portfolio is in the `groot_storage` Docker volume, and the `sto
 - A holding (`Holding`) is what the UI calls "ativo". Rails keeps `asset_path` and `/assets` for static files, so the model can't be called `Asset`.
 - The seven classes are fixed and live in `AssetClass`, not in a table.
 - In Investimentos numbers are decimals, not cents, because prices and quantities need up to 8 places; `LocalizedDecimal` reads them as people type them. Money is rounded only when a purchase is priced.
+- `Holding::Valuation` compares a Brazilian stock with its fair price (Graham's formula, or typed by hand). It only informs: it never enters the score or the suggestion. Yahoo mixes what a unit earns with what a share does, so only tickers of shares are asked for.
 - In Dia a dia money is in integer cents (`_cents`), negative when it goes out. An entry counts in the month of `counted_on`, which for an installment isn't the day of the purchase.
 - An entry comes from Pluggy, Organizze, an OFX file or the owner's typing, and `Entry::Matcher` keeps what comes from more than one as a single entry. `external_id`, `organizze_id` and `ofx_id` say who knows it; with none of them it was typed, and only then can it be edited. Dia a dia works without a bank connected.
 - An entry has a category only after the owner confirms it. What the app thinks is an `Entry::Proposal`, worked out on the spot by `Entry::Learning`; it is stored only at confirmation, to measure how often it was right.
 - `Category.transfer` and `Category.bill_payment` are neither income nor spending.
-- Only `Quotes`, `Pluggy::Client`, `Organizze::Client` and `Entry::Guesser` reach the network, and specs block it: `stub_quotes` and `stub_bank` say what the first two answer. The guesser sends descriptions, amounts, categories and examples, never balances, accounts or card numbers.
+- Only `Quotes`, `Pluggy::Client`, `Organizze::Client` and `Entry::Guesser` reach the network, and specs block it: `stub_quotes`, `stub_fundamentals` and `stub_bank` say what the first two answer. The guesser sends descriptions, amounts, categories and examples, never balances, accounts or card numbers.
 - Bank credentials are encrypted in the database and never go into the backup, the logs or a page.
 - A controller belongs to an area: `EverydayController` is the base for Dia a dia, and the others are Investimentos. The root opens the last one used.
 - Migrations are created with the generator, never by hand.

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_145336) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_180945) do
   create_table "accounts", force: :cascade do |t|
     t.integer "bank_connection_id"
     t.string "kind", null: false
@@ -179,6 +179,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_145336) do
     t.datetime "price_updated_at"
     t.string "price_error"
     t.integer "typed_score"
+    t.decimal "earnings_per_share", precision: 18, scale: 8
+    t.decimal "book_value_per_share", precision: 18, scale: 8
+    t.datetime "fundamentals_updated_at"
+    t.decimal "manual_fair_price", precision: 18, scale: 8
     t.index ["portfolio_id", "asset_class_key", "name", "institution"], name: "idx_on_portfolio_id_asset_class_key_name_institutio_4eee59e83d", unique: true
   end
 

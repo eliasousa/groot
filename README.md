@@ -40,6 +40,7 @@ After that, Groot starts together with Docker, also when the computer restarts. 
 2. **Set your goals.** In *Metas*, say what percentage you want in each class. They must add up to 100%.
 3. **Score each holding.** Open it from *Carteira*. Stocks, funds and REITs get their score from yes or no questions: a yes adds 1 point and a no takes 1 away. For crypto, fixed income and ETFs, you type the score. Only what scores above zero is suggested. You can change the questions in *Perguntas*.
 4. **Ask where to invest.** In *Aporte*, type the amount and choose *Calcular*. This changes nothing in your portfolio.
+   For Brazilian stocks, it also says if the price is low, fair or high next to the *preço justo* of Graham's formula, √(22.5 × earnings per share × book value per share), where up to 10% away is fair. This is only for you to know: it doesn't change the score or the suggestion. If you would rather not buy something this time, choose *Deixar de fora* and the rest is calculated again. For units, ETFs and BDRs, type the *preço justo* yourself when you open the holding.
 5. **Buy, then record it.** Groot doesn't buy anything: do that at your broker, then come back and choose *Registrar na carteira*. The purchases go into your portfolio and into *Histórico*, where you can undo the last one.
 
 Next month, start from step 4.
@@ -112,7 +113,7 @@ ANTHROPIC_API_KEY=sk-ant-...
 
 Everything is stored on your machine, in a Docker volume. What leaves it:
 
-- **Yahoo Finance** gets the tickers, to answer with prices.
+- **Yahoo Finance** gets the tickers, to answer with prices and with what the companies earn and own.
 - **Pluggy** gets your access, if you connect a bank. It is who reads the bank and gives the entries to Groot.
 - **Organizze** gets your e-mail and token when you import from it. Groot doesn't keep them.
 - **Anthropic** gets the description and amount of new entries, your categories and some examples, if you set the key. Never balances, or account and card numbers.

@@ -27,5 +27,8 @@ class AssetClass < Data.define(:key, :fixed_income, :in_dollars, :symbol, :quest
   # What `Quotes` calls a ticker of the class. Where Americans write BRK.B, it writes BRK-B.
   def symbol_for(ticker) = format(symbol, ticker.tr(".", "-"))
 
+  # Graham's formula is for companies, and the source of what they earn is only reliable for the ones listed in Brazil.
+  def fair_priced? = key == "national_stocks"
+
   def quoted_in_dollars? = !symbol.end_with?(".SA")
 end

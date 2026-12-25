@@ -1,0 +1,25 @@
+<%# locals: (valuation:) %>
+<section class="space-y-3 rounded-lg border border-line bg-surface p-4 shadow-xs sm:p-6" aria-labelledby="valuation">
+  <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+    <h2 id="valuation" class="text-lg font-semibold"><%= t(".title") %></h2>
+    <%= verdict_tag(valuation) %>
+  </div>
+
+  <p class="text-base"><%= gap_text(valuation) %></p>
+
+  <% if valuation.typed? %>
+    <p class="text-sm text-ink-muted"><%= t(".typed") %></p>
+  <% else %>
+    <dl class="flex flex-wrap gap-x-6 gap-y-1 text-base">
+      <div class="flex gap-2">
+        <dt class="text-ink-muted"><%= Holding.human_attribute_name(:earnings_per_share) %></dt>
+        <dd class="tabular-nums"><%= money(valuation.earnings_per_share) %></dd>
+      </div>
+      <div class="flex gap-2">
+        <dt class="text-ink-muted"><%= Holding.human_attribute_name(:book_value_per_share) %></dt>
+        <dd class="tabular-nums"><%= money(valuation.book_value_per_share) %></dd>
+      </div>
+    </dl>
+    <p class="text-sm text-ink-muted"><%= t(".source", date: l(valuation.fundamentals_updated_at.to_date)) %></p>
+  <% end %>
+</section>

@@ -22,6 +22,14 @@ RSpec.describe "Holdings" do
       expect(page.at_css("#holding_quantity")["value"]).to be_nil
     end
 
+    it "takes a fair price typed by hand only for a Brazilian stock" do
+      AssetClass.all.each do |asset_class|
+        get new_holding_path(asset_class: asset_class.key)
+
+        expect(page.css("#holding_manual_fair_price").any?).to be(asset_class.key == "national_stocks")
+      end
+    end
+
     it "asks for the name, the institution and the amount of fixed income" do
       get new_holding_path(asset_class: "fixed_income")
 
@@ -91,6 +99,36 @@ RSpec.describe "Holdings" do
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(page.at_css("h1").text).to eq("ACAO3")
+    end
+  end
+
+  describe "the fair price" do
+    let(:holding) { create(:holding, portfolio:, name: "ACAO3") }
+
+    def valuation
+      get edit_holding_path(holding)
+      page.at_css("[aria-labelledby=valuation]")&.text&.squish
+    end
+
+    it "shows where it comes from, once there is one" do
+      expect(valuation).to be_nil
+
+      holding.update!(earnings_per_share: 4, book_value_per_share: 10, fundamentals_updated_at: Time.zone.local(2026, 12, 20, 12))
+      expect(valuation).to eq(
+        "Preço justo Cara 33,3% acima do preço justo de R$ 30,00 Lucro por ação R$ 4,00 Patrimônio por ação R$ 10,00 " \
+        "Pela fórmula de Graham, com dados de 20/12/2026. Não muda a nota nem a sugestão de aporte."
+      )
+
+      holding.update!(earnings_per_share: -4)
+      expect(valuation).to include("Sem preço justo: o lucro ou o patrimônio não é positivo.", "-R$ 4,00")
+    end
+
+    it "is the one typed by hand while there is one" do
+      patch holding_path(holding), params: { holding: { manual_fair_price: "41,50" } }
+
+      expect(valuation).to eq("Preço justo Justa 3,6% abaixo do preço justo de R$ 41,50 Este preço justo foi informado por você.")
+      get portfolio_path
+      expect(page.at_css("main li").text.squish).to include("Justa")
     end
   end
 

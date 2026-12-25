@@ -23,6 +23,7 @@ pt-BR:
     price: falta o preço
     dollar_rate: falta a cotação do dólar
     empty: quantidade 0
+    left_out: fora deste aporte
 
   questionnaires:
     stocks: Ações nacionais e internacionais
@@ -147,6 +148,9 @@ pt-BR:
         quantity: Quantidade
         price: Preço
         manual_price: Preço manual (opcional)
+        manual_fair_price: Preço justo manual (opcional)
+        earnings_per_share: Lucro por ação
+        book_value_per_share: Patrimônio por ação
         amount: Valor atual
         typed_score: Nota
         paused: Pausar aportes
@@ -371,6 +375,11 @@ pt-BR:
       total: Total
       leftover: Sobra
       after: Como a carteira fica
+      leave_out: Deixar de fora
+      leave_out_name: "Deixar de fora %{name}"
+      left_out: Fora deste aporte
+      put_back: Incluir
+      put_back_name: "Incluir %{name}"
       record: Registrar na carteira
       recording: Registrando…
       record_hint: Registre depois de comprar na corretora. As quantidades entram na carteira.
@@ -451,6 +460,7 @@ pt-BR:
       ticker: Ticker
       institution: Instituição (opcional)
       manual_price_hint: Deixe em branco para o app buscar o preço.
+      manual_fair_price_hint: "Deixe em branco para o app calcular. Units, ETFs e BDRs só têm o que você informar."
       typed_score: Nota digitada (opcional)
       typed_score_instead_hint: "Para ETFs, que as perguntas não descrevem. Enquanto estiver preenchida, vale no lugar das respostas."
       typed_score_hint: "Um número inteiro. Quanto maior, maior a parte do ativo na meta da classe."
@@ -466,6 +476,16 @@ pt-BR:
         crypto: BTC
         fixed_income: Tesouro IPCA+ 2035
         international_fixed_income: Treasury 10 anos
+    valuation:
+      title: Preço justo
+      cheap: Barata
+      fair: Justa
+      expensive: Cara
+      below: "%{percentage} abaixo do preço justo de %{price}"
+      above: "%{percentage} acima do preço justo de %{price}"
+      none: "Sem preço justo: o lucro ou o patrimônio não é positivo."
+      typed: "Este preço justo foi informado por você."
+      source: "Pela fórmula de Graham, com dados de %{date}. Não muda a nota nem a sugestão de aporte."
     questions:
       score: "Nota:"
       pending: "%{count} sem resposta"

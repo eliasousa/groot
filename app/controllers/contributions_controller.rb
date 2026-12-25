@@ -34,6 +34,6 @@ class ContributionsController < ApplicationController
   end
 
   def contribution_params
-    params.expect(contribution: %i[amount accept_empty])
+    params.expect(contribution: [:amount, :accept_empty, { left_out_ids: [] }])
   end
 end
