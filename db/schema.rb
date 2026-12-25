@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_161153) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_145336) do
   create_table "accounts", force: :cascade do |t|
     t.integer "bank_connection_id"
     t.string "kind", null: false
@@ -22,6 +22,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_161153) do
     t.date "review_since"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "ofx_key"
     t.index ["bank_connection_id"], name: "index_accounts_on_bank_connection_id"
     t.index ["external_id"], name: "index_accounts_on_external_id", unique: true
   end
@@ -150,6 +151,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_161153) do
     t.boolean "not_transfer", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "ofx_id"
     t.index ["account_id"], name: "index_entries_on_account_id"
     t.index ["bill_id"], name: "index_entries_on_bill_id"
     t.index ["card_last4", "confirmed_at"], name: "index_entries_on_card_last4_and_confirmed_at"

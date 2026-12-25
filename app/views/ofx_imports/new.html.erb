@@ -1,0 +1,13 @@
+<% content_for :title, t(".title") %>
+
+<div class="mx-auto max-w-form space-y-6">
+  <%= render "shared/page_title", title: t(".title"), subtitle: t(".subtitle") %>
+  <%= form_with model: @import, url: ofx_import_path, multipart: true, class: "space-y-5 p-4 sm:p-6 #{card_classes}" do |form| %>
+    <%= render "shared/file_field", form:, name: :file, errors: @import.errors[:file] %>
+    <%= render "shared/account_select", form: %>
+    <div class="flex flex-col gap-2 sm:flex-row-reverse">
+      <%= form.button t(".import"), name: nil, class: button_classes, data: { turbo_submits_with: t(".importing") } %>
+      <%= link_to t(".cancel"), entries_path, class: button_classes(:secondary) %>
+    </div>
+  <% end %>
+</div>

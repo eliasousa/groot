@@ -1,0 +1,21 @@
+<%# locals: (account:) %>
+<%= form_with model: account, class: "space-y-5 p-4 sm:p-6 #{card_classes}" do |form| %>
+  <%= hidden_field_tag :for, params[:for], id: nil if params[:for] %>
+  <% if account.new_record? %>
+    <fieldset>
+      <legend class="text-sm font-semibold text-ink"><%= Account.human_attribute_name(:kind) %></legend>
+      <div class="flex gap-6">
+        <% Account.kinds.each_key do |kind| %>
+          <label class="flex min-h-touch cursor-pointer items-center gap-2 text-base">
+            <%= form.radio_button :kind, kind, class: "size-5 shrink-0 cursor-pointer accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" %><%= t(kind, scope: "accounts.kinds") %>
+          </label>
+        <% end %>
+      </div>
+    </fieldset>
+  <% end %>
+  <%= render "shared/field", form:, name: :name, hint: t(".name_hint"), options: { autofocus: account.new_record? } %>
+  <div class="flex flex-col gap-2 sm:flex-row-reverse">
+    <%= form.button t(".save"), name: nil, class: button_classes, data: { turbo_submits_with: t(".saving") } %>
+    <%= link_to t(".cancel"), bank_accesses_path, class: button_classes(:secondary) %>
+  </div>
+<% end %>

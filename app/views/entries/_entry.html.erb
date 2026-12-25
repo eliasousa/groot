@@ -15,6 +15,8 @@
         <p><%= t("entries.gone") %></p>
         <%= button_to t("entries.remove"), entry_path(entry), method: :delete, class: button_classes(:ghost, fit: true), form: { data: { turbo_confirm: t("entries.confirm_remove", description: entry.description) } } %>
       </div>
+    <% elsif entry.manual? %>
+      <%= link_to t("entries.edit_link"), edit_entry_path(entry), class: "relative z-1 -ml-4 #{button_classes(:ghost, fit: true)}", "aria-label": t("entries.edit_one", description: entry.description) %>
     <% end %>
   </div>
 </li>

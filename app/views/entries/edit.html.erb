@@ -1,0 +1,9 @@
+<% content_for :title, @manual.entry.description_was %>
+
+<div class="mx-auto max-w-form space-y-6">
+  <%= render "shared/page_title", title: @manual.entry.description_was %>
+  <%= render "form", manual: @manual, categories: @categories %>
+  <%= button_to entry_path(@manual.entry), method: :delete, class: "#{button_classes(:ghost)} text-danger-ink", form: { data: { turbo_confirm: t("entries.confirm_remove", description: @manual.entry.description_was) } } do %>
+    <%= lucide_icon("trash-2", class: "size-5", "aria-hidden": true) %><%= t("entries.edit.remove") %>
+  <% end %>
+</div>

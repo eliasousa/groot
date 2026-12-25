@@ -21,7 +21,7 @@ RSpec.describe Budget do
 
   def line(name) = budget.lines.find { it.category.name == name }
 
-  describe "the example of the requirements" do
+  describe "a worked example" do
     let(:example) do
       {
         "Liberdade Financeira" => 3_703_72, "Metas" => 2_962_96, "Custos Fixos" => 2_469_13, "Conforto" => 2_469_13,

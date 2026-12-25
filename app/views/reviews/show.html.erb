@@ -3,7 +3,7 @@
 <% turbo_refreshes_with method: :morph, scroll: :preserve %>
 
 <div class="flex flex-wrap items-start justify-between gap-x-3">
-  <%= render "shared/page_title", title: t(".title"), subtitle: (t(".count", count: @review.entries.size) if @connected) %>
+  <%= render "shared/page_title", title: t(".title"), subtitle: (t(".count", count: @review.entries.size) if @started) %>
   <% if @connected %>
     <%= render "bank_updates/button" %>
   <% end %>
@@ -22,10 +22,8 @@
   <% end %>
 <% end %>
 
-<% if !@connected && @review.items.none? %>
-  <%= render "shared/empty", icon: "landmark", title: t(".start.title"), text: t(".start.text") do %>
-    <%= link_to t("reviews.show.start.connect"), new_bank_access_path, class: "#{button_classes} mt-6" %>
-  <% end %>
+<% if !@started %>
+  <%= render "shared/start" %>
 <% elsif @review.items.none? %>
   <%= render "shared/empty", icon: "circle-check", title: t(".empty.title"), text: t(".empty.text") do %>
     <%= link_to t("reviews.show.empty.budget"), budget_path, class: "#{button_classes(:secondary)} mt-6" %>

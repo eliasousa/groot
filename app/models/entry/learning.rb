@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-# Proposes categories from what was confirmed, in the order docs/requirements.md gives: the same name on the same card,
-# the same name anywhere, and then the card. Everything is read at once, for all the entries it will be asked about.
+# Proposes categories from what was confirmed, in this order: the same name on the same card, the same name anywhere, and
+# then the card. Everything is read at once, for all the entries it will be asked about.
 class Entry::Learning
   CERTAIN_USES = 2
   CERTAIN_PERCENT = 90

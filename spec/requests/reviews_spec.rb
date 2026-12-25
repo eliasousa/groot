@@ -10,13 +10,13 @@ RSpec.describe "Review" do
 
   def row(entry) = page.at_css("#item-#{entry.id}")
 
-  it "invites to connect a bank, and to rest when there is nothing" do
+  it "invites to begin, and to rest when there is nothing" do
     get review_path
     expect(page.at_css("h2").text).to eq("Tudo revisado")
 
     BankAccess.destroy_all
     get review_path
-    expect(page.at_css("h2").text).to eq("Nenhum banco conectado")
+    expect(page.at_css("h2").text).to eq("Nenhum lançamento ainda")
   end
 
   it "says what to do about a bank that stopped" do

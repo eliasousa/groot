@@ -1,0 +1,6 @@
+<%# locals: (form:) %>
+<% accounts = Account.in_order.to_a %>
+<div>
+  <%= render "shared/select", form:, name: :account_id, error: :account, choices: accounts.map { [it.label, it.id] }, prompt: (t(".choose") if accounts.many?) %>
+  <%= link_to t(".add"), new_account_path(for: controller_name.singularize), class: "inline-flex min-h-touch items-center font-semibold text-primary underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-focus" %>
+</div>

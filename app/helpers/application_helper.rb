@@ -75,15 +75,15 @@ module ApplicationHelper
   private
 
   def everyday_items
-    others = %w[payables categories bank_accesses organizze_imports accuracies]
+    others = %w[payables categories bank_accesses accounts organizze_imports accuracies]
     [
       [:overview, "house", overview_path, %w[overviews]],
-      [:entries, "list", entries_path, %w[entries]],
+      [:entries, "list", entries_path, %w[entries ofx_imports]],
       [:review, "circle-check", review_path, %w[reviews]],
       [:budget, "target", budget_path, %w[budgets budget_plans]],
       [:payables, "calendar-clock", payables_path, %w[payables], :wide],
       [:categories, "tags", categories_path, %w[categories], :wide],
-      [:banks, "landmark", bank_accesses_path, %w[bank_accesses organizze_imports], :wide],
+      [:banks, "landmark", bank_accesses_path, %w[bank_accesses accounts organizze_imports], :wide],
       [:accuracy, "gauge", accuracy_path, %w[accuracies], :wide],
       [:more, "ellipsis", menu_path, ["menus", *others], :phone]
     ]

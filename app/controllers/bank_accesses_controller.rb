@@ -5,6 +5,7 @@ class BankAccessesController < EverydayController
 
   def index
     @accesses = BankAccess.includes(bank_connections: :accounts).order(:id)
+    @accounts = Account.unconnected.in_order
   end
 
   def new
