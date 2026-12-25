@@ -77,7 +77,7 @@ RSpec.describe "The everyday part" do
     expect(page).to have_no_css("main", text: "R$")
   end
 
-  it "fits in a phone, with the menu within reach" do
+  it "fits in a phone, with the menu within reach", :phone do
     page.current_window.resize_to(390, 844)
     visit overview_path
 

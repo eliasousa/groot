@@ -6,10 +6,16 @@
 
 ## Evidence
 
-<!-- Pictures for what is seen on the screen, or the output of a test that failed before and passes now. Say what you didn't test. -->
+<!-- The output of a test that failed before and passes now, or a measure. Say what you didn't test. -->
 
 - **Before:**
   **After:**
+
+<!-- If it changes what is on the screen, record its system spec with bin/record_gifs and drag both files here. If not, remove the table. -->
+
+| Phone | Desktop |
+| --- | --- |
+|  |  |
 
 ## Merge Danger
 
