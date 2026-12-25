@@ -1,5 +1,8 @@
 # Groot
 
+[![CI](https://github.com/eliasousa/groot/actions/workflows/ci.yml/badge.svg)](https://github.com/eliasousa/groot/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-17753d)](LICENSE)
+
 You have money to invest this month. Groot tells you where to put it.
 
 You say how much you want in each asset class and score what you own. Groot compares that with what you have today and says what to buy, how much of each, and what is left over. It is made for investors in Brazil: values are in reais and the interface is in Portuguese.
@@ -7,6 +10,12 @@ You say how much you want in each asset class and score what you own. Groot comp
 It also follows your day to day: it brings what goes in and out of your bank accounts and cards, learns how you categorize it, and shows how much of each month's budget is left. This part is optional.
 
 Groot is inspired by the *Diagrama do Cerrado*, the method taught by AUVP. It is an independent project, not a copy of their tool, and has no connection with them. It does the math with your own goals and scores, and is not investment advice.
+
+| Where to invest | Your portfolio | Your month | What to review |
+|---|---|---|---|
+| ![What to buy with R$ 5,000, and how much of each](docs/screenshots/contribution.png) | ![The total and each class next to its goal](docs/screenshots/portfolio.png) | ![What is left of the budget and what waits for you](docs/screenshots/overview.png) | ![New entries, already with the category they should have](docs/screenshots/review.png) |
+
+The data in these pictures is made up.
 
 ## Run it
 
@@ -160,6 +169,12 @@ Open the address in Safari, choose *Share* → *Add to Home Screen* and, if it a
 You need Ruby 4.0.10. `bin/setup` installs the rest, prepares the database and opens the app at <http://localhost:4100>. After the first time, `bin/dev` is enough. This portfolio is in `storage/development.sqlite3`, apart from the one in Docker. If that one is running, use another port: `PORT=4101 bin/dev`. To try *Dia a dia* with made-up banks, run `bin/rails sample:load`.
 
 `bin/ci` runs the linters, the security checks and the tests, with 100% coverage. The conventions are in [AGENTS.md](AGENTS.md) and the scope is in [docs/requirements.md](docs/requirements.md), in Portuguese.
+
+## Contribute
+
+Found a bug or have an idea? [Open an issue](https://github.com/eliasousa/groot/issues), in English or Portuguese, and leave your own amounts, accounts and credentials out of it. Before a big change, open one too, so we agree on it first: Groot is kept small on purpose.
+
+For a pull request, make sure `bin/ci` passes. The system tests need Chrome or Chromium. To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
 ## License
 
