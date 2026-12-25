@@ -47,6 +47,28 @@ module PortfoliosHelper
     end
   end
 
+  VERDICT_CLASSES = {
+    cheap: "border-success-line bg-success-soft text-success-ink",
+    fair: "border-neutral-line bg-neutral-soft text-neutral-ink",
+    expensive: "border-warning-line bg-warning-soft text-warning-ink"
+  }.freeze
+
+  # Whether a stock is cheap, fair or expensive, or nothing when there is no fair price to tell.
+  def verdict_tag(valuation)
+    verdict = valuation&.verdict
+    return unless VERDICT_CLASSES.key?(verdict)
+
+    tag.span t(verdict, scope: "holdings.valuation"),
+             class: "inline-flex rounded-full border px-2 py-0.5 text-xs font-semibold #{VERDICT_CLASSES.fetch(verdict)}"
+  end
+
+  def gap_text(valuation)
+    return t("holdings.valuation.none") if valuation.verdict == :none
+
+    t(valuation.gap.negative? ? "below" : "above", scope: "holdings.valuation",
+                                                   percentage: percentage(valuation.gap.abs), price: money(valuation.fair_price))
+  end
+
   # A holding in one line of text, with what an import is changing in it.
   def import_line(holding)
     [holding.name, holding.institution.presence, import_worth(holding), import_was(holding)].compact.join(" · ")

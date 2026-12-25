@@ -34,9 +34,9 @@ RSpec.describe "Contributions" do
       it "tells what to buy, what is left and how the portfolio will be" do
         suggest(amount: "5.000")
 
-        rows = page.css("main tbody tr").map { it.text.squish }
-        expect(rows.first).to eq("LOGI11 Fundos imobiliários · Nota 4 16 R$ 2.400,00 48,0%")
-        expect(rows).to include("Tesouro Renda fixa · Nota 10 – R$ 234,60 4,7%")
+        rows = page.css("main tbody").map { it.text.squish }
+        expect(rows.first).to eq("LOGI11 Fundos imobiliários · Nota 4 16 R$ 2.400,00 48,0% Deixar de fora")
+        expect(rows).to include("Tesouro Renda fixa · Nota 10 – R$ 234,60 4,7% Deixar de fora")
         expect(text).to include("Total R$ 4.968,02 99,4%", "Sobra R$ 31,98 0,6%", "Como a carteira fica")
         expect(page.at_css("#contribution_amount")["value"]).to eq("5.000,00")
         expect(portfolio.contributions).to be_empty
@@ -57,6 +57,39 @@ RSpec.describe "Contributions" do
         )
       end
 
+      it "tells whether a stock is cheap or expensive beside its fair price" do
+        holding = portfolio.holdings.find_by!(name: "ACAO3")
+        row = -> { suggest(amount: "5.000") && page.css("main tbody").map { it.text.squish }.find { it.start_with?("ACAO3") } }
+        expect(row.call).to eq("ACAO3 Ações nacionais · Nota 9 28 R$ 1.120,00 22,4% Deixar de fora")
+
+        holding.update!(earnings_per_share: 4, book_value_per_share: 10)
+        expect(row.call).to include("Cara 33,3% acima do preço justo de R$ 30,00")
+
+        holding.update!(manual_fair_price: "50")
+        expect(row.call).to include("Barata 20,0% abaixo do preço justo de R$ 50,00")
+
+        holding.update!(manual_fair_price: nil, earnings_per_share: -1)
+        expect(row.call).to include("Sem preço justo: o lucro ou o patrimônio não é positivo.")
+      end
+
+      it "leaves holdings out of this one, and puts them back" do
+        suggest(amount: "5.000", accept_empty: "1")
+        get page.at_css("a[aria-label='Deixar de fora LOGI11']")["href"]
+
+        expect(page.css("main tbody").map(&:text).join).not_to include("LOGI11")
+        expect(text).to include("Fora deste aporte LOGI11")
+        expect(page.at_css("#contribution_amount")["value"]).to eq("5.000,00")
+        expect(page.at_css("#contribution_accept_empty").key?("checked")).to be(true)
+        expect(page.css("input[name='contribution[left_out_ids][]']").map { it["value"] }).to eq([Holding.find_by!(name: "LOGI11").id.to_s])
+
+        get page.at_css("a[aria-label='Deixar de fora SHOP11']")["href"]
+        expect(text).to include("Fundos imobiliários: abaixo da meta, mas nenhum ativo pode receber. Fora deste aporte: LOGI11 e SHOP11.")
+
+        get page.at_css("a[aria-label='Incluir LOGI11']")["href"]
+        expect(page.at_css("main tbody").text).to include("LOGI11").and exclude("SHOP11")
+        expect(portfolio.holdings.where(paused: true)).to be_empty
+      end
+
       it "says when nothing can be bought" do
         Answer.delete_all
         portfolio.holdings.update_all(typed_score: nil)
@@ -72,7 +105,7 @@ RSpec.describe "Contributions" do
 
         suggest(amount: "5.000")
 
-        expect(page.at_css("main tbody tr").text.squish).to include("LOGI11").and include("R$ 2.")
+        expect(page.at_css("main tbody").text.squish).to include("LOGI11").and include("R$ 2.")
         expect(portfolio.holdings.find_by!(name: "LOGI11").price).to eq(170)
       end
 

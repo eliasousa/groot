@@ -40,7 +40,7 @@ class Contribution::Suggestion
       gap = goal - @portfolio.value_of(holdings).to_r
       next if gap <= TOLERANCE
 
-      able = holdings.reject { it.blocked_by(accept_empty: @contribution.accept_empty) }
+      able = holdings.reject { @contribution.blocked_by(it) }
       next notify(:nobody, asset_class, holdings) if able.empty?
 
       Target.new(asset_class:, goal:, gap:, holdings: able)

@@ -47,7 +47,7 @@ RSpec.describe "Keeping the portfolio" do
   it "leaves alone what is being typed when the new prices arrive" do
     create(:holding, portfolio: Portfolio.current, name: "ACAO3", quantity: "100", price: "40")
     typed = Queue.new
-    stub_request(:get, /#{Quotes::HOST}/).to_return do
+    stub_request(:get, %r{#{Quotes::HOST}/v8/finance/spark}).to_return do
       typed.pop(timeout: 10)
       { body: { "BRL=X" => { close: [5.5] }, "ACAO3.SA" => { close: [41] } }.to_json }
     end

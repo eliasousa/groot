@@ -10,5 +10,9 @@
     <span class="text-base text-ink"><%= Contribution.human_attribute_name(:accept_empty) %></span>
   </label>
 
+  <% contribution.left_out_ids.each do |id| %>
+    <%= form.hidden_field :left_out_ids, multiple: true, value: id, id: nil %>
+  <% end %>
+
   <%= form.button t(".calculate"), name: nil, class: button_classes, data: { turbo_submits_with: t(".calculating") } %>
 <% end %>

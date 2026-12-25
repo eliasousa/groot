@@ -78,6 +78,15 @@ RSpec.describe Contribution::Suggestion do
     expect(bought(suggest("5.000", accept_empty: true))).to include("TECH")
   end
 
+  it "gives the part of who is left out to the others of its class" do
+    contribution = suggest("5.000", left_out_ids: [holding("LOGI11").id.to_s])
+
+    expect(contribution.left_out.map(&:name)).to eq(["LOGI11"])
+    expect(bought(contribution)).not_to include("LOGI11")
+    expect(bought(contribution)["SHOP11"].first).to be > 2
+    expect(holding("LOGI11")).not_to be_paused
+  end
+
   it "gives the part of a class where nobody can receive to the others, up to their goals" do
     portfolio.holdings.select { it.asset_class_key == "real_estate_funds" }.each { it.update!(paused: true) }
 

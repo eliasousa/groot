@@ -57,6 +57,64 @@ RSpec.describe Portfolio::PriceUpdate do
     expect(crypto.reload.price).to be_nil
   end
 
+  describe "what the companies earn and own" do
+    before { stub_quotes("BRL=X" => 5.5, "PETR3.SA" => 41) }
+
+    it "comes along once a day" do
+      request = stub_fundamentals("PETR3.SA" => [11.01, 39.158])
+
+      2.times { portfolio.reload.update_prices }
+      expect(request).to have_been_requested.once
+      expect(stock.reload).to have_attributes(
+        earnings_per_share: BigDecimal("11.01"), book_value_per_share: BigDecimal("39.158"), fundamentals_updated_at: Time.current
+      )
+
+      travel 25.hours
+      stub_fundamentals
+      portfolio.reload.update_prices
+      expect(stock.reload).to have_attributes(earnings_per_share: nil, book_value_per_share: nil, fundamentals_updated_at: Time.current)
+    end
+
+    it "is only asked for shares, because the source is wrong about units, ETFs and BDRs" do
+      %w[TAEE11 AAPL34].each { create(:holding, portfolio:, name: it) }
+      create(:holding, :international, portfolio:, name: "TECH")
+      request = stub_fundamentals
+
+      portfolio.reload.update_prices
+
+      expect(request.with(query: hash_including("symbols" => "PETR3.SA"))).to have_been_requested.once
+    end
+
+    it "does without when it can't be fetched, and tries again with the next prices" do
+      stub_request(:get, "https://#{Quotes::Fundamentals::COOKIE_HOST}/").to_timeout
+      stock.update!(earnings_per_share: 9)
+
+      expect(portfolio.reload.update_prices).to be(true)
+      expect(stock.reload).to have_attributes(price: 41, price_error: nil, earnings_per_share: 9, fundamentals_updated_at: nil)
+
+      stub_fundamentals("PETR3.SA" => [11.01, 39.158])
+      portfolio.reload.update_prices
+      expect(stock.reload.earnings_per_share).to eq(BigDecimal("11.01"))
+    end
+
+    it "isn't asked for when the prices couldn't be fetched" do
+      request = stub_fundamentals
+      stub_quotes_unavailable
+
+      portfolio.reload.update_prices
+
+      expect(request).not_to have_been_requested
+    end
+
+    it "is forgotten when the ticker changes" do
+      stock.update!(earnings_per_share: 9, book_value_per_share: 9, fundamentals_updated_at: Time.current)
+
+      stock.update!(name: "VALE3")
+
+      expect(stock).to have_attributes(earnings_per_share: nil, book_value_per_share: nil, fundamentals_updated_at: nil)
+    end
+  end
+
   describe "when the prices are old" do
     it "is after a while, and while a holding was never quoted" do
       expect(portfolio.reload).to be_prices_stale

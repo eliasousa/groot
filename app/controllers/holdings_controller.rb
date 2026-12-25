@@ -40,6 +40,8 @@ class HoldingsController < ApplicationController
   end
 
   def holding_params
-    params.expect(holding: [:asset_class_key, :name, :institution, :quantity, :manual_price, :amount, :typed_score, :paused, { replies: {} }])
+    params.expect(holding: [
+      :asset_class_key, :name, :institution, :quantity, :manual_price, :manual_fair_price, :amount, :typed_score, :paused, { replies: {} }
+    ])
   end
 end
