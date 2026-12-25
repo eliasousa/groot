@@ -29,6 +29,8 @@ class BankConnection::Sync
   def save(data, transactions, bills)
     rows = transactions.map { Pluggy::Transaction.new(it).entry }
     account = find_account(data, rows)
+    return if account.new_record? && never_used?(data, rows, bills)
+
     account.review_since ||= Date.current.beginning_of_month
     account.update!(
       bank_connection: @connection, external_id: data["id"], last4: data["number"].to_s[/\w{4}\z/],
@@ -46,6 +48,11 @@ class BankConnection::Sync
     Account.find_by(external_id: data["id"]) ||
       Account.where(kind:, bank_connection_id: nil).most_alike(rows) ||
       Account.new(kind:)
+  end
+
+  # A card that only exists, as the one that comes with an account. It is brought when there is something in it.
+  def never_used?(data, rows, bills)
+    data["type"] == "CREDIT" && rows.empty? && [data["balance"], *bills.pluck("totalAmount")].all? { Pluggy.cents(it).zero? }
   end
 
   def account_name(account, data)

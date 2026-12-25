@@ -85,6 +85,31 @@ RSpec.describe BankConnection do
         to eq([[Date.new(2026, 12, 10), "Sem descrição"], [Date.new(2026, 12, 9), "B"]])
     end
 
+    it "leaves only who it was in a transfer from Nubank" do
+      sync({
+        bank_account => [
+          transaction("a", "Transferência enviada pelo Pix|LOJA AZUL", -1), transaction("b", "Transferência Recebida|FULANO", 1),
+          transaction("c", "Transferência Recebida", 1), transaction("d", "Transferência Recebida|", 1),
+          transaction("e", "Pagamento de fatura|Cartão", -1)
+        ]
+      })
+
+      expect(Entry.order(:external_id).pluck(:description)).
+        to eq(["LOJA AZUL", "FULANO", "Transferência Recebida", "Transferência Recebida|", "Pagamento de fatura|Cartão"])
+    end
+
+    it "leaves out a card that was never used, until it is" do
+      card = bank_card(balance: 0)
+      stub_bank(id, { bank_account => [], card => [] })
+      stub_bills("cartao", [{ id: "f", dueDate: "2026-12-10", totalAmount: "0.0045" }])
+      connection.sync
+      expect(Account.pluck(:kind)).to eq(["checking"])
+
+      sync({ bank_account => [], card => [transaction("a", "LOJA", 10, card: {})] })
+      sync({ bank_account => [], card => [] })
+      expect(Account.card.sole.entries.count).to eq(1)
+    end
+
     it "follows the pages" do
       stub_bank(id, { bank_account => [] })
       url = "#{PluggyHelpers::PLUGGY}/v2/transactions"
@@ -147,6 +172,18 @@ RSpec.describe BankConnection do
     expect(kept.reload).to have_attributes(external_id: "a", description: "LOJA 12", organizze_id: "9", category:)
     expect(older.reload.account).to eq(old)
     expect(Entry.count).to eq(2)
+  end
+
+  it "knows the account from Organizze by who got each transfer, where Nubank says more than the name" do
+    old = create(:account, name: "Conta Nubank")
+    names = %w[Ana Bia Caio]
+    names.each { create(:entry, :confirmed, account: old, description: it, amount_cents: -10_00, organizze_id: it) }
+
+    sync({ bank_account => names.map { transaction(it, "Transferência enviada pelo Pix|#{it.upcase}", -10) } })
+
+    expect(Account.sole).to eq(old)
+    expect(Entry.confirmed.pluck(:external_id)).to match_array(names)
+    expect(Entry.count).to eq(3)
   end
 
   describe "when it can't" do

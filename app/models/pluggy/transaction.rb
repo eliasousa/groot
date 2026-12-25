@@ -2,6 +2,10 @@
 
 # One transaction as Pluggy sends it, turned into an entry that isn't saved.
 class Pluggy::Transaction
+  # Nubank writes "Transferência enviada pelo Pix|Fulano". Only who it was tells one from another, and the amount already
+  # says which way it went.
+  TRANSFER_PREFIX = /\ATransferência [^|]*\|(?=.*\S)/i
+
   def initialize(data)
     @data = data
     @card = data["creditCardMetadata"] || {}
@@ -19,7 +23,8 @@ class Pluggy::Transaction
   private
 
   def description
-    @data["description"].presence || @data["descriptionRaw"].presence || I18n.t("entries.no_description")
+    text = @data["description"].presence || @data["descriptionRaw"].presence || I18n.t("entries.no_description")
+    text.sub(TRANSFER_PREFIX, "")
   end
 
   # The sign of the amount means one thing in accounts and another in cards, so the type decides.

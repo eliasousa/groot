@@ -153,13 +153,13 @@ SIM é sempre a resposta boa.
 
 ## Dia a dia
 
-Conferido com o Santander de verdade: chegam o final do cartão, as parcelas, a data da compra e as faturas. Falta o Nubank. Para ver as telas sem conectar um banco, `bin/rails sample:load` cria bancos de exemplo, e `script/pluggy_probe` mostra o que um banco manda.
+Conferido com dados reais do Santander, na conta e no cartão: chegam o final, as parcelas, a data da compra e as faturas. Do Nubank, só a conta foi conferida. Para ver as telas sem conectar um banco, `bin/rails sample:load` cria bancos de exemplo, e `script/pluggy_probe` mostra o que um banco manda.
 
 1. **Revisar** — feita
 2. **Orçamento** — feita
 3. **Lançamentos e categorias** — feita
 4. **Histórico do Organizze** — feita
-5. **Bancos pelo Pluggy Passport** — feita, falta conferir com o Nubank
+5. **Bancos pelo Pluggy Passport** — feita, falta conferir um cartão do Nubank
 6. **Palpites da IA** — feita, falta conferir com uma chave de verdade
 7. **[Contas a pagar](#contas-a-pagar)** — feita, falta ver uma baixa com um pagamento de verdade
 
@@ -178,6 +178,7 @@ No celular, o menu fica embaixo: Início, Lançamentos, Revisar, Orçamento e Ma
 - Contas e cartões por Open Finance, com o Pluggy Passport (antigo Meu Pluggy), de qualquer banco que ele conecte.
 - As contas podem ser de mais de uma pessoa da família, e cada uma autoriza com o próprio acesso.
 - Os lançamentos novos chegam sozinhos, uma vez por dia. A tela diz quando cada banco atualizou pela última vez.
+- Um cartão que nunca foi usado não aparece. Ele entra sozinho quando tiver a primeira compra ou fatura.
 - Se uma conexão cair, o app avisa e diz o que fazer. O que já foi importado continua lá.
 - O mesmo lançamento nunca entra duas vezes. Se o banco mudar um lançamento, ele é atualizado e mantém a categoria escolhida.
 
