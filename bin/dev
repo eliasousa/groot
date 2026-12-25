@@ -1,6 +1,5 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-# 3000 to 4002 belong to other projects on this machine.
 ENV["PORT"] ||= "4100"
 exec "./bin/rails", "server", *ARGV
