@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Splits a contribution among the classes below their goals, as docs/requirements.md describes ("Onde aportar").
+# Splits a contribution among the classes below their goals, in proportion to what each one lacks.
 #
 # It counts in exact fractions, because a third rounded down would lose a unit that fits. Quantities are rounded
 # down and the cost of each purchase up, to the cent.

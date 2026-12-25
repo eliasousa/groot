@@ -15,6 +15,14 @@ class EverydayController < ApplicationController
     Date.current.beginning_of_month
   end
 
+  # Whether there is somewhere for the entries to come from.
+  def started? = Account.exists? || BankConnection.exists?
+
+  # Every entry is of an account, so without one that comes first.
+  def ask_for_account(form)
+    redirect_to new_account_path(for: form) if Account.none?
+  end
+
   # What the picker offers.
   def load_categories
     @categories = Category.active.principal.includes(:children).by_name.group_by(&:kind)

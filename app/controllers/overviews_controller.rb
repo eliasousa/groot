@@ -3,7 +3,7 @@
 # Where the everyday part opens: what needs the owner first, and then how the month is going.
 class OverviewsController < EverydayController
   def show
-    @connected = BankConnection.exists?
+    @started = started?
     @problems = BankConnection.with_problem
     @review = Review.new
     @budget = Budget.new(Date.current)

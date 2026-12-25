@@ -28,8 +28,27 @@
   </section>
 <% end %>
 
-<div class="flex flex-col gap-2 sm:flex-row">
-  <%= link_to t(".add"), new_bank_access_path, class: button_classes(@accesses.any? ? :secondary : :primary) %>
+<% if @accounts.any? %>
+  <section class="space-y-3" aria-labelledby="unconnected">
+    <div>
+      <h2 id="unconnected" class="text-xl font-semibold"><%= t(".unconnected") %></h2>
+      <p class="text-base text-ink-muted"><%= t(".unconnected_text") %></p>
+    </div>
+    <ul role="list" class="divide-y divide-line <%= card_classes %>">
+      <% @accounts.each do |account| %>
+        <li class="flex items-center justify-between gap-3 py-1 pr-1 pl-4 sm:pl-6">
+          <p class="min-w-0 break-words"><span class="font-semibold"><%= account.label %></span> <span class="text-sm text-ink-muted">· <%= t(account.kind, scope: "accounts.kinds").downcase %></span></p>
+          <%= link_to t(".edit_account"), edit_account_path(account), class: button_classes(:ghost, fit: true), "aria-label": t(".edit_one_account", name: account.name) %>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>
+
+<div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+  <%= link_to t(".add"), new_bank_access_path, class: button_classes(@accesses.any? || @accounts.any? ? :secondary : :primary) %>
+  <%= link_to t(".ofx"), new_ofx_import_path, class: button_classes(:secondary) %>
+  <%= link_to t(".add_account"), new_account_path, class: button_classes(:secondary) %>
   <%= link_to t(".organizze"), new_organizze_import_path, class: button_classes(:secondary) %>
 </div>
 

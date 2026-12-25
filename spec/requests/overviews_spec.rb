@@ -7,14 +7,26 @@ RSpec.describe "Overview" do
 
   def section(id) = page.at_css("[aria-labelledby=#{id}]")&.text&.squish
 
-  it "invites to connect a bank, and still remembers the bills" do
+  it "invites to begin, and still remembers the bills" do
     get overview_path
-    expect(page.at_css("h2").text).to eq("Nenhum banco conectado")
+    expect(page.at_css("h2").text).to eq("Nenhum lançamento ainda")
+    expect(page.css("main section a").pluck("href")).to eq([new_bank_access_path, new_ofx_import_path, new_entry_path])
     expect([section("month"), section("payables")]).to all(be_nil)
 
     create(:payable, description: "Energia", due_day: 25)
     get overview_path
     expect(section("payables")).to include("Energia", "Vence em 25/12")
+  end
+
+  it "works without a bank" do
+    create(:entry)
+    get overview_path
+
+    expect(page.at_css("main a[href='#{review_path}']").text.squish).to eq("1 lançamento para revisar")
+    expect(section("month")).to be_present
+    expect(section("accounts")).to be_nil
+    get review_path
+    expect(page.at_css("main form[action='#{bank_update_path}']")).to be_nil
   end
 
   it "says what waits for the owner" do

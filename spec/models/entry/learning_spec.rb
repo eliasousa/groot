@@ -28,7 +28,7 @@ RSpec.describe Entry::Learning do
 
   def proposed(...) = propose(...).then { [it.category&.name, it.group] }
 
-  describe "the example of the requirements" do
+  describe "a worked example" do
     before do
       learn "MERCADO BOM", "1111", "Mercado", "Mercado", "Mercado"
       learn "POSTO SOL", "1111", "Carros"

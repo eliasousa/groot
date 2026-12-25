@@ -41,12 +41,12 @@ class BankConnection::Sync
     save_entries(account, rows, transactions)
   end
 
-  # An account that came from Organizze, or from a connection that was removed, is the same one if it has the same
-  # entries.
+  # An account that was here before, from Organizze, from files or from a connection that was removed, is the same one if
+  # it has the same entries.
   def find_account(data, rows)
     kind = data["type"] == "CREDIT" ? "card" : "checking"
     Account.find_by(external_id: data["id"]) ||
-      Account.where(kind:, bank_connection_id: nil).most_alike(rows) ||
+      Account.unconnected.where(kind:).most_alike(rows) ||
       Account.new(kind:)
   end
 

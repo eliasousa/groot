@@ -10,6 +10,15 @@
                                  following: (entries_path(**filters, month: @month.next_month.strftime("%Y-%m")) if @month && @month < @months.first) %>
 </div>
 
+<div class="flex gap-2">
+  <%= link_to new_entry_path, class: button_classes(:secondary, fit: true) do %>
+    <%= lucide_icon("circle-plus", class: "size-5", "aria-hidden": true) %><%= t(".add") %>
+  <% end %>
+  <%= link_to new_ofx_import_path, class: button_classes(:secondary, fit: true) do %>
+    <%= lucide_icon("file-up", class: "size-5", "aria-hidden": true) %><%= t(".import") %>
+  <% end %>
+</div>
+
 <%= form_with url: entries_path, method: :get, class: "space-y-2" do |form| %>
   <div class="flex gap-2">
     <%= form.label :q, t(".search"), class: "sr-only" %>

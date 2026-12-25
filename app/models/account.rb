@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# A bank account or a card. The ones with no connection came from Organizze, or lost theirs.
+# A bank account or a card. The ones with no connection were added by the owner, came from Organizze, or lost theirs.
 class Account < ApplicationRecord
   # With fewer entries in common than this, two accounts may only look alike.
   ALIKE = 3
@@ -18,6 +18,8 @@ class Account < ApplicationRecord
 
   # The others keep what they had, but nothing says how much is in them today.
   scope :connected, -> { where.not(bank_connection_id: nil) }
+
+  scope :unconnected, -> { where(bank_connection_id: nil) }
 
   # The account that already has the most of these entries, if it has enough of them.
   def self.most_alike(rows)

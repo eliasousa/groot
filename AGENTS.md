@@ -2,7 +2,11 @@
 
 Groot has two areas, each with its own menu. **Investimentos** tells one person where to put each month's investment, following the "Diagrama do Cerrado" method. **Dia a dia** brings what goes in and out of their accounts and cards, learns its categories and follows the month's budget. Rails 8.1, Ruby 4.0.10, SQLite, Hotwire + Tailwind (importmap, no JS build). It runs on the owner's machine: no sign-in, and the server only answers on localhost unless the owner opens it to their network. Others self-host it with Docker (`compose.yml`), which is the only place production mode is used.
 
-`docs/requirements.md` (Portuguese) is the source of truth for scope. Read the relevant section before implementing a feature. `README.md` (English) is for who runs and uses the app: update it when either changes. Bring only what this product needs, and keep it simple.
+`README.md` (English) is for who runs and uses the app: update it when what it says changes. Bring only what this product needs, and keep it simple. Out of scope:
+
+- **Investimentos:** buying or selling for real, suggesting what to sell, recommending holdings, connecting to a broker, and working out returns, dividends or taxes.
+- **Dia a dia:** a calendar beyond the bills to pay, analysis reports and charts, and making payments or transfers.
+- **Both:** other users.
 
 ## Commands
 
@@ -32,6 +36,7 @@ The owner's real portfolio is in the `groot_storage` Docker volume, and the `sto
 - The seven classes are fixed and live in `AssetClass`, not in a table.
 - In Investimentos numbers are decimals, not cents, because prices and quantities need up to 8 places; `LocalizedDecimal` reads them as people type them. Money is rounded only when a purchase is priced.
 - In Dia a dia money is in integer cents (`_cents`), negative when it goes out. An entry counts in the month of `counted_on`, which for an installment isn't the day of the purchase.
+- An entry comes from Pluggy, Organizze, an OFX file or the owner's typing, and `Entry::Matcher` keeps what comes from more than one as a single entry. `external_id`, `organizze_id` and `ofx_id` say who knows it; with none of them it was typed, and only then can it be edited. Dia a dia works without a bank connected.
 - An entry has a category only after the owner confirms it. What the app thinks is an `Entry::Proposal`, worked out on the spot by `Entry::Learning`; it is stored only at confirmation, to measure how often it was right.
 - `Category.transfer` and `Category.bill_payment` are neither income nor spending.
 - Only `Quotes`, `Pluggy::Client`, `Organizze::Client` and `Entry::Guesser` reach the network, and specs block it: `stub_quotes` and `stub_bank` say what the first two answer. The guesser sends descriptions, amounts, categories and examples, never balances, accounts or card numbers.

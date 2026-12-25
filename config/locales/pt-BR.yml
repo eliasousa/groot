@@ -71,8 +71,44 @@ pt-BR:
       organizze/import:
         email: E-mail da sua conta no Organizze
         token: Token de acesso
+      ofx/import:
+        file: Arquivo OFX
+        account_id: Conta ou cartão
+      entry/manual:
+        amount: Valor
+        description: Descrição
+        occurred_on: Data
+        category_id: Categoria
+        account_id: Conta ou cartão
     errors:
+      messages:
+        not_written_number: "informe um número com até %{count} casas decimais, ex.: 1.200,50."
       models:
+        ofx/import:
+          attributes:
+            file:
+              blank: "escolha o arquivo OFX que você baixou do banco."
+              unreadable: "não foi possível ler este arquivo. Baixe o extrato de novo no banco, no formato OFX."
+              empty: "este arquivo não tem nenhum lançamento. Baixe o extrato de um período com movimento."
+              many_accounts: "este arquivo tem mais de uma conta. Baixe o extrato de uma de cada vez."
+              other_account: "este arquivo é de %{name}. Escolha essa conta e tente de novo."
+            account:
+              blank: "escolha de qual conta ou cartão é o arquivo."
+        entry/manual:
+          attributes:
+            amount:
+              blank: "informe o valor."
+              not_positive: "informe um valor maior que zero."
+            description:
+              blank: "informe o que foi."
+            occurred_on:
+              blank: "informe a data."
+              to_come: "essa data ainda não chegou. Para lembrar do que vai vencer, use Contas a pagar."
+            category:
+              blank: "escolha a categoria."
+              income: "essa categoria é de receita. Marque Entrou ou escolha outra."
+            account:
+              blank: "escolha a conta ou o cartão."
         organizze/import:
           attributes:
             base:
@@ -86,6 +122,9 @@ pt-BR:
 
   activerecord:
     attributes:
+      account:
+        kind: Tipo
+        name: Nome
       bank_access:
         name: De quem são as contas
         client_id: Client ID
@@ -122,6 +161,10 @@ pt-BR:
         not_written_number: "informe um número com até %{count} casas decimais, ex.: 1.200,50."
         not_positive: "informe um valor maior que zero ou deixe em branco."
       models:
+        account:
+          attributes:
+            name:
+              blank: "informe o nome da conta ou do cartão."
         bank_access:
           attributes:
             name:
@@ -197,6 +240,15 @@ pt-BR:
       text: Um arquivo com tudo o que está no app, das duas áreas. As credenciais dos bancos ficam de fora.
       download: Baixar backup
       restore: Restaurar backup
+    start:
+      title: Nenhum lançamento ainda
+      text: Conecte seus bancos para os lançamentos chegarem sozinhos, importe um extrato ou lance à mão.
+      connect: Conectar banco
+      import: Importar extrato
+      add: Lançar à mão
+    account_select:
+      choose: Escolha
+      add: Adicionar outra conta ou cartão
     picker:
       title: Escolher categoria
       close: Fechar
@@ -445,17 +497,13 @@ pt-BR:
       accounts: Contas
       balance: Saldo somado
       cards: Cartões
-      start:
-        title: Nenhum banco conectado
-        text: Conecte seus bancos para os lançamentos chegarem sozinhos, uma vez por dia.
-        connect: Conectar banco
 
   menus:
     show:
       title: Mais
       payables: O que você paga todo mês
       categories: Criar, renomear e arquivar
-      banks: Bancos, histórico e backup
+      banks: Bancos, contas, extratos e backup
       accuracy: Quantas propostas estavam certas
 
   accounts:
@@ -464,6 +512,29 @@ pt-BR:
     open_bill: fatura aberta
     due_on: "vence em %{date}"
     unnamed: Conta do Organizze
+    kinds:
+      checking: Conta
+      card: Cartão
+    new:
+      title: Adicionar conta ou cartão
+      subtitle: Para importar extratos e lançar à mão, sem conectar o banco.
+    edit:
+      remove: Remover
+      confirm:
+        zero: "Remover %{name}?"
+        one: "Remover %{name} e 1 lançamento? O gasto dele sai do orçamento."
+        other: "Remover %{name} e %{count} lançamentos? Os gastos deles saem do orçamento."
+    form:
+      name_hint: "Por exemplo: Nubank, ou Carteira para o dinheiro vivo."
+      save: Salvar
+      saving: Salvando…
+      cancel: Cancelar
+    create:
+      created: "Pronto: %{name} já aparece nos lançamentos."
+    update:
+      updated: "Nome salvo: %{name}."
+    destroy:
+      destroyed: "%{name} saiu do app, com os lançamentos."
 
   entries:
     no_description: Sem descrição
@@ -473,8 +544,30 @@ pt-BR:
     gone: O banco não mostra mais este lançamento.
     remove: Remover
     confirm_remove: "Remover %{description}? O gasto dele sai do orçamento."
+    edit_link: Editar
+    edit_one: "Editar %{description}"
+    new:
+      title: Lançar à mão
+      subtitle: Para o que não chega do banco. Se chegar depois, os dois viram um só.
+    edit:
+      remove: Remover
+    form:
+      direction: O dinheiro
+      directions:
+        out: Saiu
+        in: Entrou
+      choose: Escolha
+      save: Salvar
+      saving: Salvando…
+      cancel: Cancelar
+    create:
+      created: "%{description} lançado."
+    update:
+      updated: "%{description} salvo."
     index:
       title: Lançamentos
+      add: Lançar
+      import: Importar extrato
       filters: Filtros
       submit: Buscar
       search: Buscar por descrição
@@ -516,13 +609,9 @@ pt-BR:
         one: 1 lançamento anterior está sem categoria e não entra nesta lista.
         other: "%{count} lançamentos anteriores estão sem categoria e não entram nesta lista."
       see_older: Ver todos
-      start:
-        title: Nenhum banco conectado
-        text: Conecte seus bancos para os lançamentos chegarem sozinhos, uma vez por dia.
-        connect: Conectar banco
       empty:
         title: Tudo revisado
-        text: O que chegar dos bancos aparece aqui.
+        text: Os próximos lançamentos aparecem aqui.
         budget: Ver orçamento
     groups:
       certain: Certeza
@@ -714,12 +803,18 @@ pt-BR:
     saved: "Acesso de %{name} salvo."
     index:
       title: Conexões
-      subtitle: Os lançamentos novos chegam sozinhos, uma vez por dia.
+      subtitle: Com o banco conectado, os lançamentos chegam sozinhos, uma vez por dia.
       sample: Dados de exemplo, para experimentar. Nada aqui é de um banco de verdade.
       edit: Editar acesso
       edit_one: "Editar acesso de %{name}"
       add: Conectar banco
       organizze: Trazer histórico do Organizze
+      ofx: Importar extrato
+      add_account: Adicionar conta ou cartão
+      unconnected: Sem banco conectado
+      unconnected_text: Os lançamentos delas vêm de extratos ou do que você lança.
+      edit_account: Editar
+      edit_one_account: "Editar %{name}"
       ai_on: "Palpites da IA ligados, para o que o app nunca viu. Ela recebe só descrições, valores, categorias e exemplos."
       ai_off: "Palpites da IA desligados. Para ligar, veja o README."
     new:
@@ -741,6 +836,19 @@ pt-BR:
       cancel: Cancelar
     destroy:
       destroyed: "Acesso de %{name} removido. O que já tinha vindo continua aqui."
+
+  ofx_imports:
+    new:
+      title: Importar extrato
+      subtitle: Baixe o extrato no site ou no app do banco, no formato OFX. O que já estiver aqui não entra de novo.
+      import: Importar
+      importing: Importando…
+      cancel: Cancelar
+    create:
+      imported:
+        zero: "Nada novo em %{name}: tudo o que está no extrato já estava aqui."
+        one: "1 lançamento novo em %{name}."
+        other: "%{count} lançamentos novos em %{name}."
 
   organizze_imports:
     new:

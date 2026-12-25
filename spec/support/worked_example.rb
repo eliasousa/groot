@@ -12,7 +12,7 @@ module WorkedExample
     fixed_income_goal: 30
   }.freeze
 
-  # The portfolio docs/requirements.md uses to check the calculations.
+  # A portfolio with the calculations checked by hand.
   def create_worked_example(portfolio = create(:portfolio))
     portfolio.update!(dollar_rate: "5,40", **GOALS)
     HOLDINGS.each do |asset_class_key, name, quantity, price, score|

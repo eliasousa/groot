@@ -4,6 +4,9 @@ class EntriesController < EverydayController
   # More than this is a search to be narrowed down.
   LIMIT = 200
 
+  before_action -> { ask_for_account("entry") }, only: :new
+  before_action :set_manual, only: %i[edit update]
+
   def index
     @accounts = Account.in_order
     load_categories
@@ -14,14 +17,50 @@ class EntriesController < EverydayController
     @entries = @entries.limit(LIMIT)
   end
 
-  # Only what the bank itself took back.
+  def new
+    @manual = Entry::Manual.new(account_id: params[:account])
+    load_categories
+  end
+
+  def create
+    @manual = Entry::Manual.new(manual_params)
+    save(:new, t(".created", description: @manual.description))
+  end
+
+  def edit
+    load_categories
+  end
+
+  def update
+    @manual.assign_attributes(manual_params)
+    save(:edit, t(".updated", description: @manual.description))
+  end
+
+  # Only what the bank itself took back, or what was typed here.
   def destroy
-    entry = Entry.gone.find(params[:id])
+    entry = Entry.gone.or(Entry.manual).find(params[:id])
     entry.destroy!
-    redirect_back_or_to entries_path, notice: t(".destroyed", description: entry.description), status: :see_other
+    redirect_to entries_path(month: entry.counted_on.strftime("%Y-%m")), notice: t(".destroyed", description: entry.description), status: :see_other
   end
 
   private
+
+  def set_manual
+    @manual = Entry::Manual.of(Entry.manual.find(params[:id]))
+  end
+
+  def manual_params
+    params.expect(entry: %i[description amount direction occurred_on account_id category_id])
+  end
+
+  def save(form, notice)
+    if @manual.save
+      redirect_to entries_path(month: @manual.occurred_on.strftime("%Y-%m")), notice:, status: :see_other
+    else
+      load_categories
+      render form, status: :unprocessable_content
+    end
+  end
 
   # Every month there are entries in, the newest first. What is still to come isn't offered.
   def months

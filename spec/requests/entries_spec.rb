@@ -6,6 +6,18 @@ RSpec.describe "Entries" do
   before { travel_to Time.zone.local(2026, 12, 20, 12) }
 
   let(:account) { create(:account, name: "Conta Um") }
+  let(:market) { create(:category, name: "Mercado") }
+
+  def typed(**changes)
+    {
+      entry: {
+        description: "Feira", amount: "32,50", direction: "out", occurred_on: "2026-12-18", account_id: account.id,
+        category_id: market.id, **changes
+      }
+    }
+  end
+
+  def errors = page.css("main form p[id$=-error]").map { it.text.squish }
 
   def found(**params)
     get(entries_path, params:)
@@ -49,8 +61,8 @@ RSpec.describe "Entries" do
   end
 
   it "puts them under the day they count in, and says when it was another" do
-    create(:entry, account:, occurred_on: Date.current)
-    create(:entry, account:, occurred_on: Date.new(2026, 12, 2), counted_on: Date.new(2026, 12, 15))
+    create(:entry, account:, external_id: "a", occurred_on: Date.current)
+    create(:entry, account:, external_id: "b", occurred_on: Date.new(2026, 12, 2), counted_on: Date.new(2026, 12, 15))
     get entries_path
 
     expect(page.css("main h2").map(&:text)).to start_with("Hoje", "Terça-feira, 15/12")
@@ -65,9 +77,67 @@ RSpec.describe "Entries" do
     expect(page.text).to include("2 lançamentos (os 1 mais recentes na lista)")
   end
 
+  it "takes what is typed, already confirmed" do
+    get new_entry_path
+    expect(response).to redirect_to(new_account_path(for: "entry"))
+
+    account
+    get new_entry_path(account: account.id)
+    expect(page.at_css("#entry_account_id option[selected]").text).to eq("Conta Um")
+    expect(page.at_css("#entry_occurred_on")["value"]).to eq("2026-12-20")
+    expect(page.css("#entry_category_id optgroup").pluck("label")).to eq(["Despesas", "Receitas", "Nem gasto nem receita"])
+
+    post entries_path, params: typed
+    expect(response).to redirect_to(entries_path(month: "2026-12"))
+    expect(Entry.sole).to have_attributes(
+      description: "Feira", amount_cents: -32_50, occurred_on: Date.new(2026, 12, 18), counted_on: Date.new(2026, 12, 18),
+      category: market, confirmed?: true, learned_at: Time.current, proposed_group: nil
+    )
+    post entries_path, params: typed(direction: "in", category_id: Category.salary.id, amount: "1.200")
+    expect(Entry.last.amount_cents).to eq(1_200_00)
+  end
+
+  it "says what is wrong in what is typed" do
+    create(:account)
+    post entries_path, params: typed(description: "", amount: "", occurred_on: "", account_id: "", category_id: "")
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(errors).to eq(["Informe o valor.", "Informe o que foi.", "Informe a data.", "Escolha a categoria.", "Escolha a conta ou o cartão."])
+
+    post entries_path, params: typed(amount: "abc", occurred_on: "2026-12-21", category_id: Category.salary.id)
+    expect(errors).to match([/\AInforme um número/, /\AEssa data ainda não chegou/, /\AEssa categoria é de receita/])
+    expect(page.at_css("#entry_amount")["value"]).to eq("abc")
+    expect(Entry.count).to eq(0)
+  end
+
+  it "corrects and removes what was typed, and nothing else" do
+    feira = create(:entry, :confirmed, account:, description: "Feira", category: market)
+    from_file = create(:entry, account:, ofx_id: "a")
+    get entries_path
+    expect(page.at_css("#entry-#{feira.id} a")["href"]).to eq(edit_entry_path(feira))
+    expect(page.at_css("#entry-#{from_file.id} a")).to be_nil
+
+    get edit_entry_path(feira)
+    expect(page.at_css("#entry_amount")["value"]).to eq("10,00")
+    patch entry_path(feira), params: typed(description: "")
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(page.at_css("h1").text).to eq("Feira")
+    other = create(:category)
+    patch entry_path(feira), params: typed(description: "Sacolão", category_id: other.id)
+    expect(feira.reload).to have_attributes(description: "Sacolão", amount_cents: -32_50, category: other)
+
+    refund = create(:entry, :confirmed, account:, amount_cents: 5_00)
+    get edit_entry_path(refund)
+    expect(page.at_css("input[type=radio][checked]")["value"]).to eq("in")
+    delete entry_path(feira)
+    expect(response).to redirect_to(entries_path(month: "2026-12"))
+    get edit_entry_path(from_file)
+    expect(response).to have_http_status(:not_found)
+    expect(Entry.all).to contain_exactly(from_file, refund)
+  end
+
   it "lets go only of what the bank took back" do
-    gone = create(:entry, :confirmed, description: "SUMIU", missing_since: 5.days.ago)
-    here = create(:entry)
+    gone = create(:entry, :confirmed, description: "SUMIU", external_id: "a", missing_since: 5.days.ago)
+    here = create(:entry, external_id: "b")
     get entries_path
     expect(page.at_css("#entry-#{gone.id}").text).to include("O banco não mostra mais", "Remover")
     expect(page.at_css("#entry-#{here.id}").text).not_to include("Remover")

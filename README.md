@@ -32,7 +32,7 @@ The data in these pictures is made up.
 
 After that, Groot starts together with Docker, also when the computer restarts. If the page doesn't open, `docker compose logs app` says why.
 
-*Investimentos* is ready to use. *Dia a dia* needs your banks: see [Connect your banks](#connect-your-banks).
+*Investimentos* is ready to use. *Dia a dia* starts from your bank entries: see [Follow your day to day](#follow-your-day-to-day).
 
 ## Use it
 
@@ -56,13 +56,13 @@ With [Claude Code](https://claude.com/claude-code) open in this folder, type `/f
 
 Choose *Dia a dia* at the top. It opens in *Início*, which shows what needs you and how the month is going.
 
-1. **Connect your banks.** The steps are [below](#connect-your-banks).
+1. **Bring your entries.** [Connect your banks](#connect-your-banks) and they come in by themselves, or [do without it](#without-connecting-a-bank), with statements and what you type.
 2. **Bring what you already categorized (optional).** If you use Organizze, *Conexões* can import the last 24 months of the accounts you choose, so Groot starts out knowing your categories.
 3. **Review.** *Revisar* shows what is new in three groups: what Groot is certain of, what it suggests, and what it doesn't know. Nothing is confirmed without you, and each confirmation teaches it.
 4. **Follow the budget.** *Orçamento* splits the month's salary among your categories, by percentages you can change, and shows what is left in each one.
 5. **Remember the bills (optional).** *Contas a pagar* (under *Mais* on a phone) keeps what you pay every month. *Início* reminds you when one is due, until its payment comes from the bank or you say you paid it. It never counts as spending.
 
-New entries come in by themselves while Groot is running. When a bank asks for a new authorization, *Início* and *Revisar* tell you.
+With a bank connected, new entries come in by themselves while Groot is running. When it asks for a new authorization, *Início* and *Revisar* tell you.
 
 ### Connect your banks
 
@@ -90,6 +90,15 @@ In Groot:
 - **Pluggy refuses the access:** generate a new secret in *Acesso à API* and type it in *Conexões* → *Editar acesso*. Pluggy's secrets [expire](https://docs.pluggy.ai/docs/authentication), in general 180 days after they are generated.
 
 To see the screens before connecting a bank, there are made-up ones: see [Develop](#develop).
+
+### Without connecting a bank
+
+First, add each account or card in *Conexões* → *Adicionar conta ou cartão*. If there is none yet, Groot asks for it when you start. Then use either way, or both:
+
+- **Import a statement.** In your bank's site or app, download the statement in the OFX format. In *Lançamentos*, choose *Importar extrato*, the file and its account. What it brings goes to *Revisar*. The days may overlap with the last file: what is already in Groot doesn't come in again.
+- **Type an entry.** In *Lançamentos*, choose *Lançar*. It is good for cash and for what you don't want to wait for. If it shows up later in a statement or from the bank, with the same amount and about the same day, the two become one.
+
+You can also do this along with a connected bank. Balances and card bills only show for connected banks. If you connect the bank of one of these accounts later, Groot recognizes it by the entries they have in common.
 
 ### Guesses from Claude
 
@@ -168,7 +177,7 @@ Open the address in Safari, choose *Share* → *Add to Home Screen* and, if it a
 
 You need Ruby 4.0.10. `bin/setup` installs the rest, prepares the database and opens the app at <http://localhost:4100>. After the first time, `bin/dev` is enough. This portfolio is in `storage/development.sqlite3`, apart from the one in Docker. If that one is running, use another port: `PORT=4101 bin/dev`. To try *Dia a dia* with made-up banks, run `bin/rails sample:load`.
 
-`bin/ci` runs the linters, the security checks and the tests, with 100% coverage. The conventions are in [AGENTS.md](AGENTS.md) and the scope is in [docs/requirements.md](docs/requirements.md), in Portuguese.
+`bin/ci` runs the linters, the security checks and the tests, with 100% coverage. The conventions and what is out of scope are in [AGENTS.md](AGENTS.md).
 
 ## Contribute
 

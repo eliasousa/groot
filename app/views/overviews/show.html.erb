@@ -4,10 +4,8 @@
 
 <%= render partial: "bank_accesses/problem", collection: @problems, as: :connection %>
 
-<% if !@connected %>
-  <%= render "shared/empty", icon: "landmark", title: t(".start.title"), text: t(".start.text") do %>
-    <%= link_to t("overviews.show.start.connect"), new_bank_access_path, class: "#{button_classes} mt-6" %>
-  <% end %>
+<% if !@started %>
+  <%= render "shared/start" %>
 <% elsif @review.entries.any? %>
   <%= link_to review_path, class: "flex items-center gap-4 rounded-lg bg-primary p-4 text-on-primary hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus sm:px-6" do %>
     <%= lucide_icon("circle-check", class: "size-7 shrink-0", "aria-hidden": true) %>
@@ -25,7 +23,7 @@
 
 <div class="grid gap-6 lg:grid-cols-2 lg:items-start">
   <div class="min-w-0 space-y-6">
-    <% if @connected %>
+    <% if @started %>
       <%= render layout: "shared/section", locals: { id: "month", title: t(".budget"), link: t(".see_budget"), path: budget_path } do %>
         <div class="space-y-4 px-4 pt-1 pb-4 sm:px-6 sm:pb-6">
           <%= render "budgets/total", budget: @budget %>
@@ -43,7 +41,7 @@
       <% end %>
     <% end %>
 
-    <% if @connected || @dues.any? %>
+    <% if @started || @dues.any? %>
       <%= render layout: "shared/section", locals: { id: "payables", title: t(".payables"), link: t(".see_payables"), path: payables_path } do %>
         <% if @dues.any? %>
           <ul role="list" class="divide-y divide-line">

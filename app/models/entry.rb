@@ -7,8 +7,11 @@ class Entry < ApplicationRecord
   # What comes from the bank, and is brought up to date with it. The rest is the owner's.
   FROM_BANK = %w[
     external_id provider_id bill_id description name_key amount_cents occurred_on counted_on card_last4 installment
-    installments purchased_on bill_month operation_type
+    installments purchased_on bill_month operation_type ofx_id
   ].freeze
+
+  # Who else knows this entry, each by an id of its own. What has none was typed by the owner.
+  SOURCES = %w[external_id ofx_id organizze_id].freeze
 
   belongs_to :account
   belongs_to :bill, optional: true
@@ -28,6 +31,7 @@ class Entry < ApplicationRecord
   scope :newest_first, -> { order(counted_on: :desc, id: :desc) }
   # What the bank stopped showing for days, and so isn't coming back.
   scope :gone, -> { where(missing_since: ..BankConnection::Sync::GONE_AFTER.ago) }
+  scope :manual, -> { where(SOURCES.index_with(nil)) }
   scope :present_in_bank, -> { where(missing_since: nil).or(where(missing_since: BankConnection::Sync::GONE_AFTER.ago..)) }
   # Installments to come wait for their month, and what is older than the connection isn't asked for.
   scope :to_review, lambda {
@@ -70,11 +74,15 @@ class Entry < ApplicationRecord
       (account.card? && inflow? && name_key.include?("pagamento"))
   end
 
+  def manual? = SOURCES.none? { self[it] }
+
   def gone? = missing_since.present? && missing_since <= BankConnection::Sync::GONE_AFTER.ago
 
   # Brings what the bank says now, keeping what the owner decided. Organizze doesn't know which card was used, so nothing
-  # is replaced by a blank.
+  # is replaced by a blank. A file knows less than the bank, so it changes nothing in what the bank brought.
   def receive(row)
+    return update!(ofx_id: row.ofx_id) if external_id && row.external_id.nil?
+
     assign_attributes(row.attributes.slice(*FROM_BANK).compact)
     self.missing_since = nil
     save!

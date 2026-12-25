@@ -35,6 +35,7 @@ RSpec.describe "Bills to pay" do
   end
 
   it "asks for them in the review until they are paid" do
+    Category.start
     payable = create(:payable, description: "INSS", due_day: 24)
     found = create(:payable, description: "Aluguel", amount: "900", due_day: 26)
     create(:entry, :confirmed, amount_cents: -900_00, description: "PIX IMOBILIARIA")

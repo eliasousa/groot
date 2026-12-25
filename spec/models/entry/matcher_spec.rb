@@ -10,8 +10,9 @@ RSpec.describe Entry::Matcher do
   def matches(entries, rows) = described_class.new(entries, rows).matches.values
 
   it "goes by the ids, even when everything else changed" do
-    entries = [entry(external_id: "a"), entry(provider_id: "b"), entry(external_id: nil, organizze_id: "c")]
-    rows = [{ external_id: "a" }, { provider_id: "b" }, { external_id: nil, organizze_id: "c" }].
+    ids = [{ external_id: "a" }, { provider_id: "b" }, { external_id: nil, organizze_id: "c" }, { external_id: nil, ofx_id: "d" }]
+    entries = ids.map { entry(**it) }
+    rows = ids.
       map { entry(description: "OUTRA", amount_cents: -1, **it) }
 
     expect(matches(entries, rows)).to eq(entries)
@@ -32,6 +33,21 @@ RSpec.describe Entry::Matcher do
 
     expect(matches([old], [entry])).to eq([old])
     expect(matches([entry(external_id: nil, organizze_id: "1", occurred_on: 6.days.ago)], [entry])).to be_empty
+  end
+
+  it "takes the same purchase on another day as another one, between two files" do
+    old = entry(external_id: nil, ofx_id: "1")
+
+    expect(matches([old], [entry(external_id: nil, ofx_id: "2")])).to eq([old])
+    expect(matches([old], [entry(external_id: nil, ofx_id: "2", occurred_on: 1.day.ago)])).to be_empty
+    expect(matches([old], [entry(occurred_on: 4.days.ago)])).to eq([old])
+  end
+
+  it "finds what the owner typed when it comes from a file or the bank" do
+    typed = entry(description: "Almoço", external_id: nil)
+
+    expect(matches([typed], [entry(external_id: nil, ofx_id: "1", occurred_on: 2.days.ago)])).to eq([typed])
+    expect(matches([typed], [entry])).to eq([typed])
   end
 
   it "tells two of the same amount by the day, when they are close" do

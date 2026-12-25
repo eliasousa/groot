@@ -1,0 +1,4 @@
+<%# locals: (id:, errors:) %>
+<p id="<%= id %>" class="flex items-start gap-1.5 text-sm font-medium text-danger-ink">
+  <%= lucide_icon("circle-alert", class: "mt-0.5 size-4 shrink-0", "aria-hidden": true) %><%= errors.to_sentence.upcase_first %>
+</p>
