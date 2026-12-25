@@ -183,7 +183,7 @@ You need Ruby 4.0.10. `bin/setup` installs the rest, prepares the database and o
 
 Found a bug or have an idea? [Open an issue](https://github.com/eliasousa/groot/issues), in English or Portuguese, and leave your own amounts, accounts and credentials out of it. Before a big change, open one too, so we agree on it first: Groot is kept small on purpose.
 
-For a pull request, make sure `bin/ci` passes. The system tests need Chrome or Chromium. To report a vulnerability, see [SECURITY.md](SECURITY.md).
+For a pull request, make sure `bin/ci` passes. The system tests need Chrome or Chromium. Write it in English and fill in the [template](.github/pull_request_template.md) that GitHub shows: what changes, the evidence that it works, and what could go wrong when it is merged. To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
 ## License
 
