@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Fails when a pull request changes what is on the screen without a system spec that walks through it, or without the
+# spec's recordings, phone and desktop, in the description (bin/record_gifs). Runs in .github/workflows/recordings.yml.
+#
+#   BODY="$(gh pr view 1 --json body -q .body)" bin/check_recordings origin/main
+#
+# The label "no recording" lets through what has nothing to show, such as a refactor of a view.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+base=${1:-origin/main}
+if [[ ",${LABELS:-}," == *",no recording,"* ]]; then
+  echo "Skipped by the \"no recording\" label."
+  exit 0
+fi
+
+interface=$(git diff --name-only "$base...HEAD" -- 'app/views/*.html.erb' app/helpers app/javascript app/assets)
+if [[ -z $interface ]]; then
+  echo "Nothing on the screen changed."
+  exit 0
+fi
+
+missing=()
+specs=$(git diff --name-only --diff-filter=d "$base...HEAD" -- 'spec/system/*_spec.rb')
+[[ -n $specs ]] || missing+=("a system spec, added or changed in spec/system, that walks through the change")
+
+# Where GitHub keeps what is attached to a description.
+recordings=$(grep -oE 'https://github\.com/user-attachments/assets/[A-Za-z0-9-]+' <<< "${BODY:-}" | sort -u | wc -l || true)
+((recordings >= 2)) || missing+=("the phone and desktop recordings in the description, made with bin/record_gifs ${specs:-spec/system/your_spec.rb}")
+
+if ((${#missing[@]} == 0)); then
+  echo "The change has a system spec and its recordings."
+  exit 0
+fi
+
+echo "This pull request changes what is on the screen:"
+sed 's/^/  /' <<< "$interface"
+echo "It is missing:"
+printf '  - %s\n' "${missing[@]//$'\n'/ }"
+exit 1

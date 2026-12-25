@@ -1,0 +1,27 @@
+name: Recordings
+
+# Apart from CI, because it also runs when the description or the labels change.
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: recordings-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  recordings:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - run: bin/check_recordings "$BASE"
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          BODY: ${{ github.event.pull_request.body }}
+          LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}

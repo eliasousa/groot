@@ -5,8 +5,7 @@ require "rails_helper"
 RSpec.describe "Bills to pay" do
   it "are remembered in the review until they are paid" do
     due = 3.days.from_now.to_date
-    visit overview_path
-    click_link "Contas a pagar"
+    visit payables_path
     click_link "Adicionar conta"
     fill_in "Nome", with: "Aulas de violão"
     fill_in "Valor aproximado", with: "850"
@@ -20,7 +19,7 @@ RSpec.describe "Bills to pay" do
     click_button "Já paguei Aulas de violão"
     expect(page).to have_no_text("Vence em")
 
-    click_link "Contas a pagar"
+    visit payables_path
     click_button "Desfazer o pagamento de Aulas de violão"
     expect(page).to have_button("Já paguei Aulas de violão")
     expect(page).to have_no_text("foi marcada como paga")

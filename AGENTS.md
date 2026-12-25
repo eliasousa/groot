@@ -14,6 +14,7 @@ Groot has two areas, each with its own menu. **Investimentos** tells one person 
 bin/dev                                  # http://localhost:4100, with the Tailwind watcher
 bin/rspec spec/models/holding_spec.rb:9  # single file / example
 COVERAGE=true bin/rspec                  # full suite with the 100% coverage gate
+bin/record_gifs spec/system/x_spec.rb    # system specs as phone and desktop GIFs in tmp/recordings (needs ffmpeg)
 bin/rubocop -A                           # Ruby lint
 bundle exec erb_lint --lint-all          # ERB lint
 bin/ci                                   # every gate
@@ -27,7 +28,8 @@ The owner's real portfolio is in the `groot_storage` Docker volume, and the `sto
 
 - 100% line and branch coverage over `app/` and `lib/`.
 - Bullet raises on N+1 queries and missing translations raise. UI text is pt-BR and lives in the locale files.
-- A new or changed screen has a system spec walking it once, with its variations in request specs.
+- A new or changed screen has a system spec walking it once, with its variations in request specs. Its phone and desktop recordings go in the pull request, and `bin/check_recordings` fails there without them. Look at each GIF before attaching it: every step has to be in it. When one is missing, fix the spec, not the recorder.
+- To attach them, write the body with the local paths, `![Alt](tmp/recordings/x_mobile.gif)`, and give each one to `gh pr create --body-file … --attach tmp/recordings/x_mobile.gif`, which uploads it and rewrites the link. It needs `gh` 2.99 or later.
 
 ## Code
 

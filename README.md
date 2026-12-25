@@ -185,6 +185,14 @@ Found a bug or have an idea? [Open an issue](https://github.com/eliasousa/groot/
 
 For a pull request, make sure `bin/ci` passes. The system tests need Chrome or Chromium. Write it in English and fill in the [template](.github/pull_request_template.md) that GitHub shows: what changes, the evidence that it works, and what could go wrong when it is merged. To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
+If it changes what is on the screen, it also needs a system spec that walks through the change, and its recordings in the description, on a phone and on a desktop. You need [ffmpeg](https://ffmpeg.org) to make them:
+
+```sh
+bin/record_gifs spec/system/goals_spec.rb   # the GIFs go to tmp/recordings
+```
+
+Drag the two files into the description. A check on the pull request fails while the spec or the recordings are missing.
+
 ## License
 
 [MIT](LICENSE).

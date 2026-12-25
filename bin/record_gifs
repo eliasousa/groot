@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Records system specs as GIFs at mobile and desktop viewports (spec/support/system_recording.rb).
+#
+#   bin/record_gifs                                   # every system spec
+#   bin/record_gifs spec/system/goals_spec.rb
+#
+# Output: tmp/recordings/<example>_mobile.gif and <example>_desktop.gif. Needs ffmpeg.
+# They go in the pull request of what changes the interface: see bin/check_recordings.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+command -v ffmpeg >/dev/null || { echo "ffmpeg is required (brew install ffmpeg / apt install ffmpeg)" >&2; exit 1; }
+
+# The specs render with the compiled stylesheet, which a class added since the last build is missing from.
+bin/rails tailwindcss:build
+
+rm -rf tmp/recordings
+for viewport in mobile desktop; do
+  RECORD_GIF=$viewport bin/rspec "${@:-spec/system}"
+done
