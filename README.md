@@ -151,6 +151,10 @@ GROOT_HOSTS=my-server.local
 
 Run `docker compose up -d` again and open `http://192.168.0.10:4100` on the other device. From then on, use that address on this machine too.
 
+### Install it on an iPhone
+
+Open the address in Safari, choose *Share* → *Add to Home Screen* and, if it appears, leave *Open as Web App* on. Groot gets its own icon and opens without the browser's bars. It still needs to reach the machine Groot runs on: with Tailscale, keep it connected on the phone.
+
 ## Develop
 
 You need Ruby 4.0.10. `bin/setup` installs the rest, prepares the database and opens the app at <http://localhost:4100>. After the first time, `bin/dev` is enough. This portfolio is in `storage/development.sqlite3`, apart from the one in Docker. If that one is running, use another port: `PORT=4101 bin/dev`. To try *Dia a dia* with made-up banks, run `bin/rails sample:load`.

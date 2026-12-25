@@ -6,6 +6,12 @@
     <%= csrf_meta_tags %>
     <%= yield :head %>
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="manifest" href="<%= pwa_manifest_path(format: :json) %>">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <%# The --color-surface of each theme, which is the color of the header. %>
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#1c1c1a" media="(prefers-color-scheme: dark)">
     <link rel="preload" href="<%= asset_path("archivo-latin.woff2") %>" as="font" type="font/woff2" crossorigin>
     <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>

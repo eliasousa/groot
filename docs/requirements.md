@@ -124,6 +124,11 @@ Se o resultado divergir, mostrar a conta em vez de mudar o esperado.
 - Um arquivo inválido, danificado ou de uma versão mais nova do app não altera nada. Um de versão mais antiga continua servindo.
 - O arquivo é um JSON, sem compactar, porque o Chrome se recusa a baixar um arquivo compactado de um endereço sem HTTPS, como o do Tailscale. Nele, `app` é sempre `groot`, `version` é a do banco de dados e `tables` tem as linhas de cada tabela.
 
+## Instalar no celular
+
+- No iPhone, o app pode ir para a Tela de Início, com ícone próprio, e abre em tela cheia, sem as barras do navegador, na última área usada.
+- Não funciona sem conexão com a máquina em que roda, e nada fica guardado no celular além das preferências. Um service worker exigiria HTTPS, e o iPhone não precisa dele para instalar.
+
 ## Perguntas padrão
 
 SIM é sempre a resposta boa.

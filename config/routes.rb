@@ -3,6 +3,9 @@
 Rails.application.routes.draw do
   root "areas#show"
 
+  # What a phone reads to install the app
+  get "manifest", to: "rails/pwa#manifest", as: :pwa_manifest
+
   # Investimentos
   resource :portfolio, only: %i[show update]
   resource :prices, only: :update
