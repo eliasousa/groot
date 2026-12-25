@@ -2,6 +2,8 @@
 
 # What went in or out of an account or a card ("lançamento"). The amount is in cents, negative when it went out.
 class Entry < ApplicationRecord
+  BILL_PAYMENT = /(pagamento|pagto|pgto|pag).*(fatura|cartao)/
+
   # What comes from the bank, and is brought up to date with it. The rest is the owner's.
   FROM_BANK = %w[
     external_id provider_id bill_id description name_key amount_cents occurred_on counted_on card_last4 installment
@@ -61,6 +63,12 @@ class Entry < ApplicationRecord
   def inflow? = amount_cents >= 0
 
   def confirmed? = confirmed_at.present?
+
+  # Banks don't always give it a type of its own, so its name counts too.
+  def bill_payment?
+    operation_type == "PAGAMENTO_FATURA" || name_key.match?(BILL_PAYMENT) ||
+      (account.card? && inflow? && name_key.include?("pagamento"))
+  end
 
   def gone? = missing_since.present? && missing_since <= BankConnection::Sync::GONE_AFTER.ago
 

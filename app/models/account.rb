@@ -52,13 +52,17 @@ class Account < ApplicationRecord
     last
   end
 
-  # Unknown when the bank doesn't say which bill each purchase goes to.
+  # Unknown when the bank doesn't say which bill each purchase goes to. Some banks call a bill by the month it is due and
+  # others by the one it closes, so the open one is what comes after the last that closed, by the name the bank gave it.
+  # The payment of the one before comes among its purchases.
   def open_bill_cents
     open = entries.present_in_bank.where(bill_id: nil).where.not(bill_month: nil)
-    last_closed = bills.map(&:due_on).max
-    open = open.where(bill_month: last_closed.next_month.beginning_of_month..) if last_closed
+    if bills.any?
+      last_closed = entries.joins(:bill).maximum(:bill_month) or return
+      open = open.where(bill_month: last_closed.next_month..)
+    end
     month = open.minimum(:bill_month) or return
 
-    -open.where(bill_month: month).where("operation_type IS NOT 'PAGAMENTO_FATURA'").sum(:amount_cents)
+    -open.where(bill_month: month).reject { it.inflow? && it.bill_payment? }.sum(&:amount_cents)
   end
 end

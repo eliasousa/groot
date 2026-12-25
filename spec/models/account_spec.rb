@@ -27,6 +27,26 @@ RSpec.describe Account do
     expect(card.reload.current_bill).to have_attributes(due_on: Date.new(2027, 1, 5), total_cents: 7_00, closed: false)
   end
 
+  it "adds up the open one when the bank calls it by the month it closes" do
+    last = card.bills.create!(external_id: "a", due_on: Date.new(2026, 12, 5), total_cents: 500_00)
+    buy(-500_00, Date.new(2026, 11, 1), bill: last)
+    buy(-60_00, Date.new(2026, 11, 1))
+    buy(-10_00, Date.new(2026, 12, 1))
+    buy(-5_00, Date.new(2026, 12, 1), description: "PAG*CARTAO PRESENTE")
+    buy(3_00, Date.new(2026, 12, 1), description: "ESTORNO LOJA")
+    buy(500_00, Date.new(2026, 12, 1), description: "PAGAMENTO DE FATURA", operation_type: "PAGAMENTO")
+    buy(-20_00, Date.new(2027, 1, 1))
+
+    expect(card.reload.current_bill).to have_attributes(due_on: Date.new(2027, 1, 5), total_cents: 12_00, closed: false)
+  end
+
+  it "doesn't guess the open one when nothing says how the bank calls its bills" do
+    card.bills.create!(external_id: "a", due_on: Date.new(2026, 12, 5), total_cents: 500_00)
+    buy(-10_00, Date.new(2026, 12, 1))
+
+    expect(card.reload.current_bill.total_cents).to be_nil
+  end
+
   it "says what it knows when the bank says little" do
     expect(card.current_bill).to have_attributes(due_on: Date.new(2027, 1, 5), total_cents: nil)
 

@@ -7,7 +7,6 @@ class Entry::Learning
   CERTAIN_PERCENT = 90
   CARD_PURCHASES = 5
   CARD_PERCENT = 70
-  BILL_PAYMENT = /(pagamento|pagto|pgto|pag).*(fatura|cartao)/
 
   Example = Data.define(:name_key, :inflow, :card_last4, :category_id, :forgotten)
 
@@ -59,8 +58,7 @@ class Entry::Learning
   end
 
   def bill_payment(entry)
-    return unless entry.operation_type == "PAGAMENTO_FATURA" || entry.name_key.match?(BILL_PAYMENT) ||
-      (entry.account.card? && entry.inflow? && entry.name_key.include?("pagamento"))
+    return unless entry.bill_payment?
 
     Entry::Proposal.new(category: Category.bill_payment, group: "suggested", reason: :bill_payment)
   end
