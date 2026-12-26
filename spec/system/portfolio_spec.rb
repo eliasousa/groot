@@ -63,6 +63,32 @@ RSpec.describe "Keeping the portfolio" do
     expect(page).to have_css("dd", text: "R$ 6.150,00")
   end
 
+  it "saves only what was changed, so a page left open doesn't undo what was recorded meanwhile" do
+    cdb, = %w[CDB Tesouro].map { create(:holding, :fixed_income, portfolio: Portfolio.current, name: it, amount: "500") }
+    visit portfolio_path
+    cdb.update!(amount: "700")
+
+    fill_in "Valor atual de Tesouro", with: "1.200"
+    click_button "Salvar"
+
+    expect(page).to have_text("Carteira atualizada.")
+    expect(page).to have_field("Valor atual de CDB", with: "700,00")
+  end
+
+  it "saves the other changes too once the refused one is fixed" do
+    %w[CDB Tesouro].each { create(:holding, :fixed_income, portfolio: Portfolio.current, name: it, amount: "500") }
+    visit portfolio_path
+    fill_in "Valor atual de CDB", with: "700"
+    fill_in "Valor atual de Tesouro", with: "muito"
+    click_button "Salvar"
+    expect(page).to have_text("Nada foi salvo. Corrija os campos destacados.")
+
+    fill_in "Valor atual de Tesouro", with: "1.200"
+    click_button "Salvar"
+    expect(page).to have_text("Carteira atualizada.")
+    expect(Holding.order(:name).pluck(:amount)).to eq([700, 1_200])
+  end
+
   describe "with changes not saved" do
     before do
       create(:holding, portfolio: Portfolio.current, name: "ACAO3", quantity: "100")
