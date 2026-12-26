@@ -6,7 +6,7 @@
   <section class="space-y-3" aria-labelledby="<%= questionnaire %>">
     <h2 id="<%= questionnaire %>" class="text-xl font-medium"><%= t(questionnaire, scope: :questionnaires) %></h2>
     <% if (questions = @questions[questionnaire]) %>
-      <ul role="list" class="divide-y divide-line rounded-lg border border-line bg-surface shadow-xs">
+      <ul role="list" class="divide-y divide-line <%= card_classes %>">
         <% questions.each do |question| %>
           <li class="px-4 py-3 sm:px-6">
             <%= link_to question.criterion, edit_question_path(question),

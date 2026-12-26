@@ -9,7 +9,6 @@ module EverydayHelper
   }.freeze
   CHECKBOX = "size-5 shrink-0 cursor-pointer rounded-xs accent-primary focus-visible:outline-2 " \
              "focus-visible:outline-offset-2 focus-visible:outline-focus"
-  CARD = "rounded-lg border border-line bg-surface shadow-xs"
   # What it is over reaches the edges of the row, which has to be `relative`.
   ROW_BUTTON = "inline-flex max-w-full cursor-pointer items-center gap-1 text-left font-medium outline-none after:absolute " \
                "after:inset-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-focus"
@@ -19,8 +18,6 @@ module EverydayHelper
   def row_button_classes = ROW_BUTTON
 
   def checkbox_classes = CHECKBOX
-
-  def card_classes = CARD
 
   # Cents as money, hidden with the rest of the values.
   def cents(amount, whole: nil)

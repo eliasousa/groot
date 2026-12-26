@@ -1,6 +1,6 @@
 <%# locals: (contribution:) %>
 <%= form_with model: contribution, url: new_contribution_path, method: :get,
-              class: "space-y-5 rounded-lg border border-line bg-surface p-4 shadow-xs sm:p-6" do |form| %>
+              class: "space-y-5 p-4 sm:p-6 #{card_classes}" do |form| %>
   <div class="sm:max-w-form">
     <%= render "shared/number_field", form:, name: :amount, prefix: "R$", decimals: 2, options: { autofocus: !contribution.suggested? } %>
   </div>

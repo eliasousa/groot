@@ -24,6 +24,8 @@ module ApplicationHelper
                 "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " \
                 "focus-visible:border-primary aria-invalid:border-danger aria-invalid:hover:border-danger"
 
+  CARD = "rounded-lg border border-line bg-surface shadow-xs"
+
   # On a phone a button takes the whole width, unless it has to `fit` beside something.
   def button_classes(variant = :primary, fit: false)
     "#{BUTTON_BASE} #{fit ? "shrink-0 whitespace-nowrap" : "w-full sm:w-auto"} #{BUTTON_VARIANTS.fetch(variant)}"
@@ -44,6 +46,8 @@ module ApplicationHelper
   def field_input_classes
     FIELD_INPUT
   end
+
+  def card_classes = CARD
 
   # The space after the unit is non-breaking, so an amount never wraps away from its currency.
   def money(amount)

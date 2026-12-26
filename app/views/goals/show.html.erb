@@ -4,7 +4,7 @@
   <%= render "shared/page_title", title: t(".title"), subtitle: t(".subtitle") %>
 
   <%= form_with model: @portfolio, url: goals_path, method: :patch,
-                class: "space-y-5 rounded-lg border border-line bg-surface p-4 shadow-xs sm:p-6",
+                class: "space-y-5 p-4 sm:p-6 #{card_classes}",
                 data: {
                   controller: "goals",
                   action: "input->goals#add",

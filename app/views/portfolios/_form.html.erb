@@ -18,7 +18,7 @@
         </p>
       </div>
 
-      <ul role="list" class="divide-y divide-line rounded-lg border border-line bg-surface shadow-xs">
+      <ul role="list" class="divide-y divide-line <%= card_classes %>">
         <% holdings.each do |holding| %>
           <%= form.fields_for :holdings, holding, include_id: false do |fields| %>
             <%= render "holding", form: fields, holding:, portfolio: %>

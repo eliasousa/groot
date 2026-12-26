@@ -1,5 +1,5 @@
 <%# locals: (question:) %>
-<%= form_with model: question, class: "space-y-5 rounded-lg border border-line bg-surface p-4 shadow-xs sm:p-6" do |form| %>
+<%= form_with model: question, class: "space-y-5 p-4 sm:p-6 #{card_classes}" do |form| %>
   <%= form.hidden_field :questionnaire if question.new_record? %>
   <%= render "shared/field", form:, name: :criterion, options: { autofocus: question.new_record? && question.errors.none? } %>
   <%= render "shared/field", form:, name: :text, hint: t(".text_hint") %>

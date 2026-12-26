@@ -1,5 +1,5 @@
 <%# locals: (portfolio:) %>
-<section class="flex flex-col gap-4 rounded-lg border border-line bg-surface p-4 shadow-xs sm:flex-row sm:items-end sm:justify-between sm:p-6">
+<section class="flex flex-col gap-4 p-4 sm:flex-row sm:items-end sm:justify-between sm:p-6 <%= card_classes %>">
   <dl>
     <dt class="text-sm text-ink-muted"><%= t(".total") %></dt>
     <dd class="mt-1 text-3xl font-semibold tabular-nums"><%= private_money(portfolio.value) %></dd>
