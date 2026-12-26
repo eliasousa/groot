@@ -2,21 +2,21 @@
 
 module EverydayHelper
   CHIP = "inline-flex min-h-touch min-w-0 max-w-full cursor-pointer items-center gap-1.5 rounded-full border px-3 text-left text-base " \
-         "font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+         "font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
   CHIP_VARIANTS = {
-    chosen: "border-line-strong bg-surface text-ink hover:bg-surface-hover",
-    empty: "border-dashed border-line-strong bg-surface text-primary hover:bg-primary-soft"
+    chosen: "border-line bg-surface text-ink hover:bg-surface-hover",
+    empty: "border-dashed border-line-strong bg-surface text-ink hover:bg-surface-hover"
   }.freeze
   CHECKBOX = "size-5 shrink-0 cursor-pointer rounded-xs accent-primary focus-visible:outline-2 " \
              "focus-visible:outline-offset-2 focus-visible:outline-focus"
   CARD = "rounded-lg border border-line bg-surface shadow-xs"
   # What it is over reaches the edges of the row, which has to be `relative`.
-  ROW_BUTTON = "inline-flex max-w-full cursor-pointer items-center gap-1 text-left font-semibold outline-none after:absolute " \
+  ROW_BUTTON = "inline-flex max-w-full cursor-pointer items-center gap-1 text-left font-medium outline-none after:absolute " \
                "after:inset-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-focus"
 
   def chip_classes(variant) = "#{CHIP} #{CHIP_VARIANTS.fetch(variant)}"
 
-  def row_button_classes(category) = "#{ROW_BUTTON} #{"text-primary" unless category}"
+  def row_button_classes = ROW_BUTTON
 
   def checkbox_classes = CHECKBOX
 
@@ -72,14 +72,14 @@ module EverydayHelper
   # When the bank last updated, or what to do when it can't.
   def connection_status(connection)
     updated = connection.bank_updated_at ? t("bank_connections.updated_at", time: l(connection.bank_updated_at, format: :short)) : t("bank_connections.never")
-    [(t(connection.problem, scope: "bank_connections.problems") if connection.problem), updated].compact.join(" ")
+    connection.problem ? "#{t(connection.problem, scope: "bank_connections.problems")} #{updated}." : updated
   end
 
   def due_status(due)
     date = l(due.date, format: :short_day)
     return t("payables.due", date:) unless due.late? || due.date.today?
 
-    tag.span(due.late? ? t("payables.late", date:) : t("payables.today"), class: "font-semibold text-warning-ink")
+    tag.span(due.late? ? t("payables.late", date:) : t("payables.today"), class: "font-medium text-warning-ink")
   end
 
   def paid_status(due)

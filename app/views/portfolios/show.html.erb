@@ -18,7 +18,7 @@
     <%= render "summary", portfolio: @portfolio %>
     <% if @portfolio.goals_set? %>
       <section class="space-y-3" aria-labelledby="allocation">
-        <h2 id="allocation" class="text-xl font-semibold"><%= t(".allocation") %></h2>
+        <h2 id="allocation" class="text-xl font-medium"><%= t(".allocation") %></h2>
         <div class="rounded-lg border border-line bg-surface p-4 shadow-xs sm:p-6">
           <%= render "allocation", portfolio: @portfolio, percentages: @portfolio.percentages_by_class %>
         </div>
@@ -29,7 +29,7 @@
     <%= render "form", portfolio: @portfolio %>
   </div>
 <% else %>
-  <%= render "shared/empty", icon: "sprout", title: t(".empty.title"), text: t(".empty.text") do %>
+  <%= render "shared/empty", title: t(".empty.title"), text: t(".empty.text") do %>
     <%= link_to t("portfolios.show.add"), new_holding_path, class: "#{button_classes} mt-6" %>
   <% end %>
 <% end %>

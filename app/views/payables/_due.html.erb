@@ -1,7 +1,7 @@
 <%# locals: (due:) %>
 <li id="due-<%= due.payable.id %>-<%= l(due.date, format: "%Y-%m") %>" class="flex items-center justify-between gap-3 px-4 py-3 sm:px-6">
   <div class="min-w-0">
-    <p class="font-semibold break-words"><%= due.payable.description %></p>
+    <p class="font-medium break-words"><%= due.payable.description %></p>
     <p class="text-sm text-ink-muted"><%= cents(due.payable.amount_cents) %> · <%= due_status(due) %></p>
   </div>
   <%= button_to t("payables.paid"), payable_settlements_path(due.payable), params: { month: l(due.date, format: "%Y-%m") },

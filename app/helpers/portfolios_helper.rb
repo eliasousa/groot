@@ -21,11 +21,6 @@ module PortfoliosHelper
     [t("portfolios.holding.unknown"), (t("portfolios.holding.price_from", time: l(updated_at, format: :short)) if updated_at)].compact.join(" ")
   end
 
-  STANDING_CLASSES = {
-    buy: "border-success-line bg-success-soft text-success-ink",
-    wait: "border-neutral-line bg-neutral-soft text-neutral-ink"
-  }.freeze
-
   def score_text(holding)
     return t("portfolios.holding.not_scored") unless holding.scored?
 
@@ -37,36 +32,30 @@ module PortfoliosHelper
 
   # Whether to buy, to wait or why it is out. The missing score is already said beside it.
   def standing_tag(portfolio, holding)
-    case standing = portfolio.standing_of(holding)
-    when :buy, :wait
-      tag.p t(standing, scope: "portfolios.holding"),
-            class: "inline-flex rounded-full border px-2 py-0.5 text-xs font-semibold #{STANDING_CLASSES.fetch(standing)}"
+    case portfolio.standing_of(holding)
+    when :buy
+      tag.p t("portfolios.holding.buy"), class: "rounded-xs bg-primary-soft px-1.5 py-0.5 text-xs font-medium text-on-primary-soft"
+    when :wait
+      tag.p t("portfolios.holding.wait")
     when :out
       reason = holding.blocked_by
-      tag.p t("portfolios.holding.out", reason: t(reason, scope: "blocked_by")), class: "text-sm text-ink-muted" unless reason == :not_scored
+      tag.p t("portfolios.holding.out", reason: t(reason, scope: "blocked_by")) unless reason == :not_scored
     end
   end
 
-  VERDICT_CLASSES = {
-    cheap: "border-success-line bg-success-soft text-success-ink",
-    fair: "border-neutral-line bg-neutral-soft text-neutral-ink",
-    expensive: "border-warning-line bg-warning-soft text-warning-ink"
-  }.freeze
-
-  # Whether a stock is cheap, fair or expensive, or nothing when there is no fair price to tell.
-  def verdict_tag(valuation)
+  # Whether a stock is cheap, fair or expensive, or nothing when there is no fair price to tell. It has no color, because
+  # it isn't a reason to buy.
+  def verdict_name(valuation)
     verdict = valuation&.verdict
-    return unless VERDICT_CLASSES.key?(verdict)
-
-    tag.span t(verdict, scope: "holdings.valuation"),
-             class: "inline-flex rounded-full border px-2 py-0.5 text-xs font-semibold #{VERDICT_CLASSES.fetch(verdict)}"
+    t(verdict, scope: "holdings.valuation") unless verdict.nil? || verdict == :none
   end
 
   def gap_text(valuation)
     return t("holdings.valuation.none") if valuation.verdict == :none
 
-    t(valuation.gap.negative? ? "below" : "above", scope: "holdings.valuation",
-                                                   percentage: percentage(valuation.gap.abs), price: money(valuation.fair_price))
+    gap = t(valuation.gap.negative? ? "below" : "above", scope: "holdings.valuation",
+                                                         percentage: percentage(valuation.gap.abs), price: money(valuation.fair_price))
+    "#{verdict_name(valuation)} · #{gap}"
   end
 
   # A holding in one line of text, with what an import is changing in it.

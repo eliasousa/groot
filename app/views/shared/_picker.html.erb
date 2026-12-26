@@ -7,7 +7,7 @@
     <span data-picker-target="keys" hidden></span>
     <div class="flex items-start gap-3">
       <div class="min-w-0">
-        <h2 id="picker-title" class="text-lg font-semibold"><%= t(".title") %></h2>
+        <h2 id="picker-title" class="text-xl font-medium"><%= t(".title") %></h2>
         <p data-picker-target="subject" class="text-sm break-words text-ink-muted"></p>
       </div>
       <button type="button" data-action="picker#close" aria-label="<%= t(".close") %>"
@@ -19,7 +19,7 @@
     <div class="mt-4 flex flex-col gap-5">
       <% Category::KINDS.each do |kind| %>
         <section data-picker-target="kind" data-kind="<%= kind %>" class="space-y-3 [&[hidden]]:hidden" aria-labelledby="picker-<%= kind %>">
-          <h3 id="picker-<%= kind %>" class="text-sm font-semibold text-ink-muted"><%= t(kind, scope: "categories.kinds") %></h3>
+          <h3 id="picker-<%= kind %>" class="text-sm font-medium text-ink-muted"><%= t(kind, scope: "categories.kinds") %></h3>
           <% categories.fetch(kind, []).each do |category| %>
             <div class="flex flex-wrap gap-2">
               <% [category, *category.children.reject(&:archived?)].each_with_index do |choice, index| %>

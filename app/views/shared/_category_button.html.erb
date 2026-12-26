@@ -1,6 +1,6 @@
 <%# locals: (key:, entry:, category:, row: false) %>
 <%# Opens the picker for these entries. In a list, the whole `row` is the button. %>
-<button type="button" class="<%= row ? row_button_classes(category) : chip_classes(category ? :chosen : :empty) %>"
+<button type="button" class="<%= row ? row_button_classes : chip_classes(category ? :chosen : :empty) %>"
         data-action="picker#open" data-picker-key-param="<%= key %>" data-picker-subject-param="<%= entry.description %>"
         data-picker-inflow-param="<%= entry.inflow? %>"
         aria-label="<%= category ? t(".change", category: category.name, description: entry.description) : t(".choose_for", description: entry.description) %>">

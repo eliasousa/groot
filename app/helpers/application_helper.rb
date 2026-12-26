@@ -3,17 +3,16 @@
 module ApplicationHelper
   # Tailwind scans these strings to compile the utilities, so every class stays spelled out.
   BUTTON_BASE = "inline-flex min-h-touch items-center justify-center gap-2 rounded-md px-4 " \
-                "text-base font-semibold transition-colors focus-visible:outline-2 " \
+                "text-base font-medium transition-colors focus-visible:outline-2 " \
                 "focus-visible:outline-offset-2 focus-visible:outline-focus " \
                 "disabled:cursor-not-allowed aria-busy:cursor-wait"
 
   BUTTON_VARIANTS = {
     primary: "bg-primary text-on-primary hover:bg-primary-hover " \
              "disabled:bg-surface-sunken disabled:text-ink-disabled",
-    secondary: "border border-line-strong bg-surface text-ink hover:bg-surface-hover " \
-               "disabled:border-line disabled:bg-surface disabled:text-ink-disabled",
-    ghost: "text-primary hover:bg-primary-soft hover:text-on-primary-soft " \
-           "disabled:bg-transparent disabled:text-ink-disabled",
+    secondary: "bg-ink/6 text-ink hover:bg-ink/10 disabled:bg-ink/6 disabled:text-ink-disabled",
+    ghost: "text-ink-muted hover:bg-ink/6 hover:text-ink disabled:bg-transparent disabled:text-ink-disabled",
+    remove: "text-danger-ink hover:bg-danger-soft disabled:bg-transparent disabled:text-ink-disabled",
     soft: "bg-primary-soft text-on-primary-soft hover:bg-primary hover:text-on-primary " \
           "disabled:bg-surface-sunken disabled:text-ink-disabled",
     danger: "bg-danger text-on-danger hover:bg-danger-hover " \

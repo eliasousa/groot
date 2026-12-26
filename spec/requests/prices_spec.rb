@@ -18,7 +18,7 @@ RSpec.describe "Prices" do
       follow_redirect!
     end
 
-    expect(status).to eq("Preços de 23 de dezembro, 17:05.")
+    expect(status).to eq("Preços de 23 de dezembro, 17:05")
     expect(page.text.squish).to include("Total R$ 5.000,00", "Dólar: R$ 5,00", "US$ 500,00")
   end
 

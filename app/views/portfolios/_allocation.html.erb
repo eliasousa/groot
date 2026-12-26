@@ -1,16 +1,14 @@
 <%# locals: (portfolio:, percentages:) %>
+<%# Green is for the classes below their goal, by the number that is shown: it is where the next contribution goes. %>
 <ul role="list" class="space-y-4">
   <% percentages.each do |asset_class, percentage| %>
     <% goal = portfolio.goal_of(asset_class) %>
-    <li>
+    <li class="space-y-2">
       <div class="flex flex-wrap items-baseline justify-between gap-x-4 text-base">
-        <span class="font-semibold"><%= asset_class.name %></span>
+        <span class="font-medium"><%= asset_class.name %></span>
         <span class="tabular-nums"><%= percentage(percentage) %> <span class="text-ink-muted">· <%= t(".goal", goal:) %></span></span>
       </div>
-      <div aria-hidden="true" class="relative mt-2 h-2 rounded-full bg-neutral-soft">
-        <div class="h-full rounded-full bg-primary" style="width: <%= percentage.round(2) %>%"></div>
-        <div class="absolute -top-1 h-4 w-0.5 bg-ink" style="left: min(<%= goal %>%, 100% - 2px)"></div>
-      </div>
+      <%= render "shared/bar", percent: percentage.round(2), fill: percentage.round(1) < goal ? "bg-primary" : "bg-ink-subtle", mark: goal %>
     </li>
   <% end %>
 </ul>

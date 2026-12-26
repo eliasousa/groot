@@ -7,8 +7,8 @@
     <% @contributions.each_with_index do |contribution, index| %>
       <li class="rounded-lg border border-line bg-surface shadow-xs">
         <div class="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-line px-4 py-3 sm:px-6">
-          <h2 class="text-lg font-semibold"><%= l(contribution.created_at.to_date, format: :long) %></h2>
-          <p class="font-semibold tabular-nums"><%= private_money(contribution.total) %></p>
+          <h2 class="font-medium"><%= l(contribution.created_at.to_date, format: :long) %></h2>
+          <p class="font-medium tabular-nums"><%= private_money(contribution.total) %></p>
         </div>
         <ul role="list" class="space-y-1 px-4 py-3 sm:px-6">
           <% contribution.purchases.each do |purchase| %>
@@ -19,7 +19,7 @@
           <% end %>
         </ul>
         <% if index.zero? %>
-          <div class="border-t border-line px-2 py-1 sm:px-4">
+          <div class="border-t border-line px-2 py-1">
             <%= button_to contribution_path(contribution), method: :delete, class: button_classes(:ghost),
                                                            form: { data: { turbo_confirm: t(".confirm") } } do %>
               <%= lucide_icon("undo-2", class: "size-5", "aria-hidden": true) %><%= t(".undo") %>

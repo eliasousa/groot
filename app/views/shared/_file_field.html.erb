@@ -1,8 +1,8 @@
 <%# locals: (form:, name:, label: nil, errors: []) %>
-<div class="space-y-1.5">
-  <%= form.label name, label, class: "block text-sm font-semibold text-ink" %>
+<div class="space-y-2">
+  <%= form.label name, label, class: "block text-sm font-medium text-ink" %>
   <%= form.file_field name, required: true, aria: { invalid: errors.any?.presence, describedby: ("#{form.field_id(name)}-error" if errors.any?) },
-                            class: "block w-full min-h-touch text-base text-ink file:mr-3 file:min-h-touch file:cursor-pointer file:rounded-md file:border file:border-solid file:border-line-strong file:bg-surface file:px-4 file:font-semibold file:text-ink hover:file:bg-surface-hover" %>
+                            class: "block w-full min-h-touch text-base text-ink file:mr-3 file:min-h-touch file:cursor-pointer file:rounded-md file:border-0 file:bg-ink/6 file:px-4 file:font-medium file:text-ink hover:file:bg-ink/10" %>
   <% if errors.any? %>
     <%= render "shared/field_error", id: "#{form.field_id(name)}-error", errors: %>
   <% end %>

@@ -1,0 +1,14 @@
+<%# locals: (percent:, fill:, mark: nil, label: nil) %>
+<%# How far something went. The numbers beside it say the same. The `mark` is where it should be: the goal of a class, or
+    how much of the month has gone by. %>
+<span aria-hidden="true" class="relative block <%= "pb-6" if label %>">
+  <span class="block h-2 overflow-hidden rounded-full bg-neutral-soft">
+    <span class="block h-full rounded-full <%= fill %>" style="width: <%= percent %>%"></span>
+  </span>
+  <% if mark %>
+    <span class="absolute -top-1 h-4 w-0.5 rounded-full bg-ink ring-2 ring-surface" style="left: min(<%= mark %>%, 100% - 2px)"></span>
+  <% end %>
+  <% if label %>
+    <span class="absolute top-4 text-xs text-ink-muted" style="left: <%= mark %>%; transform: translateX(-<%= mark %>%)"><%= label %></span>
+  <% end %>
+</span>

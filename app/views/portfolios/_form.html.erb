@@ -11,9 +11,9 @@
     <% value = portfolio.value_of(holdings) %>
     <section class="space-y-3" aria-labelledby="<%= asset_class.key %>">
       <div class="flex flex-wrap items-baseline justify-between gap-x-4">
-        <h2 id="<%= asset_class.key %>" class="text-xl font-semibold"><%= asset_class.name %></h2>
+        <h2 id="<%= asset_class.key %>" class="text-xl font-medium"><%= asset_class.name %></h2>
         <p class="tabular-nums">
-          <span class="values-hidden:hidden"><span class="font-semibold"><%= money(value) %></span> ·</span>
+          <span class="values-hidden:hidden"><span class="font-medium"><%= money(value) %></span> ·</span>
           <span class="text-ink-muted"><%= percentage(portfolio.percentage_of(value)) %></span>
         </p>
       </div>
@@ -34,8 +34,8 @@
   <% end %>
 
   <div data-unsaved-target="bar" hidden
-       class="sticky bottom-dock flex flex-col gap-3 rounded-lg border border-line bg-surface p-4 shadow-lg sm:flex-row sm:items-center [&[hidden]]:hidden">
-    <p class="text-base font-semibold sm:mr-auto"><%= t(".unsaved") %></p>
+       class="sticky bottom-dock flex flex-col gap-3 rounded-lg border border-line bg-surface p-4 shadow-lg sm:flex-row sm:items-center sm:px-6 [&[hidden]]:hidden">
+    <p class="text-base font-medium sm:mr-auto"><%= t(".unsaved") %></p>
     <%= link_to t(".discard"), portfolio_path, class: "#{button_classes(:secondary)} max-sm:order-last", data: { action: "unsaved#discard" } %>
     <%= form.button t(".save"), class: button_classes, data: { turbo_submits_with: t(".saving") } %>
   </div>

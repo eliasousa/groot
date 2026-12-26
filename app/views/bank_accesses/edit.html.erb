@@ -3,7 +3,7 @@
 <div class="mx-auto max-w-form space-y-6">
   <%= render "shared/page_title", title: @access.name_was %>
   <%= render "form", access: @access %>
-  <%= button_to bank_access_path(@access), method: :delete, class: "#{button_classes(:ghost)} text-danger-ink", form: { data: { turbo_confirm: t(".confirm") } } do %>
+  <%= button_to bank_access_path(@access), method: :delete, class: button_classes(:remove), form: { data: { turbo_confirm: t(".confirm") } } do %>
     <%= lucide_icon("unplug", class: "size-5", "aria-hidden": true) %><%= t(".remove") %>
   <% end %>
 </div>

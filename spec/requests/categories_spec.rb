@@ -3,7 +3,7 @@
 require "rails_helper"
 
 RSpec.describe "Categories" do
-  def titles = page.css("main ul[role=list] a.text-primary").map(&:text)
+  def titles = page.css("main ul[role=list] a[href$='/edit']").map(&:text)
 
   it "adds, renames, archives and brings back" do
     get categories_path

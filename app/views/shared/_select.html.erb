@@ -1,7 +1,7 @@
 <%# locals: (form:, name:, choices:, error: name, prompt: nil) %>
 <% errors = form.object.errors[error] %>
-<div class="space-y-1.5">
-  <%= form.label name, class: "block text-sm font-semibold text-ink" %>
+<div class="space-y-2">
+  <%= form.label name, class: "block text-sm font-medium text-ink" %>
   <%= form.select name, choices, { prompt: }, class: field_input_classes, autofocus: errors.any?,
                                               aria: { invalid: errors.any?.presence, describedby: ("#{form.field_id(name)}-error" if errors.any?) } %>
   <% if errors.any? %>

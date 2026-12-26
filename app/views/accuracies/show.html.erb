@@ -7,20 +7,20 @@
     <table class="w-full text-base">
       <thead class="text-sm text-ink-muted">
         <tr class="border-b border-line">
-          <th scope="col" class="px-4 py-3 text-left font-semibold sm:px-6"><%= t(".month") %></th>
+          <th scope="col" class="px-4 py-3 text-left font-medium sm:px-6"><%= t(".month") %></th>
           <% Entry::Accuracy::GROUPS.each do |group| %>
-            <th scope="col" class="px-3 py-3 text-right font-semibold sm:px-6"><%= t(group, scope: "accuracies.show.groups") %></th>
+            <th scope="col" class="px-3 py-3 text-right font-medium sm:px-6"><%= t(group, scope: "accuracies.show.groups") %></th>
           <% end %>
         </tr>
       </thead>
       <tbody class="divide-y divide-line">
         <% @months.each do |month, scores| %>
           <tr>
-            <th scope="row" class="px-4 py-3 text-left font-semibold sm:px-6"><%= month_name(month) %></th>
+            <th scope="row" class="px-4 py-3 text-left font-medium sm:px-6"><%= month_name(month) %></th>
             <% Entry::Accuracy::GROUPS.each do |group| %>
               <td class="px-3 py-3 text-right tabular-nums sm:px-6">
                 <% if (score = scores[group]) %>
-                  <span class="font-semibold"><%= score.percent %>%</span>
+                  <span class="font-medium"><%= score.percent %>%</span>
                   <span class="block text-sm whitespace-nowrap text-ink-muted"><%= t(".accepted", accepted: score.accepted, total: score.total) %></span>
                 <% else %>–<% end %>
               </td>

@@ -13,7 +13,7 @@
                 } do |form| %>
     <% @principals.each do |category| %>
       <div class="flex items-center justify-between gap-4">
-        <%= form.label "percent_#{category.id}", category.name, class: "min-w-0 text-base font-semibold break-words" %>
+        <%= form.label "percent_#{category.id}", category.name, class: "min-w-0 text-base font-medium break-words" %>
         <div class="relative w-28 shrink-0">
           <%= text_field_tag "budget_plan[percents][#{category.id}]", @plan.percent_of(category), id: "percent_#{category.id}",
                                                                                                   inputmode: "numeric", autocomplete: "off", class: "#{field_input_classes} pr-8 text-right tabular-nums", data: { goals_target: "goal" } %>
@@ -22,7 +22,7 @@
       </div>
     <% end %>
 
-    <p data-goals-target="total" role="status" class="text-base font-semibold <%= "text-danger-ink" if @plan.errors.any? %>"><%= percents_total(@plan.total) %></p>
+    <p data-goals-target="total" role="status" class="text-base font-medium <%= "text-danger-ink" if @plan.errors.any? %>"><%= percents_total(@plan.total) %></p>
 
     <div class="flex flex-col gap-2 sm:flex-row-reverse">
       <%= form.button t(".save"), name: nil, class: button_classes, data: { turbo_submits_with: t(".saving") } %>

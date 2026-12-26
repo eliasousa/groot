@@ -4,7 +4,7 @@
   <%= render "shared/page_title", title: @category.name_was, subtitle: @category.parent&.name || t(@category.kind, scope: "categories.kinds") %>
   <%= render "form", category: @category %>
   <% unless @category.system? %>
-    <%= button_to category_archive_path(@category), class: "#{button_classes(:ghost)} text-danger-ink", form: { data: { turbo_confirm: t(".confirm") } } do %>
+    <%= button_to category_archive_path(@category), class: button_classes(:remove), form: { data: { turbo_confirm: t(".confirm") } } do %>
       <%= lucide_icon("archive", class: "size-5", "aria-hidden": true) %><%= t(".archive") %>
     <% end %>
   <% end %>

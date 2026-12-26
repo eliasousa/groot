@@ -1,9 +1,6 @@
-<%# locals: (icon:, title:, text:) %>
-<section class="flex flex-col items-center rounded-xl border border-dashed border-line-strong bg-surface px-6 py-10 text-center">
-  <span class="flex size-12 items-center justify-center rounded-full bg-primary-soft text-on-primary-soft">
-    <%= lucide_icon(icon, class: "size-6", "aria-hidden": true) %>
-  </span>
-  <h2 class="mt-4 text-lg font-semibold text-ink"><%= title %></h2>
-  <p class="mt-1 max-w-80 text-base text-ink-muted"><%= text %></p>
+<%# locals: (title:, text:) %>
+<section class="p-4 sm:p-6 <%= card_classes %>">
+  <h2 class="text-xl font-medium"><%= title %></h2>
+  <p class="mt-1 max-w-form text-base text-ink-muted"><%= text %></p>
   <%= yield %>
 </section>

@@ -23,7 +23,10 @@ RSpec.describe "The everyday part" do
     click_button "Carro, trocar a categoria de UBER TRIP", match: :first
     within("dialog") { click_button "Fechar" }
     expect(page).to have_no_css("dialog[open]")
-    click_button "Confirmar 5"
+    within("#certain") do
+      expect(page).to have_text("Selecionados 5")
+      click_button "Confirmar"
+    end
     expect(page).to have_css("h1 + p", text: "8 lançamentos")
     within("#certain") { expect(page).to have_css("li", count: 1) }
 
@@ -39,7 +42,7 @@ RSpec.describe "The everyday part" do
     expect(page).to have_no_button("Não é transferência")
     check "Selecionar PIX ENVIADO MARIA"
     check "Selecionar PIX ENVIADO JOAO PEREIRA"
-    expect(page).to have_text("2 selecionados")
+    expect(page).to have_text("Selecionados 2")
     find("[data-selection-target=bar]").click_button("Escolher categoria")
     within("dialog") { click_button "Prazeres" }
     expect(page).to have_no_css("li", text: "PIX ENVIADO")
@@ -98,7 +101,7 @@ RSpec.describe "The everyday part" do
 
     # The bar never covers what is to be confirmed.
     visit review_path
-    button = find("#certain button", text: "Confirmar 6")
+    button = find("#certain button", text: "Confirmar")
     expect(button.evaluate_script("this.getBoundingClientRect().bottom")).
       to be < find("nav[aria-label=Principal]").evaluate_script("this.getBoundingClientRect().top")
   ensure

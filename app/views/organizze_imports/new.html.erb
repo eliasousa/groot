@@ -10,7 +10,7 @@
     <%= render "shared/field", form:, name: :token, hint: t(".token_hint"), options: { type: "password", value: (@import.token if @import.options), autocomplete: "new-password" } %>
     <% if @import.options %>
       <fieldset>
-        <legend class="text-base font-semibold"><%= t(".choose") %></legend>
+        <legend class="text-base font-medium"><%= t(".choose") %></legend>
         <%= hidden_field_tag "organizze_import[accounts][]", "", id: nil %>
         <% @import.options.each do |option| %>
           <label class="flex min-h-touch cursor-pointer items-center gap-3 py-1 text-base">

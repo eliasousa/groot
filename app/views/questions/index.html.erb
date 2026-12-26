@@ -4,13 +4,13 @@
 
 <% Question::QUESTIONNAIRES.each do |questionnaire| %>
   <section class="space-y-3" aria-labelledby="<%= questionnaire %>">
-    <h2 id="<%= questionnaire %>" class="text-xl font-semibold"><%= t(questionnaire, scope: :questionnaires) %></h2>
+    <h2 id="<%= questionnaire %>" class="text-xl font-medium"><%= t(questionnaire, scope: :questionnaires) %></h2>
     <% if (questions = @questions[questionnaire]) %>
       <ul role="list" class="divide-y divide-line rounded-lg border border-line bg-surface shadow-xs">
         <% questions.each do |question| %>
           <li class="px-4 py-3 sm:px-6">
             <%= link_to question.criterion, edit_question_path(question),
-                        class: "inline-flex min-h-touch items-center rounded-md font-semibold text-primary underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" %>
+                        class: "inline-flex min-h-touch items-center rounded-md font-medium underline decoration-line-strong underline-offset-4 hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" %>
             <p class="text-base text-ink-muted"><%= question.text %></p>
           </li>
         <% end %>

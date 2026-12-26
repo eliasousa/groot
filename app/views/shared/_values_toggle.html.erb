@@ -1,9 +1,9 @@
 <button type="button" data-controller="values" data-action="values#toggle"
-        class="-mr-2 ml-auto flex min-h-touch cursor-pointer items-center rounded-md px-2 text-sm font-semibold max-[359px]:gap-1 max-[359px]:text-xs text-ink-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-focus sm:text-base lg:mt-auto lg:mr-0 lg:ml-0 lg:px-3">
-  <span class="flex items-center gap-2 values-hidden:hidden">
+        class="-mr-2 ml-auto flex min-h-touch cursor-pointer items-center rounded-md px-2 text-sm font-medium max-[359px]:gap-1 max-[359px]:text-xs text-ink-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-focus sm:text-base lg:mt-auto lg:mr-0 lg:ml-0 lg:px-3">
+  <span class="flex items-center gap-2 lg:gap-3 values-hidden:hidden">
     <%= lucide_icon("eye-off", class: "size-5", "aria-hidden": true) %><span><%= t(".hide") %><span class="max-sm:sr-only">&#32;<%= t(".values") %></span></span>
   </span>
-  <span class="hidden items-center gap-2 values-hidden:flex">
+  <span class="hidden items-center gap-2 lg:gap-3 values-hidden:flex">
     <%= lucide_icon("eye", class: "size-5", "aria-hidden": true) %><span><%= t(".show") %><span class="max-sm:sr-only">&#32;<%= t(".values") %></span></span>
   </span>
 </button>

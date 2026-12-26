@@ -1,7 +1,7 @@
 <%# locals: (name:, previous: nil, following: nil) %>
 <nav aria-label="<%= t(".label") %>" class="flex items-center justify-between gap-1 sm:justify-start">
   <% [[previous, "chevron-left", t(".previous")], [following, "chevron-right", t(".next")]].each_with_index do |(path, icon, label), index| %>
-    <% if index == 1 %><p class="min-w-44 text-center text-lg font-semibold"><%= name %></p><% end %>
+    <% if index == 1 %><p class="min-w-44 text-center text-base font-medium"><%= name %></p><% end %>
     <% if path %>
       <%= link_to path, "aria-label": label, class: "flex size-touch items-center justify-center rounded-full hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-focus" do %>
         <%= lucide_icon(icon, class: "size-5", "aria-hidden": true) %>

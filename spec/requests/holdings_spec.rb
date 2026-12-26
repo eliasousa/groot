@@ -115,18 +115,18 @@ RSpec.describe "Holdings" do
 
       holding.update!(earnings_per_share: 4, book_value_per_share: 10, fundamentals_updated_at: Time.zone.local(2026, 12, 20, 12))
       expect(valuation).to eq(
-        "Preço justo Cara 33,3% acima do preço justo de R$ 30,00 Lucro por ação R$ 4,00 Patrimônio por ação R$ 10,00 " \
+        "Preço justo Cara · 33,3% acima do preço justo de R$ 30,00 Lucro por ação R$ 4,00 Patrimônio por ação R$ 10,00 " \
         "Pela fórmula de Graham, com dados de 20/12/2026. Não muda a nota nem a sugestão de aporte."
       )
 
       holding.update!(earnings_per_share: -4)
-      expect(valuation).to include("Sem preço justo: o lucro ou o patrimônio não é positivo.", "-R$ 4,00")
+      expect(valuation).to include("Sem preço justo: o lucro ou o patrimônio não é positivo", "-R$ 4,00")
     end
 
     it "is the one typed by hand while there is one" do
       patch holding_path(holding), params: { holding: { manual_fair_price: "41,50" } }
 
-      expect(valuation).to eq("Preço justo Justa 3,6% abaixo do preço justo de R$ 41,50 Este preço justo foi informado por você.")
+      expect(valuation).to eq("Preço justo Justa · 3,6% abaixo do preço justo de R$ 41,50 Este preço justo foi informado por você")
       get portfolio_path
       expect(page.at_css("main li").text.squish).to include("Justa")
     end

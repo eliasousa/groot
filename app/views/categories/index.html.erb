@@ -4,14 +4,14 @@
 
 <% %w[expense income].each do |kind| %>
   <section class="space-y-3" aria-labelledby="<%= kind %>">
-    <h2 id="<%= kind %>" class="text-xl font-semibold"><%= t(kind, scope: "categories.kinds") %></h2>
+    <h2 id="<%= kind %>" class="text-xl font-medium"><%= t(kind, scope: "categories.kinds") %></h2>
     <ul role="list" class="divide-y divide-line <%= card_classes %>">
       <% @categories.fetch(kind, []).each do |category| %>
         <li class="px-4 py-3 sm:px-6">
           <div class="flex items-center justify-between gap-3">
             <%= category_badge(category) %>
-            <%= link_to category.name, edit_category_path(category), class: "mr-auto inline-flex min-h-touch min-w-0 items-center font-semibold break-words text-primary underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-focus" %>
-            <%= link_to new_category_path(parent_id: category.id), class: "inline-flex min-h-touch shrink-0 items-center gap-1 text-sm font-semibold text-ink-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-focus", "aria-label": t(".add_to", category: category.name) do %>
+            <%= link_to category.name, edit_category_path(category), class: "mr-auto inline-flex min-h-touch min-w-0 items-center font-medium break-words underline decoration-line-strong underline-offset-4 hover:decoration-ink focus-visible:outline-2 focus-visible:outline-focus" %>
+            <%= link_to new_category_path(parent_id: category.id), class: "inline-flex min-h-touch shrink-0 items-center gap-1 text-sm font-medium text-ink-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-focus", "aria-label": t(".add_to", category: category.name) do %>
               <%= lucide_icon("plus", class: "size-4", "aria-hidden": true) %><%= t(".subcategory") %>
             <% end %>
           </div>
@@ -33,7 +33,7 @@
 
 <% if @archived.any? %>
   <section class="space-y-3" aria-labelledby="archived">
-    <h2 id="archived" class="text-xl font-semibold"><%= t(".archived") %></h2>
+    <h2 id="archived" class="text-xl font-medium"><%= t(".archived") %></h2>
     <ul role="list" class="divide-y divide-line <%= card_classes %>">
       <% @archived.each do |category| %>
         <li class="flex items-center justify-between gap-3 px-4 py-2 sm:px-6">

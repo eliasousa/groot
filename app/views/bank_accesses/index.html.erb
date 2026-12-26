@@ -9,12 +9,12 @@
 
 <% @accesses.each do |access| %>
   <section class="space-y-3" aria-labelledby="access-<%= access.id %>">
-    <h2 id="access-<%= access.id %>" class="text-xl font-semibold"><%= access.name %></h2>
+    <h2 id="access-<%= access.id %>" class="text-xl font-medium"><%= access.name %></h2>
     <% if access.sample? %><p class="text-base text-ink-muted"><%= t(".sample") %></p><% end %>
     <ul role="list" class="divide-y divide-line <%= card_classes %>">
       <% access.bank_connections.each do |connection| %>
         <li class="space-y-1 px-4 py-3 sm:px-6">
-          <p class="font-semibold"><%= connection.name %></p>
+          <p class="font-medium"><%= connection.name %></p>
           <p class="text-sm <%= connection.problem ? "text-warning-ink" : "text-ink-muted" %>"><%= connection_status(connection) %></p>
           <% if connection.accounts.any? %>
             <p class="text-sm text-ink-muted"><%= connection.accounts.map(&:label).to_sentence %></p>
@@ -31,13 +31,13 @@
 <% if @accounts.any? %>
   <section class="space-y-3" aria-labelledby="unconnected">
     <div>
-      <h2 id="unconnected" class="text-xl font-semibold"><%= t(".unconnected") %></h2>
+      <h2 id="unconnected" class="text-xl font-medium"><%= t(".unconnected") %></h2>
       <p class="text-base text-ink-muted"><%= t(".unconnected_text") %></p>
     </div>
     <ul role="list" class="divide-y divide-line <%= card_classes %>">
       <% @accounts.each do |account| %>
         <li class="flex items-center justify-between gap-3 py-1 pr-1 pl-4 sm:pl-6">
-          <p class="min-w-0 break-words"><span class="font-semibold"><%= account.label %></span> <span class="text-sm text-ink-muted">· <%= t(account.kind, scope: "accounts.kinds").downcase %></span></p>
+          <p class="min-w-0 break-words"><span class="font-medium"><%= account.label %></span> <span class="text-sm text-ink-muted">· <%= t(account.kind, scope: "accounts.kinds").downcase %></span></p>
           <%= link_to t(".edit_account"), edit_account_path(account), class: button_classes(:ghost, fit: true), "aria-label": t(".edit_one_account", name: account.name) %>
         </li>
       <% end %>

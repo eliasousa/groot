@@ -8,9 +8,9 @@
   <%= render "shared/start" %>
 <% elsif @review.entries.any? %>
   <%= link_to review_path, class: "flex items-center gap-4 rounded-lg bg-primary p-4 text-on-primary hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus sm:px-6" do %>
-    <%= lucide_icon("circle-check", class: "size-7 shrink-0", "aria-hidden": true) %>
+    <%= lucide_icon("circle-check", class: "size-5 shrink-0", "aria-hidden": true) %>
     <span class="min-w-0 flex-1">
-      <span class="block text-lg font-semibold"><%= t(".review", count: @review.entries.size) %></span>
+      <span class="block text-xl font-medium"><%= t(".review", count: @review.entries.size) %></span>
       <% if (certain = @review.group("certain").size).positive? %>
         <span class="block text-sm"><%= t(".certain", count: certain) %></span>
       <% end %>
@@ -18,7 +18,7 @@
     <%= lucide_icon("chevron-right", class: "size-5 shrink-0", "aria-hidden": true) %>
   <% end %>
 <% else %>
-  <p class="flex items-center gap-2 text-base font-semibold text-success-ink"><%= lucide_icon("circle-check", class: "size-5", "aria-hidden": true) %><%= t(".reviewed") %></p>
+  <p class="flex items-center gap-2 text-base text-ink-muted"><%= lucide_icon("circle-check", class: "size-5", "aria-hidden": true) %><%= t(".reviewed") %></p>
 <% end %>
 
 <div class="grid gap-6 lg:grid-cols-2 lg:items-start">
@@ -32,7 +32,7 @@
               <% over.each do |line| %>
                 <li class="flex items-center justify-between gap-3 text-base">
                   <span class="flex min-w-0 items-center gap-2"><%= lucide_icon("triangle-alert", class: "size-4 shrink-0 text-danger-ink", "aria-hidden": true) %><span class="break-words"><%= line.category.name %></span></span>
-                  <span class="font-semibold whitespace-nowrap text-danger-ink tabular-nums"><%= t("budgets.show.over") %> <%= cents(-line.available_cents, whole: line.planned_cents) %></span>
+                  <span class="font-medium whitespace-nowrap text-danger-ink tabular-nums"><%= t("budgets.show.over") %> <%= cents(-line.available_cents, whole: line.planned_cents) %></span>
                 </li>
               <% end %>
             </ul>
@@ -59,7 +59,7 @@
       <%= render layout: "shared/section", locals: { id: "accounts", title: t(".accounts") } do %>
         <p class="flex items-baseline justify-between gap-3 px-4 pb-3 sm:px-6">
           <span class="text-sm text-ink-muted"><%= t("overviews.show.balance") %></span>
-          <span class="text-2xl font-bold tabular-nums"><%= cents(@accounts.sum { it.balance_cents.to_i }) %></span>
+          <span class="text-xl font-medium tabular-nums"><%= cents(@accounts.sum { it.balance_cents.to_i }) %></span>
         </p>
         <ul role="list" class="divide-y divide-line border-t border-line"><%= render partial: "account", collection: @accounts %></ul>
       <% end %>

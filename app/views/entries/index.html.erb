@@ -29,22 +29,22 @@
   </div>
   <% used = [params[:account], params[:category], (params[:month] if params[:month] == "all")].count(&:present?) %>
   <details class="group" <%= "open" if used.positive? %>>
-    <summary class="inline-flex min-h-touch cursor-pointer items-center gap-2 rounded-md px-2 text-base font-semibold text-primary focus-visible:outline-2 focus-visible:outline-focus">
+    <summary class="inline-flex min-h-touch cursor-pointer items-center gap-2 rounded-md px-2 text-base font-medium text-ink-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-focus">
       <%= lucide_icon("sliders-horizontal", class: "size-5", "aria-hidden": true) %><%= t(".filters") %><%= " (#{used})" if used.positive? %>
       <%= lucide_icon("chevron-down", class: "size-4 group-open:rotate-180", "aria-hidden": true) %>
     </summary>
     <div class="grid gap-3 p-4 sm:grid-cols-4 <%= card_classes %>">
-      <div class="space-y-1.5">
-        <%= form.label :month, t(".month"), class: "block text-sm font-semibold" %>
+      <div class="space-y-2">
+        <%= form.label :month, t(".month"), class: "block text-sm font-medium" %>
         <%= form.select :month, options_for_select([*@months.map { [month_name(it), it.strftime("%Y-%m")] }, [t(".all_months"), "all"]], @month&.strftime("%Y-%m") || "all"),
                         {}, class: field_input_classes %>
       </div>
-      <div class="space-y-1.5">
-        <%= form.label :account, t(".account"), class: "block text-sm font-semibold" %>
+      <div class="space-y-2">
+        <%= form.label :account, t(".account"), class: "block text-sm font-medium" %>
         <%= form.select :account, options_from_collection_for_select(@accounts, :id, :label, params[:account]), { include_blank: t(".all_accounts") }, class: field_input_classes %>
       </div>
-      <div class="space-y-1.5">
-        <%= form.label :category, t(".category"), class: "block text-sm font-semibold" %>
+      <div class="space-y-2">
+        <%= form.label :category, t(".category"), class: "block text-sm font-medium" %>
         <%= form.select :category, options_for_select([[t(".uncategorized"), "none"], *category_options(@categories)], params[:category]), { include_blank: t(".all_categories") }, class: field_input_classes %>
       </div>
       <div class="flex items-end">
@@ -60,11 +60,11 @@
   <% else %>
     <p class="flex flex-wrap justify-between gap-x-4 text-base">
       <span><%= t(".count", count: @count) %><%= " #{t(".limited", limit: EntriesController::LIMIT)}" if @count > EntriesController::LIMIT %></span>
-      <span class="font-semibold tabular-nums"><%= t(".total") %> <%= cents(@total_cents) %></span>
+      <span class="font-medium tabular-nums"><%= t(".total") %> <%= cents(@total_cents) %></span>
     </p>
     <% @entries.group_by(&:counted_on).each do |day, entries| %>
       <section class="space-y-2" aria-labelledby="day-<%= day %>">
-        <h2 id="day-<%= day %>" class="text-sm font-semibold text-ink-muted"><%= day_name(day) %></h2>
+        <h2 id="day-<%= day %>" class="text-sm font-medium text-ink-muted"><%= day_name(day) %></h2>
         <ul role="list" class="divide-y divide-line overflow-hidden <%= card_classes %>">
           <%= render partial: "entry", collection: entries %>
         </ul>

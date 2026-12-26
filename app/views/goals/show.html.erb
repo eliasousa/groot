@@ -19,7 +19,7 @@
                                  options: { inputmode: "numeric", class: "text-right tabular-nums", data: { goals_target: "goal" } } %>
     <% end %>
 
-    <p data-goals-target="total" role="status" class="text-base font-semibold <%= "text-danger-ink" if @portfolio.errors[:base].any? %>"><%= goals_total(@portfolio) %></p>
+    <p data-goals-target="total" role="status" class="text-base font-medium <%= "text-danger-ink" if @portfolio.errors[:base].any? %>"><%= goals_total(@portfolio) %></p>
 
     <%= form.button t(".save"), class: button_classes, data: { turbo_submits_with: t(".saving") } %>
   <% end %>

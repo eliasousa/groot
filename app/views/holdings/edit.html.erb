@@ -4,7 +4,7 @@
   <%= render "shared/page_title", title: @holding.name_was, subtitle: @holding.asset_class.name %>
   <%= render "valuation", valuation: @holding.valuation if @holding.valuation&.verdict %>
   <%= render "form", holding: @holding %>
-  <%= button_to holding_path(@holding), method: :delete, class: "#{button_classes(:ghost)} text-danger-ink",
+  <%= button_to holding_path(@holding), method: :delete, class: button_classes(:remove),
                                         form: { data: { turbo_confirm: t(".confirm", name: @holding.name_was) } } do %>
     <%= lucide_icon("trash-2", class: "size-5", "aria-hidden": true) %><%= t(".remove") %>
   <% end %>
