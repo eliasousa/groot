@@ -92,6 +92,17 @@ RSpec.describe Organizze::Import do
     expect(Account.all.map { it.entries.pluck(:organizze_id) }).to contain_exactly(["1"], ["2"])
   end
 
+  it "leaves where it is what moved to another account there since the last time" do
+    rows = %w[Luz Bar Café Pão].map.with_index(1) { |name, id| row(id, name, -id * 10_00, 1) }
+    stub_organizze(*rows)
+    import.run
+
+    stub_organizze(*rows.first(3), rows.last.merge(credit_card_id: 7), row(5, "Feira", -50_00, 1))
+    expect(import.run).to be(true)
+    expect(import.count).to eq(1)
+    expect(Account.sole.entries.pluck(:organizze_id)).to match_array(%w[1 2 3 4 5])
+  end
+
   it "keeps one entry of what the bank also brought, and what was already decided here" do
     account = create(:account, external_id: "banco")
     waiting = create(:entry, account:, external_id: "a", description: "MERCADO BOM 12", amount_cents: -50_00, occurred_on: today - 1, card_last4: "2222")

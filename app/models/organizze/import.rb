@@ -70,13 +70,18 @@ class Organizze::Import
 
   # Two accounts there are two here, even when the same amounts came into both on the same day.
   def save_account(option, transactions)
-    rows = transactions.map { entry(it) }
-    account = Account.where(kind: option.kind).where.not(id: @taken).most_alike(rows) ||
-      Account.create!(kind: option.kind, name: option.name)
-    @taken << account.id
-    matches = Entry::Matcher.new(account.entries.to_a, rows).matches
+    rows = transactions.index_by { entry(it) }
+    account = Account.where(kind: option.kind).where.not(id: @taken).most_alike(rows.keys)
+    # What moved to another account there since the last time stays where it came in.
+    moved = Entry.where(organizze_id: rows.keys.map(&:organizze_id)).where.not(account:).pluck(:organizze_id)
+    rows.reject! { |row, _| moved.include?(row.organizze_id) }
+    return if rows.empty?
 
-    rows.zip(transactions) do |row, transaction|
+    account ||= Account.create!(kind: option.kind, name: option.name)
+    @taken << account.id
+    matches = Entry::Matcher.new(account.entries.to_a, rows.keys).matches
+
+    rows.each do |row, transaction|
       existing = matches[row]
       row.account = account
       existing&.organizze_id ||= row.organizze_id
