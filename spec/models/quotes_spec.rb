@@ -30,7 +30,9 @@ RSpec.describe Quotes do
       expect { described_class.fetch(["DIA"]) }.to raise_error(Quotes::Unavailable)
     end
 
-    stub_quotes_unavailable
-    expect { described_class.fetch(["DIA"]) }.to raise_error(Quotes::Unavailable)
+    [Timeout::Error, Net::HTTPBadResponse].each do |failure|
+      stub_request(:get, /#{Quotes::HOST}/).to_raise(failure)
+      expect { described_class.fetch(["DIA"]) }.to raise_error(Quotes::Unavailable)
+    end
   end
 end

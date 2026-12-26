@@ -125,7 +125,9 @@ RSpec.describe Organizze::Import do
       expect(import.run).to be(false)
       expect(import.errors[:base].sole).to match(message)
     end
-    stub_request(:get, "#{url}/accounts").to_timeout
-    expect(import.run).to be(false)
+    [Timeout::Error, Net::HTTPBadResponse].each do |failure|
+      stub_request(:get, "#{url}/accounts").to_raise(failure)
+      expect(import.run).to be(false)
+    end
   end
 end
