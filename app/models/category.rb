@@ -27,7 +27,7 @@ class Category < ApplicationRecord
   class << self
     # The ones the budget starts with, and the ones the app itself needs.
     def start
-      return if exists?
+      return if BudgetPlan.exists?
 
       transaction do
         SYSTEM.each_key { keyed(it) }
@@ -36,7 +36,12 @@ class Category < ApplicationRecord
     end
 
     def keyed(key)
-      find_by(key:) || create!(key:, kind: SYSTEM.fetch(key), name: I18n.t(key, scope: "categories.system"))
+      find_by(key:) || principal_named(I18n.t(key, scope: "categories.system"), SYSTEM.fetch(key)).tap { it.update!(key:) }
+    end
+
+    # The one there is, if the owner typed that name before the app needed it, or a new one.
+    def principal_named(name, kind)
+      active.principal.named(name, kind:) || new(name:, kind:)
     end
 
     def transfer = keyed("transfer")
