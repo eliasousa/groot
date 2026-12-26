@@ -43,11 +43,21 @@ module PortfoliosHelper
     end
   end
 
-  # Whether a stock is cheap, fair or expensive, or nothing when there is no fair price to tell. It has no color, because
-  # it isn't a reason to buy.
+  VERDICT_CLASSES = {
+    cheap: "rounded-xs bg-success-soft px-1.5 py-0.5 text-xs font-medium text-success-ink",
+    expensive: "rounded-xs bg-warning-soft px-1.5 py-0.5 text-xs font-medium text-warning-ink"
+  }.freeze
+
+  # Whether a stock is cheap, fair or expensive, or nothing when there is no fair price to tell.
   def verdict_name(valuation)
     verdict = valuation&.verdict
     t(verdict, scope: "holdings.valuation") unless verdict.nil? || verdict == :none
+  end
+
+  def verdict_tag(valuation)
+    return unless (name = verdict_name(valuation))
+
+    tag.p name, class: VERDICT_CLASSES[valuation.verdict]
   end
 
   def gap_text(valuation)
