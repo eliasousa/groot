@@ -1,0 +1,190 @@
+#!/usr/bin/env bash
+# Updates a self-hosted Groot running in Docker: backs up the database first,
+# pulls the latest code, rebuilds the container, checks that migrations kept
+# every table and foreign key intact, and keeps the 3 most recent backups.
+#
+#   bin/update           # pull and update when there are new commits
+#   bin/update --force   # back up, rebuild and verify even if already up to date
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+force=false
+case "${1:-}" in
+  "") ;;
+  --force) force=true ;;
+  *) echo "Usage: bin/update [--force]" >&2; exit 2 ;;
+esac
+
+command -v git >/dev/null || { echo "git is required." >&2; exit 1; }
+command -v docker >/dev/null || { echo "docker is required." >&2; exit 1; }
+docker info >/dev/null 2>&1 || { echo "Docker is not running." >&2; exit 1; }
+
+if ! git diff --quiet || ! git diff --cached --quiet; then
+  echo "You have local changes. Commit or stash them before updating." >&2
+  exit 1
+fi
+
+upstream=$(git rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>/dev/null || true)
+if [ -z "$upstream" ]; then
+  echo "This branch has no upstream to pull from." >&2
+  exit 1
+fi
+
+git fetch --quiet
+previous=$(git rev-parse HEAD)
+target=$(git rev-parse "$upstream")
+
+if [ "$previous" = "$target" ] && [ "$force" = false ]; then
+  echo "Already up to date."
+  exit 0
+fi
+
+if ! git merge-base --is-ancestor "$previous" "$target"; then
+  echo "Your branch diverged from $upstream. Update it manually with git first." >&2
+  exit 1
+fi
+
+run_in_app() {
+  if docker compose ps --status running --services 2>/dev/null | grep -qx app; then
+    docker compose exec -T app "$@"
+  else
+    docker compose run --rm --no-deps --entrypoint "" -T app "$@"
+  fi
+}
+
+backup=""
+before_stats=""
+
+if [ -n "$(docker compose images -q app 2>/dev/null)" ] &&
+   run_in_app test -f /rails/storage/production.sqlite3; then
+  mkdir -p storage
+  backup="storage/before-update-$(date +%Y%m%d-%H%M%S).sqlite3"
+  echo "Backing up the database to $backup..."
+
+  # Use SQLite's online backup API inside the container so the host needs only git and docker.
+  (
+    umask 077
+    run_in_app bundle exec ruby -rsqlite3 -e '
+      tmp = "/tmp/groot-before-update-#{Process.pid}.sqlite3"
+      begin
+        src = SQLite3::Database.new("/rails/storage/production.sqlite3", readonly: true)
+        dst = SQLite3::Database.new(tmp)
+        SQLite3::Backup.new(dst, "main", src, "main").tap { |b| b.step(-1) }.finish
+        dst.close
+        src.close
+        File.open(tmp, "rb") { |f| IO.copy_stream(f, $stdout) }
+      ensure
+        File.delete(tmp) if File.exist?(tmp)
+      end
+    ' > "$backup"
+  )
+
+  if [ ! -s "$backup" ] || ! head -c 15 "$backup" | grep -qx "SQLite format 3"; then
+    rm -f "$backup"
+    echo "Backup failed: the file is not a valid SQLite database." >&2
+    exit 1
+  fi
+
+  before_stats=$(run_in_app bundle exec ruby -rsqlite3 -e '
+    db = SQLite3::Database.new("/rails/storage/production.sqlite3", readonly: true)
+    tables = db.execute("SELECT name FROM sqlite_master WHERE type = '\''table'\'' AND name NOT LIKE '\''sqlite_%'\'' AND name NOT IN ('\''schema_migrations'\'', '\''ar_internal_metadata'\'') ORDER BY name").flatten
+    tables.each do |table|
+      puts "table:#{table}=#{db.get_first_value("SELECT COUNT(*) FROM \"#{table}\"")}"
+      db.execute("PRAGMA foreign_key_list(\"#{table}\")").map { |fk| fk[3] }.uniq.sort.each do |col|
+        puts "fk:#{table}.#{col}=#{db.get_first_value("SELECT COUNT(*) FROM \"#{table}\" WHERE \"#{col}\" IS NOT NULL")}"
+      end
+    end
+  ')
+fi
+
+show_rollback() {
+  if [ -n "$backup" ]; then
+    cat >&2 <<MSG
+
+Your backup before the update was kept at: $backup
+To restore it and go back to the previous version:
+  docker compose stop app
+  docker compose run --rm --no-deps --entrypoint "" -T app sh -c 'cat > /rails/storage/production.sqlite3 && rm -f /rails/storage/production.sqlite3-wal /rails/storage/production.sqlite3-shm' < $backup
+  git checkout $previous
+  docker compose up -d --build
+MSG
+  fi
+}
+
+echo "Pulling latest code..."
+if ! git pull --ff-only; then
+  show_rollback
+  exit 1
+fi
+
+echo "Building and starting Groot..."
+if ! docker compose up -d --build; then
+  show_rollback
+  exit 1
+fi
+
+echo "Waiting for Groot to finish migrating and start..."
+ready=false
+for _ in $(seq 1 60); do
+  if docker compose exec -T app bundle exec ruby -rnet/http -e '
+    res = Net::HTTP.get_response(URI("http://127.0.0.1:4100/manifest"))
+    exit(res.code == "200" ? 0 : 1)
+  ' >/dev/null 2>&1; then
+    ready=true
+    break
+  fi
+  sleep 1
+done
+
+if [ "$ready" = false ]; then
+  echo "Groot did not respond within 60s. Check: docker compose logs app" >&2
+  show_rollback
+  exit 1
+fi
+
+echo "Checking the database..."
+if ! printf '%s\n' "$before_stats" | docker compose exec -T app bundle exec ruby -rsqlite3 -e '
+  before = $stdin.each_line.map(&:strip).reject(&:empty?).to_h { |line| k, v = line.split("=", 2); [k, v.to_i] }
+  db = SQLite3::Database.new("/rails/storage/production.sqlite3", readonly: true)
+
+  integrity = db.execute("PRAGMA integrity_check").flatten
+  abort("SQLite integrity_check failed: #{integrity.join(", ")}") unless integrity == ["ok"]
+
+  fk_errors = db.execute("PRAGMA foreign_key_check")
+  abort("SQLite foreign_key_check failed: #{fk_errors.size} broken reference(s)") unless fk_errors.empty?
+
+  tables = db.execute("SELECT name FROM sqlite_master WHERE type = '\''table'\'' AND name NOT LIKE '\''sqlite_%'\'' AND name NOT IN ('\''schema_migrations'\'', '\''ar_internal_metadata'\'') ORDER BY name").flatten
+  problems = []
+  tables.each do |table|
+    count = db.get_first_value("SELECT COUNT(*) FROM \"#{table}\"").to_i
+    key = "table:#{table}"
+    if before.key?(key) && count < before[key]
+      problems << "#{table} lost rows (#{before[key]} -> #{count})"
+    end
+    db.execute("PRAGMA foreign_key_list(\"#{table}\")").map { |fk| fk[3] }.uniq.sort.each do |col|
+      fk_count = db.get_first_value("SELECT COUNT(*) FROM \"#{table}\" WHERE \"#{col}\" IS NOT NULL").to_i
+      fk_key = "fk:#{table}.#{col}"
+      if before.key?(fk_key) && fk_count < before[fk_key]
+        problems << "#{table}.#{col} lost links (#{before[fk_key]} -> #{fk_count})"
+      end
+    end
+  end
+
+  abort("Database check failed:\n  - #{problems.join("\n  - ")}") unless problems.empty?
+'; then
+  show_rollback
+  exit 1
+fi
+
+if [ -n "$backup" ]; then
+  count=0
+  for old in $(ls -1t storage/before-update-*.sqlite3 2>/dev/null || true); do
+    count=$((count + 1))
+    if [ "$count" -gt 3 ]; then
+      rm -f "$old"
+    fi
+  done
+  echo "Updated. Backup kept at $backup (the last 3 are kept in storage/)."
+else
+  echo "Updated."
+fi
