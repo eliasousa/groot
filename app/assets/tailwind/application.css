@@ -72,6 +72,17 @@
   --color-danger-line: #f2b0b0;
   --color-neutral-soft: #eaeae5;
   --color-neutral-ink: #43433e;
+  /* The circle of each category. White is readable over all of them, in both themes. */
+  --color-tone-1: #3a78c9;
+  --color-tone-2: #0f857a;
+  --color-tone-3: #c25a1a;
+  --color-tone-4: #7b57cf;
+  --color-tone-5: #c2478a;
+  --color-tone-6: #9a6d08;
+  --color-tone-7: #19809f;
+  --color-tone-8: #6d7a2a;
+  --color-tone-neutral: #6b6b64;
+  --color-on-tone: #ffffff;
   --spacing: 0.25rem;
   --spacing-touch: 2.75rem;
   --spacing-header: 3.5rem;

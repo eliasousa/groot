@@ -24,6 +24,16 @@ RSpec.describe "Entries" do
     page.css("li[id^=entry-] p:first-child").map(&:text)
   end
 
+  it "shows a category in the color of the one it is in" do
+    home = create(:category, name: "Casa")
+    create(:entry, :confirmed, category: home)
+    create(:entry, :confirmed, category: create(:category, name: "Aluguel", parent: home))
+
+    get entries_path
+
+    expect(page.css("li[id^=entry-]").map { it.inner_html[/bg-tone-\w+/] }.uniq).to match([/\Abg-tone-[1-8]\z/])
+  end
+
   it "searches and filters" do
     home = create(:category, name: "Casa")
     rent = create(:category, name: "Aluguel", parent: home)

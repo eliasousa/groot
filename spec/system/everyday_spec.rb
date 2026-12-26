@@ -55,6 +55,7 @@ RSpec.describe "The everyday part" do
     expect(page).to have_no_css("li", text: "ESTORNO")
 
     click_link "Orçamento"
+    expect(find("main li", text: "Custos Fixos")).to have_css("[class*=bg-tone-]")
     click_link "Ajustar valores do mês"
     fill_in "Prazeres", with: "2.000"
     click_button "Salvar"
