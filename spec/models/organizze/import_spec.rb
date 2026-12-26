@@ -117,6 +117,14 @@ RSpec.describe Organizze::Import do
     expect(import.count).to eq(0)
   end
 
+  it "brings everything or nothing" do
+    categories << { id: 9, name: "", parent_id: nil }
+    stub_organizze(row(1, "Luz", -10_00, 1), row(2, "Bar", -20_00, 9))
+
+    expect { import.run }.to raise_error(ActiveRecord::RecordInvalid)
+    expect([Account.count, Entry.count]).to eq([0, 0])
+  end
+
   it "says what went wrong, and brings nothing" do
     expect(described_class.new.run).to be(false)
 

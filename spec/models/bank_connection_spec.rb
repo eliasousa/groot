@@ -222,6 +222,13 @@ RSpec.describe BankConnection do
       expect(connection.sync).to be(false)
       expect(Account.count).to eq(0)
     end
+
+    it "saves everything the bank has or nothing" do
+      stub_bank(id, { bank_account => [transaction("a", "LOJA", -10)], bank_card => [transaction("b", "BAR", 5, card: {}, date: nil)] })
+
+      expect { connection.sync }.to raise_error(ActiveRecord::RecordInvalid)
+      expect(Account.count).to eq(0)
+    end
   end
 
   it "goes on to the next bank when what one sends can't be read" do
