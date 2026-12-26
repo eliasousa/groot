@@ -10,9 +10,10 @@
                 "aria-label": t(".edit", name: holding.name),
                 class: "inline-flex min-h-touch max-w-full items-center rounded-md font-medium break-words underline decoration-line-strong underline-offset-4 hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" %>
     <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-muted">
-      <% [holding.institution.presence, score_text(holding), verdict_name(holding.valuation)].compact.each do |detail| %>
+      <% [holding.institution.presence, score_text(holding)].compact.each do |detail| %>
         <p><%= detail %></p>
       <% end %>
+      <%= verdict_tag(holding.valuation) %>
       <%= standing_tag(portfolio, holding) %>
     </div>
   </div>

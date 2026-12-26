@@ -11,9 +11,11 @@ RSpec.describe "Setting goals and scores" do
 
     visit portfolio_path
     click_link "Definir metas"
-    fill_in "Ações nacionais", with: "30"
+    find_field("Ajustar Ações nacionais").set("30")
+    expect(page).to have_field("Ações nacionais", with: "30")
     expect(page).to have_text("Soma: 30%. Faltam 70 pontos para fechar 100%.")
     fill_in "Renda fixa", with: "70", exact: true
+    expect(page).to have_field("Ajustar Renda fixa", with: "70")
     expect(page).to have_text("Soma: 100%")
     click_button "Salvar"
 

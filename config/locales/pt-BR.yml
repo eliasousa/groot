@@ -393,6 +393,7 @@ pt-BR:
       title: Metas
       subtitle: Quanto da carteira você quer em cada classe, em %
       current: "Hoje: %{percentage}"
+      slider: "Ajustar %{name}"
       total:
         done: "Soma: 100%"
         missing: "Soma: %{total}%. Faltam %{points} pontos para fechar 100%."

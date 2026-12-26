@@ -74,6 +74,22 @@ RSpec.describe "Portfolio" do
     expect(classes.select { it.at_css(".bg-primary") }.map { it.at_css("span").text }).to eq(["Fundos imobiliários"])
   end
 
+  it "colors cheap and expensive stocks, leaving fair ones plain" do
+    create(:holding, portfolio:, name: "BARATA3", price: "20", manual_fair_price: "30")
+    create(:holding, portfolio:, name: "JUSTA3", price: "30", manual_fair_price: "30")
+    create(:holding, portfolio:, name: "CARA3", price: "40", manual_fair_price: "30")
+    create(:holding, portfolio:, name: "SEM3", price: "40")
+
+    get portfolio_path
+
+    tags = page.css("main form li").to_h { [it.at_css("a").text.strip, it] }
+    expect(tags["BARATA3"].at_css("p.bg-success-soft.text-success-ink").text).to eq("Barata")
+    expect(tags["CARA3"].at_css("p.bg-warning-soft.text-warning-ink").text).to eq("Cara")
+    expect(tags["JUSTA3"].css("p").map(&:text)).to include("Justa")
+    expect(tags["JUSTA3"].css("p[class*=bg-]")).to be_empty
+    expect(tags["SEM3"].css("p[class*=bg-]")).to be_empty
+  end
+
   it "loads the font from the asset pipeline" do
     get portfolio_path
 

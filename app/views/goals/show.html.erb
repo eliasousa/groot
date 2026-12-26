@@ -14,9 +14,36 @@
                 } do |form| %>
     <% percentages = @portfolio.percentages_by_class %>
     <% AssetClass.all.each do |asset_class| %>
-      <%= render "shared/field", form:, name: asset_class.goal_name, label: asset_class.name,
-                                 hint: t(".current", percentage: percentage(percentages.fetch(asset_class, 0))),
-                                 options: { inputmode: "numeric", class: "text-right tabular-nums", data: { goals_target: "goal" } } %>
+      <% name = asset_class.goal_name %>
+      <% errors = @portfolio.errors[name] %>
+      <% described_by = ["#{form.field_id(name)}-hint", ("#{form.field_id(name)}-error" if errors.any?)].compact.join(" ") %>
+      <div class="space-y-2">
+        <div class="flex items-baseline justify-between gap-4">
+          <%= form.label name, asset_class.name, class: "block text-sm font-medium text-ink" %>
+          <p id="<%= form.field_id(name) %>-hint" class="text-sm tabular-nums text-ink-muted"><%= t(".current", percentage: percentage(percentages.fetch(asset_class, 0))) %></p>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <%= tag.input type: "range", min: 0, max: 100, step: 1,
+                        value: @portfolio.goal_of(asset_class).to_i.clamp(0, 100),
+                        aria: { label: t(".slider", name: asset_class.name) },
+                        data: { goals_target: "slider", goal: asset_class.key, action: "input->goals#slide" },
+                        class: "min-h-touch flex-1 cursor-pointer accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" %>
+          <div class="relative w-24 shrink-0">
+            <%= form.text_field name,
+                                autocomplete: "off", inputmode: "numeric",
+                                autofocus: errors.any?,
+                                aria: { invalid: errors.any?.presence, describedby: described_by },
+                                data: { goals_target: "goal", goal: asset_class.key, action: "input->goals#sync" },
+                                class: "#{field_input_classes} pr-8 text-right tabular-nums" %>
+            <span aria-hidden="true" class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-ink-muted">%</span>
+          </div>
+        </div>
+
+        <% if errors.any? %>
+          <%= render "shared/field_error", id: "#{form.field_id(name)}-error", errors: %>
+        <% end %>
+      </div>
     <% end %>
 
     <p data-goals-target="total" role="status" class="text-base font-medium <%= "text-danger-ink" if @portfolio.errors[:base].any? %>"><%= goals_total(@portfolio) %></p>

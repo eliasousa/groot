@@ -126,12 +126,11 @@ To put it back, on this machine or on another one, choose *Restaurar backup* and
 
 ### Update
 
-Back up first, then:
-
 ```sh
-git pull
-docker compose up -d --build
+bin/update
 ```
+
+This backs up your database to `storage/` first, pulls the latest code, rebuilds the container, and checks that the database and its links are intact after migrating. It keeps the last 3 backups in `storage/`, and prints the steps to restore the latest one if anything fails.
 
 ### Stop
 
