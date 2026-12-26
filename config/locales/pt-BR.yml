@@ -561,9 +561,10 @@ pt-BR:
     today: Hoje
     installment: "parcela %{number}/%{total}"
     purchased_on: "compra em %{date}"
-    gone: O banco não mostra mais este lançamento
+    gone: O banco não mostra mais este lançamento, e ele não conta no orçamento
     remove: Remover
     confirm_remove: "Remover %{description}? O gasto dele sai do orçamento."
+    confirm_remove_gone: "Remover %{description} da lista?"
     edit_link: Editar
     edit_one: "Editar %{description}"
     new:

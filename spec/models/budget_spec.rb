@@ -11,8 +11,8 @@ RSpec.describe Budget do
     Category.start
   end
 
-  def confirm(cents, category, on: month + 9)
-    create(:entry, :confirmed, amount_cents: cents, category:, occurred_on: on)
+  def confirm(cents, category, on: month + 9, **)
+    create(:entry, :confirmed, amount_cents: cents, category:, occurred_on: on, **)
   end
 
   def named(name) = Category.find_by!(name:)
@@ -109,6 +109,17 @@ RSpec.describe Budget do
 
     expect(budget.others).to eq([[gifts, 50_00]])
     expect(budget.pending).to eq([pending])
+  end
+
+  it "leaves out what the bank took back, as a purchase written again with its final amount" do
+    dinner = confirm(-100_00, named("Conforto"), missing_since: 1.day.ago)
+    confirm(-110_00, named("Conforto"))
+    confirm(1_000_00, Category.salary)
+    confirm(1_000_00, Category.salary, missing_since: 5.days.ago)
+    expect(budget).to have_attributes(salary_cents: 1_000_00, income_cents: 1_000_00, spent_cents: 210_00)
+
+    dinner.update!(missing_since: 4.days.ago)
+    expect(described_class.new(month).spent_cents).to eq(110_00)
   end
 
   it "says how much of an amount was used" do
