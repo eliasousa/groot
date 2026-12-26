@@ -46,6 +46,8 @@ RSpec.describe "Entries" do
     expect(found(month: "2026-11")).to eq(["Pão & Cia"])
     expect(found(month: "all")).to eq(["BAR", "ALUGUEL 12", "Pão & Cia"])
     expect(found(month: "all", q: "pao cia")).to eq(["Pão & Cia"])
+    expect(found(month: "all", q: "aluguel 13")).to eq(["ALUGUEL 12"])
+    expect(found(month: "all", q: " 12 ")).to eq(["ALUGUEL 12"])
     expect(found(category: home.id)).to eq(["ALUGUEL 12"])
     expect(page.text.squish).to include("1 lançamento Total -R$ 10,00")
     expect(found(category: "none")).to eq(["BAR"])

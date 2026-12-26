@@ -54,8 +54,9 @@ class Entry < ApplicationRecord
     Guesser.new(Review.new.unknown).run if Guesser.available?
   end
 
+  # By the name, however it is written, or by exactly what was typed, which may have numbers.
   def self.search(text)
-    where("entries.name_key LIKE ?", "%#{sanitize_sql_like(name_key(text))}%")
+    where("entries.name_key LIKE ? OR INSTR(LOWER(entries.description), LOWER(?)) > 0", "%#{sanitize_sql_like(name_key(text))}%", text.strip)
   end
 
   # What the name is known by goes along with it.
