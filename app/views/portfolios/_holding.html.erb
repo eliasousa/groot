@@ -1,20 +1,19 @@
 <%# locals: (form:, holding:, portfolio:) %>
-<%# On a wide screen the labels of the first row head the columns, and the other rows keep theirs for screen readers. %>
+<%# On a wide screen the labels of the first row head the columns, and the other rows keep theirs for screen readers.
+    What a column says first is on one line, as tall as the field, and what explains it is below. %>
 <% label_class = "font-normal text-ink-muted lg:group-not-first/row:sr-only" %>
-<li class="group/row grid grid-cols-2 items-start gap-x-3 gap-y-3 px-4 py-3 sm:px-6 lg:grid-cols-[minmax(0,1fr)_10rem_11rem_9rem] lg:gap-x-4">
+<li class="group/row grid grid-cols-2 items-start gap-x-3 gap-y-3 px-4 py-3 sm:px-6 lg:grid-cols-[minmax(0,1fr)_10rem_11rem_10rem] lg:gap-x-4">
   <%= form.hidden_field :id %>
 
-  <div class="order-1 min-w-0 lg:group-first/row:pt-6.5 lg:group-first/row:values-hidden:pt-0">
+  <div class="order-1 min-w-0 lg:group-first/row:pt-7 lg:group-first/row:values-hidden:pt-0">
     <%= link_to holding.name, edit_holding_path(holding),
                 "aria-label": t(".edit", name: holding.name),
-                class: "inline-flex min-h-touch max-w-full items-center rounded-md font-semibold break-words text-primary underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" %>
-    <% if holding.institution.present? %>
-      <p class="text-sm text-ink-muted"><%= holding.institution %></p>
-    <% end %>
-    <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-      <p class="text-sm text-ink-muted"><%= score_text(holding) %></p>
+                class: "inline-flex min-h-touch max-w-full items-center rounded-md font-medium break-words underline decoration-line-strong underline-offset-4 hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" %>
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-muted">
+      <% [holding.institution.presence, score_text(holding), verdict_name(holding.valuation)].compact.each do |detail| %>
+        <p><%= detail %></p>
+      <% end %>
       <%= standing_tag(portfolio, holding) %>
-      <%= verdict_tag(holding.valuation) %>
     </div>
   </div>
 
@@ -29,28 +28,23 @@
                                         options: { aria: { label: t(".quantity", name: holding.name) } } %>
     </div>
     <div class="order-4 text-right values-hidden:hidden lg:order-3">
-      <p class="text-sm font-semibold <%= label_class %>"><%= Holding.human_attribute_name(:price) %></p>
-      <div class="flex min-h-touch flex-col justify-center lg:group-first/row:mt-1.5">
-        <p class="tabular-nums"><%= holding.current_price ? price(holding) : "–" %></p>
-        <% if holding.manual_price %>
-          <p class="text-sm text-ink-muted"><%= t(".manual_price") %></p>
-        <% end %>
-      </div>
+      <p class="text-sm font-medium <%= label_class %>"><%= Holding.human_attribute_name(:price) %></p>
+      <p class="mt-2 py-2.5 tabular-nums lg:group-not-first/row:mt-0"><%= holding.current_price ? price(holding) : "–" %></p>
+      <% if holding.manual_price %>
+        <p class="text-sm text-ink-muted"><%= t(".manual_price") %></p>
+      <% end %>
     </div>
   <% end %>
 
-  <div class="order-2 text-right tabular-nums lg:order-4 lg:col-start-4 lg:group-first/row:pt-6.5 lg:group-first/row:values-hidden:pt-0">
+  <div class="order-2 text-right tabular-nums lg:order-4 lg:col-start-4 lg:group-first/row:pt-7 lg:group-first/row:values-hidden:pt-0">
     <% if (missing = holding.missing_for_price) %>
       <p class="flex min-h-touch items-center justify-end text-sm text-warning-ink"><%= t(missing, scope: "portfolios.holding.missing") %></p>
     <% elsif holding.value %>
       <div class="flex min-h-touch flex-col justify-center">
         <% unless holding.fixed_income? %>
-          <p class="font-semibold values-hidden:hidden"><%= money(holding.value) %></p>
+          <p class="py-2.5 font-medium values-hidden:hidden"><%= money(holding.value) %></p>
         <% end %>
-        <p class="text-sm text-ink-muted"><%= percentage(portfolio.percentage_of(holding.value)) %></p>
-        <% if portfolio.goals_set? %>
-          <p class="text-sm text-ink-muted"><%= t(".ideal", percentage: percentage(portfolio.ideal_percentage_of(holding))) %></p>
-        <% end %>
+        <p class="text-sm text-ink-muted"><%= percentage(portfolio.percentage_of(holding.value)) %><%= " · #{t(".ideal", percentage: percentage(portfolio.ideal_percentage_of(holding)))}" if portfolio.goals_set? %></p>
       </div>
     <% end %>
   </div>

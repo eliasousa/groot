@@ -1,7 +1,7 @@
 <%# locals: () %>
 <%# The three ways for entries to come in, when none has yet. %>
-<%= render "shared/empty", icon: "landmark", title: t(".title"), text: t(".text") do %>
-  <div class="mt-6 flex w-full flex-col justify-center gap-2 sm:flex-row">
+<%= render "shared/empty", title: t(".title"), text: t(".text") do %>
+  <div class="mt-6 flex flex-col gap-2 sm:flex-row">
     <%= link_to t("shared.start.connect"), new_bank_access_path, class: button_classes %>
     <%= link_to t("shared.start.import"), new_ofx_import_path, class: button_classes(:secondary) %>
     <%= link_to t("shared.start.add"), new_entry_path, class: button_classes(:secondary) %>

@@ -1,4 +1,4 @@
-<section class="flex flex-col gap-3 rounded-lg border border-info-line bg-info-soft p-4 text-info-ink sm:flex-row sm:items-center sm:justify-between">
+<section class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 <%= card_classes %>">
   <p class="text-base"><%= t(".text") %></p>
-  <%= link_to t(".set"), goals_path, class: "#{button_classes(:secondary)} shrink-0" %>
+  <%= link_to t(".set"), goals_path, class: "#{button_classes} shrink-0" %>
 </section>

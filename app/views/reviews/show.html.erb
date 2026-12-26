@@ -15,8 +15,8 @@
   <%= link_to payables_path, class: "flex min-h-touch items-center gap-3 px-4 py-3 sm:px-6 #{card_classes} hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" do %>
     <%= lucide_icon("calendar-clock", class: "size-5 shrink-0 text-ink-muted", "aria-hidden": true) %>
     <span class="min-w-0 flex-1">
-      <span class="font-semibold"><%= t(".payables", count: @dues.size) %></span>
-      <% if (now = @dues.count { it.date <= Date.current }).positive? %><span class="block text-sm font-semibold text-warning-ink"><%= t(".payables_now", count: now) %></span><% end %>
+      <span class="font-medium"><%= t(".payables", count: @dues.size) %></span>
+      <% if (now = @dues.count { it.date <= Date.current }).positive? %><span class="block text-sm font-medium text-warning-ink"><%= t(".payables_now", count: now) %></span><% end %>
     </span>
     <%= lucide_icon("chevron-right", class: "size-5 shrink-0 text-ink-muted", "aria-hidden": true) %>
   <% end %>
@@ -25,7 +25,7 @@
 <% if !@started %>
   <%= render "shared/start" %>
 <% elsif @review.items.none? %>
-  <%= render "shared/empty", icon: "circle-check", title: t(".empty.title"), text: t(".empty.text") do %>
+  <%= render "shared/empty", title: t(".empty.title"), text: t(".empty.text") do %>
     <%= link_to t("reviews.show.empty.budget"), budget_path, class: "#{button_classes(:secondary)} mt-6" %>
   <% end %>
 <% else %>
@@ -37,10 +37,10 @@
         <ul role="list" class="divide-y divide-line <%= card_classes %>">
           <%= render partial: "item", collection: items, locals: { picks: "confirm" } %>
         </ul>
-        <div class="sticky bottom-dock z-10">
-          <%= form.button name: nil, class: "#{button_classes} shadow-lg", data: { selection_target: "submit", turbo_submits_with: t(".confirming") } do %>
-            <%= lucide_icon("check-check", class: "size-5", "aria-hidden": true) %>
-            <span><%= t(".confirm") %> <span data-selection-target="total"><%= items.size %></span></span>
+        <div class="sticky bottom-dock z-10 flex items-center gap-3 rounded-lg border border-line bg-surface p-3 shadow-lg sm:px-5">
+          <p class="mr-auto text-base font-medium"><%= t(".selected") %> <span data-selection-target="total"><%= items.size %></span></p>
+          <%= form.button name: nil, class: button_classes(fit: true), data: { selection_target: "submit", turbo_submits_with: t(".confirming") } do %>
+            <%= lucide_icon("check-check", class: "size-5", "aria-hidden": true) %><%= t(".confirm") %>
           <% end %>
         </div>
       <% end %>
@@ -58,8 +58,8 @@
           </section>
         <% end %>
         <div data-selection-target="bar" hidden
-             class="sticky bottom-dock z-10 flex items-center gap-3 rounded-lg border border-line bg-surface p-3 shadow-lg [&[hidden]]:hidden">
-          <p class="mr-auto text-base font-semibold"><span data-selection-target="total">0</span> <%= t(".selected") %></p>
+             class="sticky bottom-dock z-10 flex items-center gap-3 rounded-lg border border-line bg-surface p-3 shadow-lg sm:px-5 [&[hidden]]:hidden">
+          <p class="mr-auto text-base font-medium"><%= t(".selected") %> <span data-selection-target="total">0</span></p>
           <button type="button" class="<%= button_classes(fit: true) %>" data-action="picker#openSelected"><%= t(".choose") %></button>
         </div>
       </div>
@@ -72,6 +72,6 @@
 <% if (older = @review.older_count).positive? %>
   <p class="border-t border-line pt-4 text-base text-ink-muted">
     <%= t(".older", count: older) %>
-    <%= link_to t(".see_older"), entries_path(month: "all", category: "none"), class: "inline-flex min-h-touch items-center font-semibold text-primary underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-focus" %>
+    <%= link_to t(".see_older"), entries_path(month: "all", category: "none"), class: "inline-flex min-h-touch items-center font-medium underline decoration-line-strong underline-offset-4 hover:decoration-ink focus-visible:outline-2 focus-visible:outline-focus" %>
   </p>
 <% end %>

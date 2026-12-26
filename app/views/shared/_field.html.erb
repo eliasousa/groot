@@ -2,8 +2,8 @@
 <% errors = form.object.errors[name] %>
 <% described_by = [("#{form.field_id(name)}-hint" if hint), ("#{form.field_id(name)}-error" if errors.any?)].compact.join(" ") %>
 
-<div class="space-y-1.5">
-  <%= form.label name, label, class: ["block text-sm font-semibold text-ink", label_class] %>
+<div class="space-y-2">
+  <%= form.label name, label, class: ["block text-sm font-medium text-ink", label_class] %>
 
   <div class="relative">
     <% if prefix %>

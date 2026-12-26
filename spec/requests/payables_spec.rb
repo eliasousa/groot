@@ -21,7 +21,7 @@ RSpec.describe "Bills to pay" do
     payable = Payable.sole
     expect(payable).to have_attributes(amount_cents: 1005_02, bank_text: nil)
     get payables_path
-    expect(rows).to eq(["INSS R$ 1.005,02 •••• Vence em 20/01"])
+    expect(rows).to eq(["INSS R$ 1.005,02 •••• · Vence em 20/01"])
 
     get edit_payable_path(payable)
     expect(page.at_css("#payable_amount")["value"]).to eq("1.005,02")
@@ -52,14 +52,14 @@ RSpec.describe "Bills to pay" do
 
     get payables_path
     expect(rows).to eq([
-      "INSS R$ 200,00 •••• Vence em 24/01 A de 24/12 foi marcada como paga. Desfazer",
-      "Aluguel R$ 900,00 •••• Vence em 26/01 Paga em 24/12: PIX IMOBILIARIA"
+      "INSS R$ 200,00 •••• · Vence em 24/01 A de 24/12 foi marcada como paga Desfazer",
+      "Aluguel R$ 900,00 •••• · Vence em 26/01 Paga em 24/12: PIX IMOBILIARIA"
     ])
     expect(found.settlements).to be_empty
 
     delete payable_settlement_path(payable, payable.settlements.sole)
     travel 2.days
     get payables_path
-    expect(rows.first).to eq("INSS R$ 200,00 •••• Venceu em 24/12 Já paguei")
+    expect(rows.first).to eq("INSS R$ 200,00 •••• · Venceu em 24/12 Já paguei")
   end
 end

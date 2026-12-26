@@ -246,7 +246,7 @@ pt-BR:
       restore: Restaurar backup
     start:
       title: Nenhum lançamento ainda
-      text: Conecte seus bancos para os lançamentos chegarem sozinhos, importe um extrato ou lance à mão.
+      text: Conecte seus bancos para os lançamentos chegarem sozinhos, importe um extrato ou lance à mão
       connect: Conectar banco
       import: Importar extrato
       add: Lançar à mão
@@ -281,7 +281,7 @@ pt-BR:
       show: Mostrar
       values: valores
     no_goals:
-      text: Defina quanto quer ter em cada classe para saber o que comprar.
+      text: Defina quanto quer ter em cada classe para saber o que comprar
       set: Definir metas
     flash:
       dismiss: Fechar aviso
@@ -294,15 +294,15 @@ pt-BR:
       add: Adicionar ativo
       empty:
         title: Sua carteira está vazia
-        text: Cadastre o que você tem para ver quanto cada ativo e cada classe representam.
+        text: Cadastre o que você tem para ver quanto cada ativo e cada classe representam
     allocation:
       goal: "meta %{goal}%"
     summary:
       total: Total
       dollar_rate: "Dólar: R$ %{rate}"
-      updated: "Preços de %{time}."
+      updated: "Preços de %{time}"
       not_updated: "Não foi possível buscar os preços. Continuam valendo os de %{time}."
-      never_updated: Os preços ainda não foram buscados.
+      never_updated: Os preços ainda não foram buscados
       update: Atualizar preços
       updating: Atualizando…
     form:
@@ -352,7 +352,7 @@ pt-BR:
   contributions:
     index:
       title: Histórico
-      empty: Os aportes que você registrar aparecem aqui.
+      empty: Os aportes que você registrar aparecem aqui
       undo: Desfazer este aporte
       confirm: "Desfazer este aporte? As compras dele saem da carteira."
     create:
@@ -391,7 +391,7 @@ pt-BR:
   goals:
     show:
       title: Metas
-      subtitle: Quanto da carteira você quer em cada classe, em %.
+      subtitle: Quanto da carteira você quer em cada classe, em %
       current: "Hoje: %{percentage}"
       total:
         done: "Soma: 100%"
@@ -405,7 +405,7 @@ pt-BR:
   questions:
     index:
       title: Perguntas
-      subtitle: Cada sim soma 1 ponto à nota do ativo e cada não tira 1.
+      subtitle: Cada sim soma 1 ponto à nota do ativo e cada não tira 1
       add: Adicionar pergunta
       add_to: "Adicionar pergunta em %{questionnaire}"
       restore: Voltar às perguntas padrão
@@ -416,7 +416,7 @@ pt-BR:
       remove: Excluir pergunta
       confirm: "Excluir esta pergunta? As respostas dela saem das notas."
     form:
-      text_hint: Escreva de forma que sim seja sempre a resposta boa.
+      text_hint: Escreva de forma que sim seja sempre a resposta boa
       save: Salvar
       saving: Salvando…
       cancel: Cancelar
@@ -452,19 +452,19 @@ pt-BR:
   holdings:
     new:
       title: Adicionar ativo
-      choose_class: Escolha a classe.
+      choose_class: Escolha a classe
     edit:
       remove: Remover da carteira
       confirm: "Remover %{name} da carteira?"
     form:
       ticker: Ticker
       institution: Instituição (opcional)
-      manual_price_hint: Deixe em branco para o app buscar o preço.
+      manual_price_hint: Deixe em branco para o app buscar o preço
       manual_fair_price_hint: "Deixe em branco para o app calcular. Units, ETFs e BDRs só têm o que você informar."
       typed_score: Nota digitada (opcional)
       typed_score_instead_hint: "Para ETFs, que as perguntas não descrevem. Enquanto estiver preenchida, vale no lugar das respostas."
       typed_score_hint: "Um número inteiro. Quanto maior, maior a parte do ativo na meta da classe."
-      paused_hint: O ativo continua na carteira, mas não recebe aportes.
+      paused_hint: O ativo continua na carteira, mas não recebe aportes
       save: Salvar
       saving: Salvando…
       cancel: Cancelar
@@ -483,8 +483,8 @@ pt-BR:
       expensive: Cara
       below: "%{percentage} abaixo do preço justo de %{price}"
       above: "%{percentage} acima do preço justo de %{price}"
-      none: "Sem preço justo: o lucro ou o patrimônio não é positivo."
-      typed: "Este preço justo foi informado por você."
+      none: "Sem preço justo: o lucro ou o patrimônio não é positivo"
+      typed: "Este preço justo foi informado por você"
       source: "Pela fórmula de Graham, com dados de %{date}. Não muda a nota nem a sugestão de aporte."
     questions:
       score: "Nota:"
@@ -513,7 +513,7 @@ pt-BR:
       see_budget: Ver orçamento
       payables: Contas a pagar
       see_payables: Ver todas
-      no_dues: "Nada para pagar nos próximos %{count} dias."
+      no_dues: "Nada para pagar nos próximos %{count} dias"
       accounts: Contas
       balance: Saldo somado
       cards: Cartões
@@ -537,7 +537,7 @@ pt-BR:
       card: Cartão
     new:
       title: Adicionar conta ou cartão
-      subtitle: Para importar extratos e lançar à mão, sem conectar o banco.
+      subtitle: Para importar extratos e lançar à mão, sem conectar o banco
     edit:
       remove: Remover
       confirm:
@@ -545,7 +545,7 @@ pt-BR:
         one: "Remover %{name} e 1 lançamento? O gasto dele sai do orçamento."
         other: "Remover %{name} e %{count} lançamentos? Os gastos deles saem do orçamento."
     form:
-      name_hint: "Por exemplo: Nubank, ou Carteira para o dinheiro vivo."
+      name_hint: "Por exemplo: Nubank, ou Carteira para o dinheiro vivo"
       save: Salvar
       saving: Salvando…
       cancel: Cancelar
@@ -561,7 +561,7 @@ pt-BR:
     today: Hoje
     installment: "parcela %{number}/%{total}"
     purchased_on: "compra em %{date}"
-    gone: O banco não mostra mais este lançamento.
+    gone: O banco não mostra mais este lançamento
     remove: Remover
     confirm_remove: "Remover %{description}? O gasto dele sai do orçamento."
     edit_link: Editar
@@ -623,7 +623,7 @@ pt-BR:
         other: "%{count} lançamentos"
       confirm: Confirmar
       confirming: Confirmando…
-      selected: selecionados
+      selected: Selecionados
       choose: Escolher categoria
       older:
         one: 1 lançamento anterior está sem categoria e não entra nesta lista.
@@ -631,16 +631,16 @@ pt-BR:
       see_older: Ver todos
       empty:
         title: Tudo revisado
-        text: Os próximos lançamentos aparecem aqui.
+        text: Os próximos lançamentos aparecem aqui
         budget: Ver orçamento
     groups:
       certain: Certeza
       suggested: Sugestão
       new: Novo
     hints:
-      certain: Desmarque o que não estiver certo.
-      suggested: Aceite ou toque na categoria para trocar.
-      new: O app nunca viu estes.
+      certain: Desmarque o que não estiver certo
+      suggested: Aceite ou toque na categoria para trocar
+      new: O app nunca viu estes
     item:
       confirm: "Confirmar %{description}"
       choose: "Selecionar %{description}"
@@ -665,10 +665,10 @@ pt-BR:
   accuracies:
     show:
       title: Acertos
-      subtitle: Quantas propostas você aceitou sem trocar, por mês.
+      subtitle: Quantas propostas você aceitou sem trocar, por mês
       month: Mês
       accepted: "%{accepted} de %{total}"
-      empty: Os acertos aparecem aqui depois que você confirmar as primeiras propostas.
+      empty: Os acertos aparecem aqui depois que você confirmar as primeiras propostas
       groups:
         certain: Certeza
         suggested: Sugestão
@@ -692,11 +692,11 @@ pt-BR:
       today: Hoje
       others: Fora do orçamento
       pending:
-        one: Falta revisar 1 lançamento.
-        other: "Falta revisar %{count} lançamentos."
+        one: Falta revisar 1 lançamento
+        other: "Falta revisar %{count} lançamentos"
       pending_out: "Saídas:"
       pending_in: "Entradas:"
-      incomplete: Eles não estão nos números abaixo.
+      incomplete: Eles não estão nos números abaixo
       adjust: Ajustar valores do mês
       percents: Mudar percentuais
     edit:
@@ -759,7 +759,7 @@ pt-BR:
     due: "Vence em %{date}"
     today: Vence hoje
     late: "Venceu em %{date}"
-    said_paid: "A de %{date} foi marcada como paga."
+    said_paid: "A de %{date} foi marcada como paga"
     found_paid: "Paga em %{date}: %{description}"
     index:
       title: Contas a pagar
@@ -769,14 +769,14 @@ pt-BR:
       undo_one: "Desfazer o pagamento de %{name}"
       empty:
         title: Nenhuma conta a pagar
-        text: "Adicione as contas de todo mês, e elas aparecem no Início quando estiverem para vencer."
+        text: "Adicione as contas de todo mês, e elas aparecem no Início quando estiverem para vencer"
     new:
       title: Adicionar conta a pagar
     edit:
       remove: Remover conta
       confirm: "Remover esta conta? O lembrete dela deixa de aparecer, e os lançamentos continuam."
     form:
-      amount_hint: Se o valor muda, ponha um que seja comum.
+      amount_hint: Se o valor muda, ponha um que seja comum
       due_day_hint: "De 1 a 31. Em mês mais curto, vence no último dia."
       bank_text_hint: "O nome de quem recebe, como vem no extrato. Com ele, a baixa acontece mesmo que o valor varie até 50%."
       save: Salvar
@@ -797,8 +797,8 @@ pt-BR:
 
   bank_connections:
     unnamed: Banco novo
-    updated_at: "Atualizado pelo banco em %{time}."
-    never: Ainda não trouxe nada.
+    updated_at: "Atualizado pelo banco em %{time}"
+    never: Ainda não trouxe nada
     short:
       credentials: recusou o acesso
       reauthorize: pede nova autorização
@@ -823,7 +823,7 @@ pt-BR:
     saved: "Acesso de %{name} salvo."
     index:
       title: Conexões
-      subtitle: Com o banco conectado, os lançamentos chegam sozinhos, uma vez por dia.
+      subtitle: Com o banco conectado, os lançamentos chegam sozinhos, uma vez por dia
       sample: Dados de exemplo, para experimentar. Nada aqui é de um banco de verdade.
       edit: Editar acesso
       edit_one: "Editar acesso de %{name}"
@@ -832,7 +832,7 @@ pt-BR:
       ofx: Importar extrato
       add_account: Adicionar conta ou cartão
       unconnected: Sem banco conectado
-      unconnected_text: Os lançamentos delas vêm de extratos ou do que você lança.
+      unconnected_text: Os lançamentos delas vêm de extratos ou do que você lança
       edit_account: Editar
       edit_one_account: "Editar %{name}"
       ai_on: "Palpites da IA ligados, para o que o app nunca viu. Ela recebe só descrições, valores, categorias e exemplos."
@@ -848,7 +848,7 @@ pt-BR:
       remove: Remover este acesso
       confirm: "Remover este acesso? Os lançamentos que já vieram continuam aqui, e os novos param de chegar."
     form:
-      name_hint: "O nome da pessoa, por exemplo."
+      name_hint: "O nome da pessoa, por exemplo"
       client_secret_hint: Já está guardado. Preencha só para trocar.
       item_ids_hint: "Um por linha. É o código de cada banco que você conectou."
       save: Salvar

@@ -1,10 +1,6 @@
 <%# locals: (valuation:) %>
 <section class="space-y-3 rounded-lg border border-line bg-surface p-4 shadow-xs sm:p-6" aria-labelledby="valuation">
-  <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-    <h2 id="valuation" class="text-lg font-semibold"><%= t(".title") %></h2>
-    <%= verdict_tag(valuation) %>
-  </div>
-
+  <h2 id="valuation" class="text-xl font-medium"><%= t(".title") %></h2>
   <p class="text-base"><%= gap_text(valuation) %></p>
 
   <% if valuation.typed? %>

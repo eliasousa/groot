@@ -35,8 +35,8 @@ RSpec.describe "Contributions" do
         suggest(amount: "5.000")
 
         rows = page.css("main tbody").map { it.text.squish }
-        expect(rows.first).to eq("LOGI11 Fundos imobiliários · Nota 4 16 R$ 2.400,00 48,0% Deixar de fora")
-        expect(rows).to include("Tesouro Renda fixa · Nota 10 – R$ 234,60 4,7% Deixar de fora")
+        expect(rows.first).to eq("LOGI11 16 R$ 2.400,00 48,0% Fundos imobiliários · Nota 4 Deixar de fora")
+        expect(rows).to include("Tesouro – R$ 234,60 4,7% Renda fixa · Nota 10 Deixar de fora")
         expect(text).to include("Total R$ 4.968,02 99,4%", "Sobra R$ 31,98 0,6%", "Como a carteira fica")
         expect(page.at_css("#contribution_amount")["value"]).to eq("5.000,00")
         expect(portfolio.contributions).to be_empty
@@ -60,16 +60,16 @@ RSpec.describe "Contributions" do
       it "tells whether a stock is cheap or expensive beside its fair price" do
         holding = portfolio.holdings.find_by!(name: "ACAO3")
         row = -> { suggest(amount: "5.000") && page.css("main tbody").map { it.text.squish }.find { it.start_with?("ACAO3") } }
-        expect(row.call).to eq("ACAO3 Ações nacionais · Nota 9 28 R$ 1.120,00 22,4% Deixar de fora")
+        expect(row.call).to eq("ACAO3 28 R$ 1.120,00 22,4% Ações nacionais · Nota 9 Deixar de fora")
 
         holding.update!(earnings_per_share: 4, book_value_per_share: 10)
-        expect(row.call).to include("Cara 33,3% acima do preço justo de R$ 30,00")
+        expect(row.call).to include("Cara · 33,3% acima do preço justo de R$ 30,00")
 
         holding.update!(manual_fair_price: "50")
-        expect(row.call).to include("Barata 20,0% abaixo do preço justo de R$ 50,00")
+        expect(row.call).to include("Barata · 20,0% abaixo do preço justo de R$ 50,00")
 
         holding.update!(manual_fair_price: nil, earnings_per_share: -1)
-        expect(row.call).to include("Sem preço justo: o lucro ou o patrimônio não é positivo.")
+        expect(row.call).to include("Sem preço justo: o lucro ou o patrimônio não é positivo")
       end
 
       it "leaves holdings out of this one, and puts them back" do
@@ -202,7 +202,7 @@ RSpec.describe "Contributions" do
         expect(Purchase.count).to eq(0)
 
         get contributions_path
-        expect(page.at_css("main").text).to include("Os aportes que você registrar aparecem aqui.")
+        expect(page.at_css("main").text).to include("Os aportes que você registrar aparecem aqui")
       end
 
       it "is only for the last one" do

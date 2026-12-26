@@ -9,8 +9,8 @@
       <% id = "amount_#{line.category.id}" %>
       <% adjustment = @budget.adjustments[line.category.id] || BudgetAdjustment.new %>
       <% errors = adjustment.errors[:amount] %>
-      <div class="space-y-1.5">
-        <%= form.label id, line.category.name, class: "block text-sm font-semibold text-ink" %>
+      <div class="space-y-2">
+        <%= form.label id, line.category.name, class: "block text-sm font-medium text-ink" %>
         <div class="relative">
           <span aria-hidden="true" class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-base text-ink-muted">R$</span>
           <%= text_field_tag "budget[amounts][#{line.category.id}]", number_field_value(adjustment, :amount, decimals: 2), id:, inputmode: "decimal", autocomplete: "off",

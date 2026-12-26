@@ -2,14 +2,14 @@
 <li>
   <%= link_to entries_path(month:, category: line.category.id), class: "flex gap-3 px-4 py-4 hover:bg-surface-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus sm:px-6" do %>
     <%= category_badge(line.category) %>
-    <span class="min-w-0 flex-1 space-y-1.5">
+    <span class="min-w-0 flex-1 space-y-2">
       <span class="flex flex-wrap items-baseline justify-between gap-x-3">
-        <span class="font-semibold"><%= line.category.name %></span>
-        <span class="ml-auto font-semibold whitespace-nowrap tabular-nums <%= "text-danger-ink" if line.over? %>">
+        <span class="font-medium"><%= line.category.name %></span>
+        <span class="ml-auto font-medium whitespace-nowrap tabular-nums <%= "text-danger-ink" if line.over? %>">
           <span class="text-sm font-normal"><%= t(line.over? ? "over" : "available", scope: "budgets.show") %></span> <%= cents(line.available_cents.abs, whole: line.planned_cents) %>
         </span>
       </span>
-      <%= render "budgets/bar", spent: line.spent_cents, planned: line.planned_cents, over: line.over? %>
+      <%= render "shared/bar", percent: Budget.used_percent(line.spent_cents, line.planned_cents), fill: line.over? ? "bg-danger" : "bg-ink-subtle" %>
       <span class="flex flex-wrap justify-between gap-x-3 text-sm text-ink-muted tabular-nums">
         <span><%= t("budgets.show.spent_of") %> <%= cents(line.spent_cents, whole: line.planned_cents) %><span class="values-hidden:hidden"> <%= t("budgets.show.of") %> <%= cents(line.planned_cents) %></span></span>
         <% if line.adjusted %><span><%= t("budgets.show.adjusted") %></span><% else %><span class="max-sm:hidden"><%= t("budgets.show.share", percent: line.percent) %></span><% end %>

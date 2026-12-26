@@ -3,7 +3,7 @@
   <%= hidden_field_tag :for, params[:for], id: nil if params[:for] %>
   <% if account.new_record? %>
     <fieldset>
-      <legend class="text-sm font-semibold text-ink"><%= Account.human_attribute_name(:kind) %></legend>
+      <legend class="text-sm font-medium text-ink"><%= Account.human_attribute_name(:kind) %></legend>
       <div class="flex gap-6">
         <% Account.kinds.each_key do |kind| %>
           <label class="flex min-h-touch cursor-pointer items-center gap-2 text-base">

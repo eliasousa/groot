@@ -4,11 +4,11 @@
     <% nav_items.each do |item| %>
       <li class="<%= { phone: "min-w-0 flex-1 lg:hidden", wide: "max-lg:hidden" }.fetch(item.only, "min-w-0 flex-1 lg:flex-none") %>">
         <%= link_to item.path, "aria-current": ("page" if item.current),
-                               class: "group relative flex h-tabbar flex-col items-center justify-center gap-0.5 text-xs font-semibold font-stretch-semi-condensed focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus lg:h-auto lg:min-h-touch lg:flex-row lg:justify-start lg:gap-3 lg:rounded-md lg:px-3 lg:text-base lg:font-stretch-normal #{item.current ? "text-primary lg:bg-primary-soft lg:text-on-primary-soft" : "text-ink-muted hover:text-ink lg:hover:bg-surface-hover"}" do %>
+                               class: "group relative flex h-tabbar flex-col items-center justify-center gap-0.5 text-xs font-medium font-stretch-semi-condensed focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus lg:h-auto lg:min-h-touch lg:flex-row lg:justify-start lg:gap-3 lg:rounded-md lg:px-3 lg:text-base lg:font-stretch-normal #{item.current ? "text-primary lg:bg-primary-soft lg:text-on-primary-soft" : "text-ink-muted hover:text-ink lg:hover:bg-surface-hover"}" do %>
           <span class="rounded-full px-4 py-1 lg:p-0 <%= "max-lg:bg-primary-soft" if item.current %>"><%= lucide_icon(item.icon, class: "size-5", "aria-hidden": true) %></span>
           <span><%= t(".#{item.name}") %></span>
           <% if item.count.to_i.positive? %>
-            <span class="absolute top-1 left-1/2 ml-2 min-w-5 rounded-full bg-primary px-1.5 text-center text-xs leading-5 font-bold text-on-primary tabular-nums lg:static lg:ml-auto"><%= item.count > 99 ? "99+" : item.count %></span>
+            <span class="absolute top-1 left-1/2 ml-2 min-w-5 rounded-full bg-primary px-1.5 text-center text-xs leading-5 font-medium text-on-primary tabular-nums lg:static lg:ml-auto lg:bg-transparent lg:p-0 lg:text-sm lg:text-ink-muted"><%= item.count > 99 ? "99+" : item.count %></span>
           <% end %>
         <% end %>
       </li>

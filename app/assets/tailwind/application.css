@@ -70,23 +70,8 @@
   --color-danger-soft: #fdf0f0;
   --color-danger-ink: #9f1d1d;
   --color-danger-line: #f2b0b0;
-  --color-info-soft: #e9f6fb;
-  --color-info-ink: #0b5a80;
-  --color-info-line: #93cfe8;
   --color-neutral-soft: #eaeae5;
   --color-neutral-ink: #43433e;
-  --color-neutral-line: #c7c7bf;
-  /* The circle of each category. White is readable over all of them, in both themes. */
-  --color-tone-1: #3a78c9;
-  --color-tone-2: #0f857a;
-  --color-tone-3: #c25a1a;
-  --color-tone-4: #7b57cf;
-  --color-tone-5: #c2478a;
-  --color-tone-6: #9a6d08;
-  --color-tone-7: #19809f;
-  --color-tone-8: #6d7a2a;
-  --color-tone-neutral: #6b6b64;
-  --color-on-tone: #ffffff;
   --spacing: 0.25rem;
   --spacing-touch: 2.75rem;
   --spacing-header: 3.5rem;
@@ -137,12 +122,8 @@
       --color-danger-soft: #300f10;
       --color-danger-ink: #f8a5a5;
       --color-danger-line: #7d2a2c;
-      --color-info-soft: #0b2230;
-      --color-info-ink: #8fd0ee;
-      --color-info-line: #245a74;
       --color-neutral-soft: #2c2c29;
       --color-neutral-ink: #cdcdc6;
-      --color-neutral-line: #51514b;
       --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.4);
       --shadow-lg: 0 12px 32px -8px rgb(0 0 0 / 0.6), 0 4px 8px -4px rgb(0 0 0 / 0.5);
     }
@@ -152,6 +133,9 @@
   body {
     padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
   }
+
+  /* Lucide draws its icons with a stroke of 2, too heavy beside the weight of the text. */
+  svg { stroke-width: 1.5; }
 
   /* The arrow of a <summary> is drawn with an icon. */
   summary { list-style: none; }

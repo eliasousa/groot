@@ -2,6 +2,6 @@
   <% { "everyday" => overview_path, "investments" => portfolio_path }.each do |area, path| %>
     <% current = current_area == area %>
     <%= link_to t(".#{area}"), path, "aria-current": ("true" if current),
-                                     class: "flex min-h-10 items-center lg:flex-1 lg:justify-center rounded-md px-2.5 text-sm max-[359px]:px-1.5 max-[359px]:text-xs font-semibold whitespace-nowrap focus-visible:outline-2 focus-visible:outline-focus sm:px-3 #{current ? "bg-surface text-ink shadow-xs" : "text-ink-muted hover:text-ink"}" %>
+                                     class: "flex min-h-10 items-center lg:flex-1 lg:justify-center rounded-[10px] px-2.5 text-sm max-[359px]:px-1.5 max-[359px]:text-xs font-medium whitespace-nowrap focus-visible:outline-2 focus-visible:outline-focus sm:px-3 #{current ? "bg-surface text-ink shadow-xs" : "text-ink-muted hover:text-ink"}" %>
   <% end %>
 </nav>

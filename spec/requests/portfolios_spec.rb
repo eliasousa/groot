@@ -64,6 +64,16 @@ RSpec.describe "Portfolio" do
     expect(page.at_css("[aria-labelledby=allocation]").text.squish).to include("REITs 3,7% · meta 5%")
   end
 
+  it "has in green only the classes below their goals, by the number that is shown" do
+    create_worked_example(portfolio)
+    get portfolio_path
+
+    # What the REITs lack to be at 5% is too little to be shown.
+    classes = page.css("[aria-labelledby=allocation] li")
+    expect(classes.map { it.text.squish }).to include("REITs 5,0% · meta 5%")
+    expect(classes.select { it.at_css(".bg-primary") }.map { it.at_css("span").text }).to eq(["Fundos imobiliários"])
+  end
+
   it "loads the font from the asset pipeline" do
     get portfolio_path
 

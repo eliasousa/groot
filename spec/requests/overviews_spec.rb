@@ -33,7 +33,7 @@ RSpec.describe "Overview" do
     connection = create(:bank_connection, bank_name: "Banco Dois", status: "delayed")
     get overview_path
     expect(page.at_css("[role=alert]").text.squish).to start_with("Banco Dois · Ana ainda não atualizou")
-    expect(page.text).to include("Tudo revisado", "Nada para pagar nos próximos 10 dias.")
+    expect(page.text).to include("Tudo revisado", "Nada para pagar nos próximos 10 dias")
 
     account = create(:account, bank_connection: connection)
     create(:entry, account:, description: "NOVO")

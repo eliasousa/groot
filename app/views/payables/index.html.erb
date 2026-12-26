@@ -7,11 +7,10 @@
     <% @rows.each do |payable, (due, paid)| %>
       <li class="space-y-1 px-4 py-3 sm:px-6">
         <div class="flex items-center justify-between gap-3">
-          <%= link_to payable.description, edit_payable_path(payable), class: "inline-flex min-h-touch min-w-0 items-center font-semibold break-words text-primary underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-focus" %>
-          <span class="shrink-0 font-semibold"><%= cents(payable.amount_cents) %></span>
-        </div>
-        <div class="flex items-center justify-between gap-3">
-          <p class="text-base"><%= due_status(due) %></p>
+          <div class="min-w-0">
+            <%= link_to payable.description, edit_payable_path(payable), class: "inline-flex min-h-touch items-center font-medium break-words underline decoration-line-strong underline-offset-4 hover:decoration-ink focus-visible:outline-2 focus-visible:outline-focus" %>
+            <p class="text-sm text-ink-muted"><%= cents(payable.amount_cents) %> · <%= due_status(due) %></p>
+          </div>
           <% if due.pressing? %>
             <%= button_to t("payables.paid"), payable_settlements_path(payable), params: { month: l(due.date, format: "%Y-%m") },
                                                                                  class: button_classes(:secondary, fit: true), "aria-label": t("payables.paid_one", name: payable.description) %>
@@ -30,7 +29,7 @@
   </ul>
   <%= link_to t(".add"), new_payable_path, class: button_classes(:secondary) %>
 <% else %>
-  <%= render "shared/empty", icon: "calendar-clock", title: t(".empty.title"), text: t(".empty.text") do %>
+  <%= render "shared/empty", title: t(".empty.title"), text: t(".empty.text") do %>
     <%= link_to t("payables.index.add"), new_payable_path, class: "#{button_classes} mt-6" %>
   <% end %>
 <% end %>

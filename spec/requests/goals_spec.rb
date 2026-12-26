@@ -10,7 +10,7 @@ RSpec.describe "Goals" do
 
     get goals_path
 
-    fields = page.css("main form .space-y-1\\.5").to_h { [it.at_css("label").text, it.at_css("p").text] }
+    fields = page.css("main form .space-y-2").to_h { [it.at_css("label").text, it.at_css("p").text] }
     expect(fields).to include("Renda fixa" => "Hoje: 100,0%", "REITs" => "Hoje: 0,0%")
     expect(page.at_css("[role=status]").text).to eq("Soma: 0%. Faltam 100 pontos para fechar 100%.")
   end
