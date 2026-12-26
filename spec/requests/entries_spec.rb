@@ -72,6 +72,12 @@ RSpec.describe "Entries" do
     expect(page.at_css("details[open]")).to be_present
   end
 
+  it "opens when everything is still to come" do
+    create(:entry, account:, occurred_on: Date.current.tomorrow)
+    expect(found).to eq([Entry.sole.description])
+    expect(page.at_css("[aria-label='Mês anterior']")).to be_nil
+  end
+
   it "puts them under the day they count in, and says when it was another" do
     create(:entry, account:, external_id: "a", occurred_on: Date.current)
     create(:entry, account:, external_id: "b", occurred_on: Date.new(2026, 12, 2), counted_on: Date.new(2026, 12, 15))

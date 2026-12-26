@@ -64,7 +64,7 @@ class EntriesController < EverydayController
 
   # Every month there are entries in, the newest first. What is still to come isn't offered.
   def months
-    first = Entry.minimum(:counted_on) || Date.current
+    first = [Entry.minimum(:counted_on), Date.current].compact.min
     (first..Date.current).map(&:beginning_of_month).uniq.reverse
   end
 
