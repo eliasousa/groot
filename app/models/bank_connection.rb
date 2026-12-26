@@ -47,7 +47,7 @@ class BankConnection < ApplicationRecord
     item = bank_access.pluggy.item(item_id)
     yield item
     update!(checked_at: Time.current, status: status_of(item), bank_name: bank_name_in(item),
-            bank_updated_at: item["lastUpdatedAt"], consent_expires_at: item["consentExpiresAt"])
+            bank_updated_at: item["lastUpdatedAt"])
     problem.nil?
   rescue Pluggy::Unauthorized then fail_with("credentials")
   rescue Pluggy::NotFound then fail_with("not_found")

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_180945) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_165904) do
   create_table "accounts", force: :cascade do |t|
     t.integer "bank_connection_id"
     t.string "kind", null: false
@@ -53,7 +53,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_180945) do
     t.string "status"
     t.datetime "bank_updated_at"
     t.datetime "checked_at"
-    t.datetime "consent_expires_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["bank_access_id"], name: "index_bank_connections_on_bank_access_id"
@@ -147,7 +146,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_180945) do
     t.integer "proposed_category_id"
     t.integer "guessed_category_id"
     t.datetime "guessed_at"
-    t.integer "counterpart_id"
     t.boolean "not_transfer", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false

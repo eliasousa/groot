@@ -14,7 +14,6 @@ class Entry::Confirmation
       @changes = changes
       forget_what_was_wrong
       @changes.each { |entry, category| apply(entry, category) }
-      link_transfers
     end
     @changes.size
   end
@@ -54,23 +53,6 @@ class Entry::Confirmation
       proposal = @review.proposal_of(entry.id)
       entry.assign_attributes(confirmed_at: Time.current, proposed_group: proposal&.group, proposed_category: proposal&.category)
     end
-    unlink(entry) if entry.counterpart_id
     entry.update!(category:, learned_at: Time.current, forgotten: false)
-  end
-
-  def unlink(entry)
-    Entry.where(id: entry.counterpart_id).update_all(counterpart_id: nil)
-    entry.counterpart_id = nil
-  end
-
-  def link_transfers
-    pairs = @choices.select { |ids, category_id| ids.many? && category_id == Category.transfer.id }.keys
-    pairs.each do |ids|
-      one, other = @changes.keys.select { ids.include?(it.id) }
-      next unless other
-
-      one.update!(counterpart_id: other.id)
-      other.update!(counterpart_id: one.id)
-    end
   end
 end

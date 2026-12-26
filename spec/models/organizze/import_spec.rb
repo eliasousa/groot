@@ -79,8 +79,6 @@ RSpec.describe Organizze::Import do
     entries = Entry.includes(:category, :account).index_by(&:organizze_id)
     expect(entries.transform_values { it.category.key }).
       to eq("1" => "transfer", "2" => "transfer", "3" => "bill_payment", "4" => "transfer", "5" => "transfer", "6" => "bill_payment")
-    expect(entries["1"].counterpart_id).to eq(entries["2"].id)
-    expect(entries["5"].counterpart_id).to be_nil
     expect(entries["2"].account.name).to eq("Conta do Organizze")
   end
 

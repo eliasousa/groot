@@ -65,7 +65,6 @@ class Organizze::Import
     @count = 0
     @taken = []
     @transactions.group_by { key_of(it) }.each { |key, transactions| save_account(chosen[key], transactions) }
-    link_transfers
   end
 
   # Two accounts there are two here, even when the same amounts came into both on the same day.
@@ -107,14 +106,5 @@ class Organizze::Import
       amount_cents: transaction["amount_cents"], occurred_on: date, counted_on: date,
       installment: (transaction["installment"] if parts), installments: (transaction["total_installments"] if parts)
     )
-  end
-
-  def link_transfers
-    ends = @transactions.filter_map { [it["id"].to_s, it["oposite_transaction_id"].to_s] if it["oposite_transaction_id"] }
-    entries = Entry.where(organizze_id: ends.flatten, category: Category.transfer, counterpart_id: nil).index_by(&:organizze_id)
-    ends.each do |id, other_id|
-      entry, other = entries.values_at(id, other_id)
-      entry.update!(counterpart_id: other.id) if entry && other
-    end
   end
 end

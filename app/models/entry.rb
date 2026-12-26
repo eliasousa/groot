@@ -18,7 +18,6 @@ class Entry < ApplicationRecord
   belongs_to :category, optional: true
   belongs_to :proposed_category, class_name: "Category", optional: true
   belongs_to :guessed_category, class_name: "Category", optional: true
-  belongs_to :counterpart, class_name: "Entry", optional: true
 
   normalizes :description, with: -> { it.squish }
   validates :description, :occurred_on, :counted_on, presence: true
