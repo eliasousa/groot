@@ -222,6 +222,24 @@ RSpec.describe BankConnection do
       expect(connection.sync).to be(false)
       expect(Account.count).to eq(0)
     end
+
+    it "saves everything the bank has or nothing" do
+      stub_bank(id, { bank_account => [transaction("a", "LOJA", -10)], bank_card => [transaction("b", "BAR", 5, card: {}, date: nil)] })
+
+      expect { connection.sync }.to raise_error(ActiveRecord::RecordInvalid)
+      expect(Account.count).to eq(0)
+    end
+  end
+
+  it "goes on to the next bank when what one sends can't be read" do
+    stub_pluggy_auth
+    stub_request(:get, "#{PluggyHelpers::PLUGGY}/items/#{connection.item_id}").to_raise(Net::HTTPBadResponse)
+    other = create(:bank_connection)
+    stub_bank(other.item_id, { bank_account => [transaction("a", "LOJA", -10)] })
+
+    described_class.refresh_all
+    expect(connection.reload.problem).to eq("unavailable")
+    expect(Entry.count).to eq(1)
   end
 
   it "reads everything every hour only if the bank has something new" do

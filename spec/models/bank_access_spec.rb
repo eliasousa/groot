@@ -13,6 +13,15 @@ RSpec.describe BankAccess do
     expect(access.reload.client_secret).to eq("segredo")
   end
 
+  it "keeps what opens an account out of the log" do
+    typed = {
+      bank_access: { client_id: "aberto", client_secret: "aberto", item_ids: "aberto" }, organizze_import: { email: "aberto", token: "aberto" }
+    }
+    filter = ActiveSupport::ParameterFilter.new(Rails.application.config.filter_parameters)
+
+    expect(filter.filter(typed).to_s).not_to include("aberto")
+  end
+
   it "connects what is listed, and lets go of the rest without losing what it brought" do
     access = create(:bank_access, item_ids: "#{ids.first}\n #{ids.last.upcase}")
     expect(access.bank_connections.map(&:item_id)).to eq(ids)

@@ -100,13 +100,14 @@ class Budget
 
   def split = @split ||= plan.split(salary_cents)
 
-  def confirmed = Entry.confirmed.in_month(month)
+  # What the bank took back wasn't spent.
+  def confirmed = Entry.confirmed.present_in_bank.in_month(month)
 
   def own_salary_cents
     @own_salary_cents ||= [salaries.in_month(month).sum(:amount_cents), 0].max
   end
 
-  def salaries = Entry.confirmed.where(category_id: Category.salary.family_ids)
+  def salaries = Entry.confirmed.present_in_bank.where(category_id: Category.salary.family_ids)
 
   def last_salary_month
     @last_salary_month ||= salaries.inflow.where(counted_on: ...month).maximum(:counted_on)&.beginning_of_month

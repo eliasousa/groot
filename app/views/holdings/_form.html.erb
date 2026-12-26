@@ -1,5 +1,5 @@
 <%# locals: (holding:) %>
-<%= form_with model: holding, class: "space-y-5 rounded-lg border border-line bg-surface p-4 shadow-xs sm:p-6" do |form| %>
+<%= form_with model: holding, class: "space-y-5 p-4 sm:p-6 #{card_classes}" do |form| %>
   <%= form.hidden_field :asset_class_key if holding.new_record? %>
 
   <%# What a new holding is worth is being typed, so there is nothing to hide yet. %>

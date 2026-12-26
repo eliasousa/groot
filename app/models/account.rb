@@ -25,7 +25,7 @@ class Account < ApplicationRecord
   def self.most_alike(rows)
     return if rows.empty?
 
-    counts = all.index_with { Entry::Matcher.new(it.entries.to_a, rows).matches(loose: false).size }
+    counts = includes(:entries).index_with { Entry::Matcher.new(it.entries.to_a, rows).matches(loose: false).size }
     account, count = counts.max_by(&:last)
     account if count.to_i >= [ALIKE, rows.size].min
   end

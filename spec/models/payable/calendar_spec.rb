@@ -57,6 +57,42 @@ RSpec.describe Payable::Calendar do
     expect(pressing.size).to eq(1)
   end
 
+  it "finds a name only as whole words, whatever the numbers beside it" do
+    create(:payable, description: "Gás", due_day: 3, amount: "120")
+    create(:payable, description: "Celular", bank_text: "Tim 12/26", due_day: 3, amount: "50")
+    pay(100_00, Date.new(2027, 1, 2), "POSTO GASOLINA")
+    pay(42_00, Date.new(2027, 1, 2), "ULTIMA HORA")
+    expect(pressing.size).to eq(2)
+
+    pay(130_00, Date.new(2027, 1, 2), "CIA DE GAS")
+    pay(55_00, Date.new(2027, 1, 2), "TIM*01/27")
+    expect(pressing).to be_empty
+  end
+
+  describe "with bills of the same amount" do
+    def open = described_class.new.pressing.map { it.payable.description }
+
+    before do
+      %w[Ana Bia].each { create(:payable, description: it, due_day: 3) }
+      create(:payable, description: "Sol", bank_text: "Imobiliária Sol", due_day: 3)
+    end
+
+    it "gives a payment to one of them only, and first to the one with its name" do
+      pay(200_00, Date.new(2027, 1, 2), "PIX IMOBILIARIA SOL")
+      expect(open).to eq(%w[Ana Bia])
+
+      pay(200_00, Date.new(2027, 1, 3))
+      expect(open).to eq(%w[Bia])
+    end
+
+    it "leaves the payment to the others when the owner said one was paid" do
+      Payable.find_by!(description: "Ana").settlements.create!(month: Date.new(2027, 1, 1))
+      pay(200_00, Date.new(2027, 1, 3))
+
+      expect(open).to eq(%w[Sol])
+    end
+  end
+
   it "has nothing without bills" do
     expect([calendar.pressing, calendar.rows]).to eq([[], {}])
   end

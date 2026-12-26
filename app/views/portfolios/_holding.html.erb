@@ -20,12 +20,12 @@
   <% if holding.fixed_income? %>
     <div class="order-3 col-span-2 values-hidden:hidden lg:order-2 lg:col-span-1 lg:col-start-3">
       <%= render "shared/number_field", form:, name: :amount, prefix: "R$", decimals: 2, label_class:,
-                                        options: { aria: { label: t(".amount", name: holding.name) } } %>
+                                        options: { aria: { label: t(".amount", name: holding.name) }, data: { saved: number(holding.amount_was, decimals: 2) } } %>
     </div>
   <% else %>
     <div class="order-3 values-hidden:hidden lg:order-2">
       <%= render "shared/number_field", form:, name: :quantity, label_class:,
-                                        options: { aria: { label: t(".quantity", name: holding.name) } } %>
+                                        options: { aria: { label: t(".quantity", name: holding.name) }, data: { saved: number(holding.quantity_was) } } %>
     </div>
     <div class="order-4 text-right values-hidden:hidden lg:order-3">
       <p class="text-sm font-medium <%= label_class %>"><%= Holding.human_attribute_name(:price) %></p>

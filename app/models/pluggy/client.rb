@@ -5,7 +5,6 @@ require "net/http"
 # Reads one owner's connections with their credentials.
 class Pluggy::Client
   HOST = "api.pluggy.ai"
-  FAILURES = [SocketError, SystemCallError, IOError, Timeout::Error, OpenSSL::SSL::SSLError, JSON::ParserError].freeze
 
   def initialize(client_id, client_secret)
     @client_id = client_id
@@ -52,7 +51,7 @@ class Pluggy::Client
     when Net::HTTPBadRequest then raise @api_key ? Pluggy::NotFound : Pluggy::Unauthorized
     else raise Pluggy::Unavailable, response.code
     end
-  rescue *FAILURES => error
+  rescue *Network::FAILURES => error
     raise Pluggy::Unavailable, error.message
   end
 end

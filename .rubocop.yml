@@ -1,14 +1,94 @@
-plugins: rubocop-rails
+plugins:
+  - rubocop-factory_bot
+  - rubocop-rails
+  - rubocop-rspec
 
 # Omakase Ruby styling for Rails
 inherit_gem: { rubocop-rails-omakase: rubocop.yml }
 
-inherit_from:
-  - .rubocop_layout.yml
-  - .rubocop_rspec.yml
-
-Style/FrozenStringLiteralComment:
-  Enabled: true
-
 AllCops:
   NewCops: enable
+
+# Only what differs from the defaults of each plugin and of Omakase.
+FactoryBot/AttributeDefinedStatically: { Enabled: false }
+Layout/AccessModifierIndentation: { Enabled: true }
+Layout/ArrayAlignment: { Enabled: true }
+Layout/AssignmentIndentation: { Enabled: true }
+Layout/BlockAlignment: { Enabled: true }
+Layout/BlockEndNewline: { Enabled: true }
+Layout/CaseIndentation: { EnforcedStyle: case }
+Layout/ClosingParenthesisIndentation: { Enabled: true }
+Layout/ConditionPosition: { Enabled: true }
+Layout/DefEndAlignment: { Enabled: true, AutoCorrect: false }
+Layout/DotPosition: { Enabled: true, EnforcedStyle: trailing }
+Layout/EmptyComment: { Enabled: true }
+Layout/EmptyLineBetweenDefs: { Enabled: true, AllowAdjacentOneLineDefs: false }
+Layout/EmptyLines: { Enabled: true }
+Layout/EmptyLinesAroundAccessModifier: { Enabled: true }
+Layout/EmptyLinesAroundBeginBody: { Enabled: true }
+Layout/EndAlignment: { EnforcedStyleAlignWith: keyword, AutoCorrect: false }
+Layout/ExtraSpacing: { Enabled: true }
+Layout/FirstArgumentIndentation: { Enabled: true, EnforcedStyle: consistent }
+Layout/FirstArrayElementIndentation: { Enabled: true, EnforcedStyle: consistent }
+Layout/FirstArrayElementLineBreak: { Enabled: true }
+Layout/FirstHashElementIndentation: { Enabled: true, EnforcedStyle: consistent }
+Layout/FirstHashElementLineBreak: { Enabled: true }
+Layout/FirstParameterIndentation: { Enabled: true }
+Layout/HashAlignment: { Enabled: true }
+Layout/IndentationConsistency: { Enabled: true, EnforcedStyle: normal }
+Layout/IndentationWidth: { Enabled: true }
+Layout/InitialIndentation: { Enabled: true }
+Layout/LeadingEmptyLines: { Enabled: true }
+Layout/MultilineArrayBraceLayout: { Enabled: true }
+Layout/MultilineBlockLayout: { Enabled: true }
+Layout/MultilineHashBraceLayout: { Enabled: true }
+Layout/MultilineMethodCallBraceLayout: { Enabled: true }
+Layout/MultilineMethodCallIndentation: { Enabled: true, EnforcedStyle: indented }
+Layout/MultilineMethodDefinitionBraceLayout: { Enabled: true }
+Layout/ParameterAlignment: { Enabled: true }
+Layout/RescueEnsureAlignment: { Enabled: true }
+Layout/SpaceAfterMethodName: { Enabled: true }
+Layout/SpaceAfterNot: { Enabled: true }
+Layout/SpaceAfterSemicolon: { Enabled: true }
+Layout/SpaceAroundBlockParameters: { Enabled: true }
+Layout/SpaceAroundOperators: { Enabled: true }
+Layout/SpaceBeforeComment: { Enabled: true }
+Layout/SpaceBeforeSemicolon: { Enabled: true }
+Layout/SpaceInLambdaLiteral: { Enabled: false }
+Layout/SpaceInsideArrayLiteralBrackets: { EnforcedStyle: no_space }
+Layout/SpaceInsideArrayPercentLiteral: { Enabled: false }
+Layout/SpaceInsideBlockBraces: { EnforcedStyleForEmptyBraces: no_space }
+Layout/SpaceInsidePercentLiteralDelimiters: { Enabled: true }
+Layout/SpaceInsideRangeLiteral: { Enabled: true }
+Layout/SpaceInsideStringInterpolation: { Enabled: true }
+RSpec/AnyInstance: { Enabled: false }
+RSpec/BeEql: { Enabled: false }
+RSpec/BeforeAfterAll: { Enabled: false }
+RSpec/ContextWording: { Enabled: false }
+RSpec/DescribeClass: { Enabled: false }
+RSpec/DescribeMethod: { Enabled: false }
+RSpec/DescribedClass: { Enabled: false }
+RSpec/ExampleLength: { Enabled: false }
+RSpec/ExampleWording: { CustomTransform: { not: does not, NOT: does not, automatically: automatically, correctly: correctly, successfully: successfully, only: only, properly: properly, response: responds, be redirect: redirects } }
+RSpec/ExpectOutput: { Enabled: false }
+RSpec/HookArgument: { Enabled: false }
+RSpec/ImplicitExpect: { Enabled: false }
+RSpec/ImplicitSubject: { Enabled: false }
+RSpec/InstanceSpy: { Enabled: false }
+RSpec/InstanceVariable: { Enabled: false }
+RSpec/ItBehavesLike: { Enabled: false }
+RSpec/IteratedExpectation: { Enabled: false }
+RSpec/LetSetup: { Enabled: false }
+RSpec/MessageChain: { Enabled: false }
+RSpec/MessageSpies: { Enabled: false }
+RSpec/MultipleExpectations: { Enabled: false }
+RSpec/NamedSubject: { Enabled: false }
+RSpec/NestedGroups: { Enabled: false }
+RSpec/OverwritingSetup: { Enabled: false }
+RSpec/PredicateMatcher: { Enabled: false }
+RSpec/ReceiveCounts: { Enabled: false }
+RSpec/SharedContext: { Enabled: false }
+RSpec/SubjectStub: { Enabled: false }
+RSpec/UnspecifiedException: { Enabled: false }
+RSpec/VerifiedDoubles: { Enabled: false }
+Style/FrozenStringLiteralComment: { Enabled: true }

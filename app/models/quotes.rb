@@ -8,7 +8,6 @@ module Quotes
   HOST = "query1.finance.yahoo.com"
   # The most symbols it takes at once.
   BATCH = 20
-  FAILURES = [SocketError, SystemCallError, IOError, Timeout::Error, OpenSSL::SSL::SSLError].freeze
 
   class Unavailable < StandardError; end
 
@@ -32,7 +31,7 @@ module Quotes
       # It refuses the default one of Ruby.
       http.get(path, "User-Agent" => "Mozilla/5.0", **headers)
     end
-  rescue *FAILURES => error
+  rescue *Network::FAILURES => error
     raise Unavailable, error.message
   end
 

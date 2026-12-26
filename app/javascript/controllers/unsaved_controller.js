@@ -19,6 +19,13 @@ export default class extends Controller {
     this.submitting = true
   }
 
+  // Only what was changed is sent, so a page left open doesn't undo what was recorded meanwhile.
+  leaveOutUnchanged({ formData }) {
+    this.element.querySelectorAll("[data-saved]").forEach((field) => {
+      if (field.value === field.dataset.saved) formData.delete(field.name)
+    })
+  }
+
   pendingValueChanged() {
     this.barTarget.hidden = !this.pendingValue
   }

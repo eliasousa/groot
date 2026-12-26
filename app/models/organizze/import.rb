@@ -65,18 +65,22 @@ class Organizze::Import
     @count = 0
     @taken = []
     @transactions.group_by { key_of(it) }.each { |key, transactions| save_account(chosen[key], transactions) }
-    link_transfers
   end
 
   # Two accounts there are two here, even when the same amounts came into both on the same day.
   def save_account(option, transactions)
-    rows = transactions.map { entry(it) }
-    account = Account.where(kind: option.kind).where.not(id: @taken).most_alike(rows) ||
-      Account.create!(kind: option.kind, name: option.name)
-    @taken << account.id
-    matches = Entry::Matcher.new(account.entries.to_a, rows).matches
+    rows = transactions.index_by { entry(it) }
+    account = Account.where(kind: option.kind).where.not(id: @taken).most_alike(rows.keys)
+    # What moved to another account there since the last time stays where it came in.
+    moved = Entry.where(organizze_id: rows.keys.map(&:organizze_id)).where.not(account:).pluck(:organizze_id)
+    rows.reject! { |row, _| moved.include?(row.organizze_id) }
+    return if rows.empty?
 
-    rows.zip(transactions) do |row, transaction|
+    account ||= Account.create!(kind: option.kind, name: option.name)
+    @taken << account.id
+    matches = Entry::Matcher.new(account.entries.to_a, rows.keys).matches
+
+    rows.each do |row, transaction|
       existing = matches[row]
       row.account = account
       existing&.organizze_id ||= row.organizze_id
@@ -102,14 +106,5 @@ class Organizze::Import
       amount_cents: transaction["amount_cents"], occurred_on: date, counted_on: date,
       installment: (transaction["installment"] if parts), installments: (transaction["total_installments"] if parts)
     )
-  end
-
-  def link_transfers
-    ends = @transactions.filter_map { [it["id"].to_s, it["oposite_transaction_id"].to_s] if it["oposite_transaction_id"] }
-    entries = Entry.where(organizze_id: ends.flatten, category: Category.transfer, counterpart_id: nil).index_by(&:organizze_id)
-    ends.each do |id, other_id|
-      entry, other = entries.values_at(id, other_id)
-      entry.update!(counterpart_id: other.id) if entry && other
-    end
   end
 end

@@ -27,10 +27,19 @@ class Payable::Calendar
     dues.group_by(&:payable).transform_values { |all| [all.find { !it.paid? }, all.reverse.find(&:paid?)] }
   end
 
+  # The months in which the bank shows the payment of a bill.
+  def months_found(payable)
+    dues.select { it.payable == payable && it.entry }.map { it.date.beginning_of_month }
+  end
+
   private
 
+  # The bills with a name choose their payments first, because the others take any one of the same amount.
   def dues
-    @dues ||= Payable.includes(:settlements).order(:due_day, :description).flat_map { dues_of(it) }
+    @dues ||= begin
+      payables = Payable.includes(:settlements).order(:due_day, :description).to_a
+      payables.partition(&:bank_text).flatten.index_with { dues_of(it) }.values_at(*payables).flatten
+    end
   end
 
   # From the day it was added until far enough to always have a next one.
@@ -40,25 +49,31 @@ class Payable::Calendar
     dates = months.map { payable.due_on(added_on.beginning_of_month + it.months) }.select { it >= added_on }
     dates.map do |date|
       settlement = payable.settlements.find { it.month == date.beginning_of_month }
-      Due.new(payable, date, settlement, payment(payable, date))
+      Due.new(payable, date, settlement, (payment(payable, date) unless settlement))
     end
   end
 
+  # Once found it is taken out, so it doesn't pay another bill too.
   def payment(payable, date)
-    entries.select { it.occurred_on.between?(date - EARLY, date + LATE) && pays?(it, payable) }.
-      min_by { (it.occurred_on - date).abs }
+    name = words(payable.bank_text || payable.description)
+    ((date - EARLY)..(date + LATE)).flat_map { entries.fetch(it, []) }.select { pays?(it, payable, name) }.
+      min_by { (it.occurred_on - date).abs }&.tap { entries[it.occurred_on].delete(it) }
   end
 
   # By the name with about the same amount or, when the owner didn't say the name, by the exact amount.
-  def pays?(entry, payable)
+  def pays?(entry, payable, name)
     difference = (entry.amount_cents.abs - payable.amount_cents).abs
     return true if difference.zero? && payable.bank_text.nil?
 
-    name = Entry.name_key(payable.bank_text || payable.description)
-    entry.name_key.include?(name) && difference <= payable.amount_cents * TOLERANCE
+    difference <= payable.amount_cents * TOLERANCE && words(entry.description).include?(name)
+  end
+
+  # The spaces around them are there to find only whole words: a "Posto Gasolina" doesn't pay the bill called "Gás".
+  def words(text)
+    " #{I18n.transliterate(text).downcase.scan(/[a-z]+/).join(" ").presence || text} "
   end
 
   def entries
-    @entries ||= Entry.outflow.present_in_bank.where(occurred_on: (Payable.minimum(:created_at).to_date - EARLY)..).to_a
+    @entries ||= Entry.outflow.present_in_bank.where(occurred_on: (Payable.minimum(:created_at).to_date - EARLY)..).group_by(&:occurred_on)
   end
 end

@@ -19,7 +19,7 @@
     <% if @portfolio.goals_set? %>
       <section class="space-y-3" aria-labelledby="allocation">
         <h2 id="allocation" class="text-xl font-medium"><%= t(".allocation") %></h2>
-        <div class="rounded-lg border border-line bg-surface p-4 shadow-xs sm:p-6">
+        <div class="p-4 sm:p-6 <%= card_classes %>">
           <%= render "allocation", portfolio: @portfolio, percentages: @portfolio.percentages_by_class %>
         </div>
       </section>

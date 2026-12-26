@@ -100,24 +100,11 @@ RSpec.describe Entry do
       expect(described_class.confirm([entry.id] => home.id, [0] => market.id)).to eq(0)
     end
 
-    it "ties the two ends of a transfer, until one of them turns out to be something else" do
-      out = create(:entry, amount_cents: -100_00)
-      arrived = create(:entry, amount_cents: 100_00)
+    it "takes the two ends of a transfer together, or the only one there is" do
+      out, arrived, alone = [-100_00, 100_00, -50_00].map { create(:entry, amount_cents: it) }
 
-      described_class.confirm([out.id, arrived.id] => Category.transfer.id)
-      expect(out.reload).to have_attributes(category: Category.transfer, counterpart: arrived)
-      expect(arrived.reload.counterpart).to eq(out)
-
-      described_class.confirm([out.id] => home.id)
-      expect(out.reload.counterpart_id).to be_nil
-      expect(arrived.reload).to have_attributes(category: Category.transfer, counterpart_id: nil)
-    end
-
-    it "ties nothing when only one of the ends is there" do
-      out = create(:entry, amount_cents: -100_00)
-
-      described_class.confirm([out.id, 0] => Category.transfer.id)
-      expect(out.reload).to have_attributes(category: Category.transfer, counterpart_id: nil)
+      expect(described_class.confirm([out.id, arrived.id] => Category.transfer.id, [alone.id, 0] => Category.transfer.id)).to eq(3)
+      expect([out, arrived, alone].map { it.reload.category }).to all(eq(Category.transfer))
     end
   end
 end

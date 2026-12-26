@@ -18,6 +18,19 @@ RSpec.describe "Overview" do
     expect(section("payables")).to include("Energia", "Vence em 25/12")
   end
 
+  it "begins with the categories and the budget even if the hourly job came first" do
+    stub_const("ENV", ENV.to_h.merge("ANTHROPIC_API_KEY" => "chave"))
+    RefreshBanksJob.perform_now
+    comfort = create(:category, name: "conforto")
+    salary = create(:category, name: "Salário", kind: "income")
+    get overview_path
+
+    expect(response).to have_http_status(:ok)
+    expect(Category.count).to eq(BudgetPlan::DEFAULT.size + Category::SYSTEM.size)
+    expect(BudgetPlan.current.percent_of(comfort)).to eq(20)
+    expect(Category.salary).to eq(salary)
+  end
+
   it "works without a bank" do
     create(:entry)
     get overview_path

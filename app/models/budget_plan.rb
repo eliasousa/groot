@@ -13,7 +13,7 @@ class BudgetPlan < ApplicationRecord
 
   def self.start
     create!(starts_on: FROM_THE_START).tap do |plan|
-      DEFAULT.each { |name, percent| plan.shares.create!(category: Category.expense.create!(name:), percent:) }
+      DEFAULT.each { |name, percent| plan.shares.create!(category: Category.principal_named(name, "expense"), percent:) }
     end
   end
 

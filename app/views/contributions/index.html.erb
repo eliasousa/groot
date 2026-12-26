@@ -5,7 +5,7 @@
 <% if @contributions.any? %>
   <ol role="list" class="space-y-4">
     <% @contributions.each_with_index do |contribution, index| %>
-      <li class="rounded-lg border border-line bg-surface shadow-xs">
+      <li class="<%= card_classes %>">
         <div class="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-line px-4 py-3 sm:px-6">
           <h2 class="font-medium"><%= l(contribution.created_at.to_date, format: :long) %></h2>
           <p class="font-medium tabular-nums"><%= private_money(contribution.total) %></p>

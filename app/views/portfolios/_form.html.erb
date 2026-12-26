@@ -4,7 +4,7 @@
                 controller: "unsaved",
                 unsaved_pending_value: portfolio.errors.any?,
                 unsaved_message_value: t(".leave"),
-                action: "input->unsaved#mark submit->unsaved#submit " \
+                action: "input->unsaved#mark submit->unsaved#submit formdata->unsaved#leaveOutUnchanged " \
                         "turbo:before-visit@document->unsaved#confirmVisit beforeunload@window->unsaved#confirmUnload"
               } do |form| %>
   <% portfolio.holdings_by_class.each do |asset_class, holdings| %>
@@ -18,7 +18,7 @@
         </p>
       </div>
 
-      <ul role="list" class="divide-y divide-line rounded-lg border border-line bg-surface shadow-xs">
+      <ul role="list" class="divide-y divide-line <%= card_classes %>">
         <% holdings.each do |holding| %>
           <%= form.fields_for :holdings, holding, include_id: false do |fields| %>
             <%= render "holding", form: fields, holding:, portfolio: %>

@@ -46,6 +46,8 @@ RSpec.describe "Entries" do
     expect(found(month: "2026-11")).to eq(["Pão & Cia"])
     expect(found(month: "all")).to eq(["BAR", "ALUGUEL 12", "Pão & Cia"])
     expect(found(month: "all", q: "pao cia")).to eq(["Pão & Cia"])
+    expect(found(month: "all", q: "aluguel 13")).to eq(["ALUGUEL 12"])
+    expect(found(month: "all", q: " 12 ")).to eq(["ALUGUEL 12"])
     expect(found(category: home.id)).to eq(["ALUGUEL 12"])
     expect(page.text.squish).to include("1 lançamento Total -R$ 10,00")
     expect(found(category: "none")).to eq(["BAR"])
@@ -68,6 +70,12 @@ RSpec.describe "Entries" do
     get entries_path(month: "all")
     expect(page.at_css("nav[aria-label=Mês]").text.squish).to eq("Todos os meses")
     expect(page.at_css("details[open]")).to be_present
+  end
+
+  it "opens when everything is still to come" do
+    create(:entry, account:, occurred_on: Date.current.tomorrow)
+    expect(found).to eq([Entry.sole.description])
+    expect(page.at_css("[aria-label='Mês anterior']")).to be_nil
   end
 
   it "puts them under the day they count in, and says when it was another" do

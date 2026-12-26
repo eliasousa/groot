@@ -4,7 +4,6 @@ require "net/http"
 
 class Organizze::Client
   HOST = "api.organizze.com.br"
-  FAILURES = [SocketError, SystemCallError, IOError, Timeout::Error, OpenSSL::SSL::SSLError, JSON::ParserError].freeze
 
   def initialize(email, token)
     @email = email
@@ -34,7 +33,7 @@ class Organizze::Client
     when Net::HTTPUnauthorized, Net::HTTPForbidden then raise Organizze::Unauthorized
     else raise Organizze::Unavailable, response.code
     end
-  rescue *FAILURES => error
+  rescue *Network::FAILURES => error
     raise Organizze::Unavailable, error.message
   end
 end

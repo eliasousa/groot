@@ -6,7 +6,7 @@
     <%= render "form", holding: @holding %>
   <% else %>
     <%= render "shared/page_title", title: t(".title"), subtitle: t(".choose_class") %>
-    <ul role="list" class="divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface shadow-xs">
+    <ul role="list" class="divide-y divide-line overflow-hidden <%= card_classes %>">
       <% AssetClass.all.each do |asset_class| %>
         <li>
           <%= link_to new_holding_path(asset_class: asset_class.key),

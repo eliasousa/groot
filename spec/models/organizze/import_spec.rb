@@ -79,8 +79,6 @@ RSpec.describe Organizze::Import do
     entries = Entry.includes(:category, :account).index_by(&:organizze_id)
     expect(entries.transform_values { it.category.key }).
       to eq("1" => "transfer", "2" => "transfer", "3" => "bill_payment", "4" => "transfer", "5" => "transfer", "6" => "bill_payment")
-    expect(entries["1"].counterpart_id).to eq(entries["2"].id)
-    expect(entries["5"].counterpart_id).to be_nil
     expect(entries["2"].account.name).to eq("Conta do Organizze")
   end
 
@@ -90,6 +88,17 @@ RSpec.describe Organizze::Import do
     2.times { import.run }
 
     expect(Account.all.map { it.entries.pluck(:organizze_id) }).to contain_exactly(["1"], ["2"])
+  end
+
+  it "leaves where it is what moved to another account there since the last time" do
+    rows = %w[Luz Bar Café Pão].map.with_index(1) { |name, id| row(id, name, -id * 10_00, 1) }
+    stub_organizze(*rows)
+    import.run
+
+    stub_organizze(*rows.first(3), rows.last.merge(credit_card_id: 7), row(5, "Feira", -50_00, 1))
+    expect(import.run).to be(true)
+    expect(import.count).to eq(1)
+    expect(Account.sole.entries.pluck(:organizze_id)).to match_array(%w[1 2 3 4 5])
   end
 
   it "keeps one entry of what the bank also brought, and what was already decided here" do
@@ -106,6 +115,14 @@ RSpec.describe Organizze::Import do
     expect(import.count).to eq(0)
   end
 
+  it "brings everything or nothing" do
+    categories << { id: 9, name: "", parent_id: nil }
+    stub_organizze(row(1, "Luz", -10_00, 1), row(2, "Bar", -20_00, 9))
+
+    expect { import.run }.to raise_error(ActiveRecord::RecordInvalid)
+    expect([Account.count, Entry.count]).to eq([0, 0])
+  end
+
   it "says what went wrong, and brings nothing" do
     expect(described_class.new.run).to be(false)
 
@@ -114,7 +131,9 @@ RSpec.describe Organizze::Import do
       expect(import.run).to be(false)
       expect(import.errors[:base].sole).to match(message)
     end
-    stub_request(:get, "#{url}/accounts").to_timeout
-    expect(import.run).to be(false)
+    [Timeout::Error, Net::HTTPBadResponse].each do |failure|
+      stub_request(:get, "#{url}/accounts").to_raise(failure)
+      expect(import.run).to be(false)
+    end
   end
 end

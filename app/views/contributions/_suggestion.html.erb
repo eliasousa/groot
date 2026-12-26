@@ -12,7 +12,7 @@
   <% end %>
 
   <% if contribution.left_out.any? %>
-    <div class="rounded-lg border border-line bg-surface px-4 py-3 shadow-xs sm:px-6">
+    <div class="px-4 py-3 sm:px-6 <%= card_classes %>">
       <h3 class="text-base font-medium"><%= t(".left_out") %></h3>
       <ul role="list">
         <% contribution.left_out.each do |holding| %>
@@ -28,7 +28,7 @@
     </div>
   <% end %>
 
-  <div class="rounded-lg border border-line bg-surface shadow-xs">
+  <div class="<%= card_classes %>">
     <% if contribution.purchases.any? %>
       <table class="w-full text-base">
         <thead class="text-left text-sm text-ink-muted">
@@ -85,7 +85,7 @@
 
   <section class="space-y-3" aria-labelledby="after">
     <h2 id="after" class="text-xl font-medium"><%= t(".after") %></h2>
-    <div class="rounded-lg border border-line bg-surface p-4 shadow-xs sm:p-6">
+    <div class="p-4 sm:p-6 <%= card_classes %>">
       <%= render "portfolios/allocation", portfolio:, percentages: contribution.percentages_after %>
     </div>
   </section>
