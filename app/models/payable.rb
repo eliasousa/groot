@@ -14,7 +14,17 @@ class Payable < ApplicationRecord
 
   after_find { self.amount = BigDecimal(amount_cents) / 100 }
   before_save { self.amount_cents = (amount * 100).to_i }
+  before_update :keep_what_was_paid
 
   # In a month without that day, it is due on the last one.
   def due_on(month) = month.beginning_of_month + ([due_day, month.end_of_month.day].min - 1)
+
+  private
+
+  # A month found paid stays so when the bill changes. With another name, the payment of this one is looked for again.
+  def keep_what_was_paid
+    months = Calendar.new.months_found(self)
+    months = months.select { it < Date.current.beginning_of_month } if bank_text_changed?
+    months.each { settlements.create!(month: it) }
+  end
 end
