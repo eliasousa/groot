@@ -64,7 +64,8 @@ if [ -n "$(docker compose images -q app 2>/dev/null)" ] &&
   # Use SQLite's online backup API inside the container so the host needs only git and docker.
   (
     umask 077
-    run_in_app bundle exec ruby -rsqlite3 -e '
+    run_in_app bundle exec ruby -e '
+      require "sqlite3"
       tmp = "/tmp/groot-before-update-#{Process.pid}.sqlite3"
       begin
         src = SQLite3::Database.new("/rails/storage/production.sqlite3", readonly: true)
@@ -85,7 +86,8 @@ if [ -n "$(docker compose images -q app 2>/dev/null)" ] &&
     exit 1
   fi
 
-  before_stats=$(run_in_app bundle exec ruby -rsqlite3 -e '
+  before_stats=$(run_in_app bundle exec ruby -e '
+    require "sqlite3"
     db = SQLite3::Database.new("/rails/storage/production.sqlite3", readonly: true)
     tables = db.execute("SELECT name FROM sqlite_master WHERE type = '\''table'\'' AND name NOT LIKE '\''sqlite_%'\'' AND name NOT IN ('\''schema_migrations'\'', '\''ar_internal_metadata'\'') ORDER BY name").flatten
     tables.each do |table|
@@ -143,7 +145,8 @@ if [ "$ready" = false ]; then
 fi
 
 echo "Checking the database..."
-if ! printf '%s\n' "$before_stats" | docker compose exec -T app bundle exec ruby -rsqlite3 -e '
+if ! printf '%s\n' "$before_stats" | docker compose exec -T app bundle exec ruby -e '
+  require "sqlite3"
   before = $stdin.each_line.map(&:strip).reject(&:empty?).to_h { |line| k, v = line.split("=", 2); [k, v.to_i] }
   db = SQLite3::Database.new("/rails/storage/production.sqlite3", readonly: true)
 
