@@ -175,7 +175,7 @@ Open the address in Safari, choose *Share* → *Add to Home Screen* and, if it a
 
 ## Develop
 
-You need Ruby 4.0.10. `bin/setup` installs the rest, prepares the database and opens the app at <http://localhost:4100>. After the first time, `bin/dev` is enough. This portfolio is in `storage/development.sqlite3`, apart from the one in Docker. If that one is running, use another port: `PORT=4101 bin/dev`. To try *Dia a dia* with made-up banks, run `bin/rails sample:load`.
+You need Ruby 4.1.0. `bin/setup` installs the rest, prepares the database and opens the app at <http://localhost:4100>. After the first time, `bin/dev` is enough. This portfolio is in `storage/development.sqlite3`, apart from the one in Docker. If that one is running, use another port: `PORT=4101 bin/dev`. To try *Dia a dia* with made-up banks, run `bin/rails sample:load`.
 
 `bin/ci` runs the linters, the security checks and the tests, with 100% coverage. The conventions and what is out of scope are in [AGENTS.md](AGENTS.md).
 

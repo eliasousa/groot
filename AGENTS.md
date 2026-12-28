@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Groot has two areas, each with its own menu. **Investimentos** tells one person where to put each month's investment, following the "Diagrama do Cerrado" method. **Dia a dia** brings what goes in and out of their accounts and cards, learns its categories and follows the month's budget. Rails 8.1, Ruby 4.0.10, SQLite, Hotwire + Tailwind (importmap, no JS build). It runs on the owner's machine: no sign-in, and the server only answers on localhost unless the owner opens it to their network. Others self-host it with Docker (`compose.yml`), which is the only place production mode is used.
+Groot has two areas, each with its own menu. **Investimentos** tells one person where to put each month's investment, following the "Diagrama do Cerrado" method. **Dia a dia** brings what goes in and out of their accounts and cards, learns its categories and follows the month's budget. Rails 8.1, Ruby 4.1.0, SQLite, Hotwire + Tailwind (importmap, no JS build). It runs on the owner's machine: no sign-in, and the server only answers on localhost unless the owner opens it to their network. Others self-host it with Docker (`compose.yml`), which is the only place production mode is used.
 
 `README.md` (English) is for who runs and uses the app: update it when what it says changes. Bring only what this product needs, and keep it simple. Out of scope:
 

@@ -1,5 +1,5 @@
 # Groot in production, for self-hosting: see "Run it" in README.md.
-ARG RUBY_VERSION=4.0.10
+ARG RUBY_VERSION=4.1.0
 FROM ruby:$RUBY_VERSION-slim AS base
 WORKDIR /rails
 ENV RAILS_ENV=production BUNDLE_DEPLOYMENT=1 BUNDLE_PATH=/usr/local/bundle BUNDLE_WITHOUT=development:test
