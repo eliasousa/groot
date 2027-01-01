@@ -3,7 +3,10 @@
 require "rails_helper"
 
 RSpec.describe "The everyday part" do
-  before { Pluggy::Sample.load }
+  before do
+    travel_to Time.zone.local(2026, 12, 20, 12)
+    Pluggy::Sample.load
+  end
 
   def item(description) = find("li[id^=item-]", text: description, match: :first)
 
