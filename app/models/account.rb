@@ -34,22 +34,30 @@ class Account < ApplicationRecord
     [name, (I18n.t("accounts.last4", last4:) if last4)].compact.join(" · ")
   end
 
-  # What is to be paid next: the bill that closed and isn't due yet or, if there is none, what the open one has so far.
+  # What is to be paid next: the bill that closed and isn't due yet or, if there is none or it was paid, what the open one
+  # has so far. `paid` is the last one that closed, if it was paid.
   def current_bill
     return unless card?
 
     closed = bills.select { it.due_on >= Date.current }.min_by(&:due_on)
-    closed ? CurrentBill.new(closed.due_on, closed.total_cents, true) : CurrentBill.new(next_due_on, open_bill_cents, false)
+    last = closed || bills.max_by(&:due_on)
+    paid = last if last&.paid?
+    return CurrentBill.new(closed.due_on, closed.total_cents, true, nil) if closed && !paid
+
+    CurrentBill.new(next_due_on, open_bill_cents, false, paid)
   end
 
-  CurrentBill = Data.define(:due_on, :total_cents, :closed)
+  CurrentBill = Data.define(:due_on, :total_cents, :closed, :paid)
 
   private
 
+  # The bank may still say when the one that closed is due.
   def next_due_on
-    return due_on if due_on && due_on >= Date.current
+    last = bills.map(&:due_on).max
+    return due_on if due_on && due_on >= Date.current && (last.nil? || due_on > last)
+    return unless last
 
-    last = bills.map(&:due_on).max or return
+    last = last.next_month
     last = last.next_month while last < Date.current
     last
   end

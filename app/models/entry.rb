@@ -73,10 +73,11 @@ class Entry < ApplicationRecord
 
   def confirmed? = confirmed_at.present?
 
-  # Banks don't always give it a type of its own, so its name counts too.
+  # Banks don't always give it a type of its own, so its name counts too, and so does what the owner said.
   def bill_payment?
     operation_type == "PAGAMENTO_FATURA" || name_key.match?(BILL_PAYMENT) ||
-      (account.card? && inflow? && name_key.include?("pagamento"))
+      (inflow? && account.card? && name_key.include?("pagamento")) ||
+      (category_id.present? && category_id == Category.bill_payment.id)
   end
 
   def manual? = SOURCES.none? { self[it] }

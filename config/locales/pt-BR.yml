@@ -558,6 +558,7 @@ pt-BR:
     last4: "final %{last4}"
     closed_bill: fatura fechada
     open_bill: fatura aberta
+    paid_bill: "Fatura de %{month} paga"
     due_on: "vence em %{date}"
     unnamed: Conta do Organizze
     kinds:

@@ -7,6 +7,7 @@
       <span class="block font-medium break-words"><%= account.name %></span>
       <% details = [(t("accounts.last4", last4: account.last4) if account.last4), (account_status(bill) if bill)].compact %>
       <% if details.any? %><span class="block text-sm text-ink-muted"><%= details.join(" · ") %></span><% end %>
+      <% if bill&.paid %><span class="rounded-xs bg-success-soft px-1.5 py-0.5 text-xs font-medium text-success-ink"><%= t("accounts.paid_bill", month: l(bill.paid.due_on, format: "%B")) %></span><% end %>
     </span>
     <span class="font-medium whitespace-nowrap tabular-nums <%= "text-danger-ink" if !bill && amount.to_i.negative? %>"><%= amount ? cents(amount) : "–" %></span>
   <% end %>

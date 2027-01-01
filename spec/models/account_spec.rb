@@ -15,6 +15,22 @@ RSpec.describe Account do
     expect(card.current_bill).to have_attributes(due_on: Date.new(2026, 12, 28), total_cents: 500_00, closed: true)
   end
 
+  it "goes on to the open one when the one that closed is paid" do
+    card.update!(due_on: Date.new(2026, 12, 28))
+    last = card.bills.create!(external_id: "a", due_on: Date.new(2026, 12, 28), total_cents: 500_00)
+    buy(-500_00, Date.new(2026, 12, 1), bill: last)
+    buy(-10_00, Date.new(2027, 1, 1))
+    expect(card.reload.current_bill).to have_attributes(closed: true, paid: nil)
+
+    buy(200_00, Date.new(2027, 1, 1), description: "Pagamento recebido")
+    buy(300_00, Date.new(2027, 1, 1), description: "PIX BANCO", category: Category.bill_payment, confirmed_at: Time.current)
+    # The bank still says when the paid one was due.
+    expect(card.reload.current_bill).to have_attributes(due_on: Date.new(2027, 1, 28), total_cents: 10_00, closed: false, paid: last)
+
+    travel_to Time.zone.local(2027, 1, 3, 12)
+    expect(card.reload.current_bill).to have_attributes(closed: false, paid: last)
+  end
+
   it "adds up the open one while there is none" do
     last = card.bills.create!(external_id: "a", due_on: Date.new(2026, 12, 5), total_cents: 500_00)
     buy(-10_00, Date.new(2027, 1, 1))
