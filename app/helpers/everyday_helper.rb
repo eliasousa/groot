@@ -37,6 +37,7 @@ module EverydayHelper
     final = entry.card_last4 || entry.account.last4
     [
       (l(entry.occurred_on, format: :short_day) unless entry.occurred_on == day), entry.account.name, (t("accounts.last4", last4: final) if final),
+      (t("entries.monthly") if entry.repeats? && !entry.installment),
       (t("entries.installment", number: entry.installment, total: entry.installments) if entry.installment),
       (t("entries.purchased_on", date: l(entry.purchased_on, format: :short_day)) if entry.installment && entry.purchased_on)
     ].compact.join(" · ")

@@ -53,6 +53,11 @@ class Entry < ApplicationRecord
     Guesser.new(Review.new.unknown).run if Guesser.available?
   end
 
+  # Writes what repeats and whose day already came.
+  def self.repeat_due
+    Repetition.run
+  end
+
   # By the name, however it is written, or by exactly what was typed, which may have numbers.
   def self.search(text)
     where("entries.name_key LIKE ? OR INSTR(LOWER(entries.description), LOWER(?)) > 0", "%#{sanitize_sql_like(name_key(text))}%", text.strip)
@@ -76,15 +81,20 @@ class Entry < ApplicationRecord
 
   def manual? = SOURCES.none? { self[it] }
 
+  # Only the last one of a series does: the next comes from it.
+  def repeats? = repeats_on.present?
+
   def gone? = missing_since.present? && missing_since <= BankConnection::Sync::GONE_AFTER.ago
 
   # Brings what the bank says now, keeping what the owner decided. Organizze doesn't know which card was used, so nothing
-  # is replaced by a blank. A file knows less than the bank, so it changes nothing in what the bank brought.
+  # is replaced by a blank. A file knows less than the bank, so it changes nothing in what the bank brought. A connected
+  # bank brings the next ones too, so what repeated here stops.
   def receive(row)
     return update!(ofx_id: row.ofx_id) if external_id && row.external_id.nil?
 
     assign_attributes(row.attributes.slice(*FROM_BANK).compact)
     self.missing_since = nil
+    self.repeats_on = nil if row.external_id
     save!
   end
 end

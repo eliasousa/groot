@@ -50,7 +50,7 @@ class EntriesController < EverydayController
   end
 
   def manual_params
-    params.expect(entry: %i[description amount direction occurred_on account_id category_id])
+    params.expect(entry: %i[description amount direction occurred_on account_id category_id repeats installment installments])
   end
 
   def save(form, notice)

@@ -81,6 +81,8 @@ pt-BR:
         occurred_on: Data
         category_id: Categoria
         account_id: Conta ou cartão
+        installment: Esta parcela
+        installments: Total de parcelas
     errors:
       messages:
         not_written_number: "informe um número com até %{count} casas decimais, ex.: 1.200,50."
@@ -105,6 +107,12 @@ pt-BR:
             occurred_on:
               blank: "informe a data."
               to_come: "essa data ainda não chegou. Para lembrar do que vai vencer, use Contas a pagar."
+              repeats_to_come: "essa data ainda não chegou. Para repetir, use a data da última vez ou edite o lançamento dela."
+              long_ago: "para repetir, use uma data dos últimos 12 meses."
+            installment:
+              inclusion: "informe um número de 1 até o total de parcelas."
+            installments:
+              inclusion: "informe de 2 a 480 parcelas."
             category:
               blank: "escolha a categoria."
               income: "essa categoria é de receita. Marque Entrou ou escolha outra."
@@ -561,23 +569,35 @@ pt-BR:
     no_description: Sem descrição
     today: Hoje
     installment: "parcela %{number}/%{total}"
+    monthly: todo mês
     purchased_on: "compra em %{date}"
     gone: O banco não mostra mais este lançamento, e ele não conta no orçamento
     remove: Remover
     confirm_remove: "Remover %{description}? O gasto dele sai do orçamento."
+    confirm_remove_repeats: "Remover %{description}? O gasto dele sai do orçamento, e ele para de se repetir."
     confirm_remove_gone: "Remover %{description} da lista?"
     edit_link: Editar
     edit_one: "Editar %{description}"
+    stop: Parar de repetir
+    stop_one: "Parar de repetir %{description}"
     new:
       title: Lançar à mão
       subtitle: Para o que não chega do banco. Se chegar depois, os dois viram um só.
     edit:
       remove: Remover
+      repeats: O que você mudar aqui vale também para os próximos meses.
     form:
       direction: O dinheiro
       directions:
         out: Saiu
         in: Entrou
+      repeats: Repete
+      repeats_options:
+        "no": Não
+        monthly: Todo mês
+        installments: Em parcelas
+      monthly_hint: Entra sozinho todo mês neste dia, até você parar.
+      installments_hint: O valor é o de cada parcela. As próximas entram sozinhas, uma por mês.
       choose: Escolha
       save: Salvar
       saving: Salvando…
@@ -609,6 +629,10 @@ pt-BR:
       total: Total
     destroy:
       destroyed: "%{description} removido."
+
+  entry_repetitions:
+    destroy:
+      destroyed: "%{description} não se repete mais."
 
   reviews:
     show:

@@ -98,6 +98,7 @@ First, add each account or card in *Conexões* → *Adicionar conta ou cartão*.
 
 - **Import a statement.** In your bank's site or app, download the statement in the OFX format. In *Lançamentos*, choose *Importar extrato*, the file and its account. What it brings goes to *Revisar*. The days may overlap with the last file: what is already in Groot doesn't come in again.
 - **Type an entry.** In *Lançamentos*, choose *Lançar*. It is good for cash and for what you don't want to wait for. If it shows up later in a statement or from the bank, with the same amount and about the same day, the two become one.
+- **Let it repeat.** When typing or editing an entry, choose *Todo mês* or *Em parcelas*. Groot writes the next one when its day comes. What you change in the last one goes on to the next ones, and choosing *Não* or removing it ends them.
 
 You can also do this along with a connected bank. Balances and card bills only show for connected banks. If you connect the bank of one of these accounts later, Groot recognizes it by the entries they have in common.
 

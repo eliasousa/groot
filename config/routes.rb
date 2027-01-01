@@ -24,7 +24,9 @@ Rails.application.routes.draw do
   resource :accuracy, only: :show
   resource :budget, only: %i[show edit update]
   resource :budget_plan, only: %i[edit update]
-  resources :entries, except: :show
+  resources :entries, except: :show do
+    resource :repetition, only: :destroy, controller: "entry_repetitions"
+  end
   resources :accounts, except: %i[index show]
   resource :ofx_import, only: %i[new create]
   resources :categories, except: %i[show destroy] do

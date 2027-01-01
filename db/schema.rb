@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_165904) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_01_155856) do
   create_table "accounts", force: :cascade do |t|
     t.integer "bank_connection_id"
     t.string "kind", null: false
@@ -150,6 +150,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_165904) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "ofx_id"
+    t.date "repeats_on"
+    t.integer "repeat_day"
     t.index ["account_id"], name: "index_entries_on_account_id"
     t.index ["bill_id"], name: "index_entries_on_bill_id"
     t.index ["card_last4", "confirmed_at"], name: "index_entries_on_card_last4_and_confirmed_at"
@@ -160,6 +162,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_165904) do
     t.index ["name_key", "confirmed_at"], name: "index_entries_on_name_key_and_confirmed_at"
     t.index ["organizze_id"], name: "index_entries_on_organizze_id", unique: true
     t.index ["proposed_category_id"], name: "index_entries_on_proposed_category_id"
+    t.index ["repeats_on"], name: "index_entries_on_repeats_on"
   end
 
   create_table "holdings", force: :cascade do |t|

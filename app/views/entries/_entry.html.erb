@@ -17,6 +17,8 @@
       </div>
     <% elsif entry.manual? %>
       <%= link_to t("entries.edit_link"), edit_entry_path(entry), class: "relative z-1 -ml-4 #{button_classes(:ghost, fit: true)}", "aria-label": t("entries.edit_one", description: entry.description) %>
+    <% elsif entry.repeats? %>
+      <%= button_to t("entries.stop"), entry_repetition_path(entry), method: :delete, class: "relative z-1 -ml-4 #{button_classes(:ghost, fit: true)}", "aria-label": t("entries.stop_one", description: entry.description) %>
     <% end %>
   </div>
 </li>
