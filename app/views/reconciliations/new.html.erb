@@ -1,0 +1,21 @@
+<% content_for :title, t(".title") %>
+
+<div class="mx-auto max-w-form space-y-6">
+  <%= render "shared/page_title", title: t(".title"), subtitle: t(".subtitle") %>
+  <%= form_with model: @upload, url: reconciliation_path, method: :post, multipart: true, class: "space-y-5 p-4 sm:p-6 #{card_classes}" do |form| %>
+    <% if @upload.columns %>
+      <p role="alert" class="text-base"><%= t(".columns") %></p>
+      <%= form.hidden_field :file_token %>
+      <%= form.hidden_field :account_id %>
+      <%= render "shared/select", form:, name: :amount_column, choices: @upload.columns.map(&:reverse) %>
+    <% else %>
+      <%= render "shared/file_field", form:, name: :file, errors: @upload.errors[:file] %>
+      <%= render "shared/field", form:, name: :password, hint: t(".password_hint"), options: { type: "password", value: nil, autocomplete: "off" } %>
+      <%= render "shared/account_select", form:, accounts: Account.unconnected %>
+    <% end %>
+    <div class="flex flex-col gap-2 sm:flex-row-reverse">
+      <%= form.button t(".check"), name: nil, class: button_classes, data: { turbo_submits_with: t(".checking") } %>
+      <%= link_to t(".cancel"), entries_path, class: button_classes(:secondary) %>
+    </div>
+  <% end %>
+</div>

@@ -100,7 +100,9 @@ First, add each account or card in *Conexões* → *Adicionar conta ou cartão*.
 - **Type an entry.** In *Lançamentos*, choose *Lançar*. It is good for cash and for what you don't want to wait for. If it shows up later in a statement or from the bank, with the same amount and about the same day, the two become one.
 - **Let it repeat.** When typing or editing an entry, choose *Todo mês* or *Em parcelas*. Groot writes the next one when its day comes. What you change in the last one goes on to the next ones, and choosing *Não* or removing it ends them.
 
-You can also do this along with a connected bank. Balances and card bills only show for connected banks. If you connect the bank of one of these accounts later, Groot recognizes it by the entries they have in common.
+To check what you typed, choose *Conferir* in *Lançamentos* and give it the bill or the statement, in PDF, OFX or CSV. It shows what is missing, what has another amount and what only Groot has, and changes only what you choose. The file is read on your machine and isn't kept. A PDF with no text in it, such as a scanned one, can't be read.
+
+You can also do this along with a connected bank, except for *Conferir*. Balances and card bills only show for connected banks. If you connect the bank of one of these accounts later, Groot recognizes it by the entries they have in common.
 
 ### Guesses from Claude
 

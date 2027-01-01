@@ -11,7 +11,7 @@ class Ofx::Statement
   AMOUNT = /\A([+-]?)(\d[\d.,]*)\z/
 
   def initialize(data)
-    @text = decode(data)
+    @text = Ofx.decode(data)
     raise Ofx::Unreadable unless @text.match?(/<OFX>/i)
   end
 
@@ -26,15 +26,16 @@ class Ofx::Statement
     @entries ||= @text.scan(TRANSACTION).map { |(data)| entry(data) }.reject { it.amount_cents.zero? }
   end
 
-  private
+  # Why it can't be the statement of this account, as an error, if there is a reason.
+  def refusal(account)
+    return [:many_accounts] if account_keys.many?
+    return [:empty] if entries.empty?
 
-  # Many files don't use the encoding they say they do.
-  def decode(data)
-    text = data.dup.force_encoding(Encoding::UTF_8)
-    return text if text.valid_encoding?
-
-    text.force_encoding(Encoding::Windows_1252).encode(Encoding::UTF_8, invalid: :replace, undef: :replace)
+    other = Account.where.not(id: account.id).find_by(ofx_key: account_keys) if account_keys.any?
+    [:other_account, { name: other.label }] if other
   end
+
+  private
 
   def entry(data)
     day = date(value(data, "DTPOSTED"))

@@ -42,6 +42,7 @@ class AccountsController < EverydayController
     case params[:for]
     when "entry" then new_entry_path(account: @account.id)
     when "ofx_import" then new_ofx_import_path(account: @account.id)
+    when "reconciliation" then new_reconciliation_path(account: @account.id)
     else bank_accesses_path
     end
   end

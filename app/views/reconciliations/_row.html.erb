@@ -1,0 +1,28 @@
+<%# locals: (name:, value:, checked:, label:, entry:, notes:, to: nil) %>
+<%# Without a name there is nothing to choose: it is only shown. %>
+<li class="flex gap-3 px-3 py-3 sm:px-5">
+  <label class="-m-1 flex min-h-touch items-start p-1 pt-1.5 <%= name ? "cursor-pointer" : "invisible" %>">
+    <% if name %>
+      <%= check_box_tag name, value, checked, id: "#{name.delete("[]")}-#{value}", class: checkbox_classes, autocomplete: "off", "aria-label": label,
+                                              data: { selection_target: "box", key: "#{name}#{value}" } %>
+    <% else %>
+      <span class="size-5"></span>
+    <% end %>
+  </label>
+  <div class="min-w-0 flex-1">
+    <div class="flex items-start justify-between gap-3">
+      <p class="min-w-0 font-medium break-words"><%= entry.description %></p>
+      <p class="flex flex-wrap justify-end gap-x-2 font-medium tabular-nums">
+        <% if to %><del class="font-normal whitespace-nowrap text-ink-muted"><%= entry_amount(entry) %></del><% end %>
+        <span class="whitespace-nowrap"><%= entry_amount(to || entry) %></span>
+      </p>
+    </div>
+    <p class="text-sm text-ink-muted"><%= entry_line(entry, name: false) %></p>
+    <% notes.each do |note| %><p class="text-sm text-ink-muted"><%= note %></p><% end %>
+    <% if name == "extra[]" %>
+      <%# In another tab, so what was found here stays. %>
+      <%= link_to t("reconciliations.show.edit"), edit_entry_path(entry), target: "_blank", rel: "noopener", class: "-ml-4 #{button_classes(:ghost, fit: true)}",
+                                                                          "aria-label": t("reconciliations.show.edit_one", description: entry.description) %>
+    <% end %>
+  </div>
+</li>

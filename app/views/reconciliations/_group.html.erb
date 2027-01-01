@@ -1,0 +1,10 @@
+<%# locals: (group:, size:) %>
+<% if size.positive? %>
+  <section class="space-y-3" aria-labelledby="<%= group %>-title">
+    <div class="flex flex-wrap items-baseline justify-between gap-x-3">
+      <h2 id="<%= group %>-title" class="text-xl font-medium"><%= t(group, scope: "reconciliations.show.groups") %> <span class="font-normal text-ink-muted"><%= size %></span></h2>
+      <p class="text-sm text-ink-muted"><%= t(group, scope: "reconciliations.show.hints") %></p>
+    </div>
+    <ul role="list" class="divide-y divide-line <%= card_classes %>"><%= yield %></ul>
+  </section>
+<% end %>

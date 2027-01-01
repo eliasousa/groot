@@ -1,0 +1,50 @@
+<% content_for :title, t(".title", name: @reconciliation.account.name) %>
+
+<% period = @reconciliation.period %>
+<% days = t(".period", first: l(period.begin, format: :short_day), last: l(period.end, format: :short_day)) %>
+<%= render "shared/page_title", title: t(".title", name: @reconciliation.account.name), subtitle: "#{days} · #{t(".matched", count: @reconciliation.matched_count)}" %>
+
+<% if @reconciliation.unread_total %>
+  <p role="alert" class="flex gap-3 px-4 py-3 text-base sm:px-6 <%= card_classes %>">
+    <%= lucide_icon("triangle-alert", class: "mt-0.5 size-5 shrink-0 text-warning-ink", "aria-hidden": true) %>
+    <span><%= t("reconciliations.show.unread_html", total: cents(@reconciliation.unread_total)) %></span>
+  </p>
+<% end %>
+
+<% if @reconciliation.none? %>
+  <%= render "shared/empty", title: t("reconciliations.show.clean.title"), text: t("reconciliations.show.clean.text") do %>
+    <%= link_to t("reconciliations.show.clean.back"), entries_path, class: "#{button_classes(:secondary)} mt-6" %>
+  <% end %>
+<% else %>
+  <%= form_with url: reconciliation_path, method: :patch, class: "space-y-8", data: { controller: "selection", action: "change->selection#count" } do |form| %>
+    <%= form.hidden_field :rows_token, value: @reconciliation.token %>
+
+    <%= render layout: "group", locals: { group: "missing", size: @reconciliation.missing.size } do %>
+      <% @reconciliation.missing.each do |row| %>
+        <%# Who types the entries rarely types what was paid of the bill. %>
+        <%= render "row", name: "missing[]", value: @reconciliation.key(row), checked: !(row.inflow? && row.name_key.include?("pagamento")),
+                          label: t("reconciliations.show.launch", description: row.description), entry: row, notes: [] %>
+      <% end %>
+    <% end %>
+
+    <%= render layout: "group", locals: { group: "different", size: @reconciliation.different.size } do %>
+      <% @reconciliation.different.each do |pair| %>
+        <%= render "row", name: "different[]", value: @reconciliation.key(pair.row), checked: true, entry: pair.entry, to: pair.row,
+                          label: t("reconciliations.show.correct", description: pair.entry.description),
+                          notes: [t("reconciliations.show.in_file", description: entry_line(pair.row))] %>
+      <% end %>
+    <% end %>
+
+    <%= render layout: "group", locals: { group: "extra", size: @reconciliation.extra.size } do %>
+      <% @reconciliation.extra.each do |entry| %>
+        <%= render "row", name: ("extra[]" if entry.manual?), value: entry.id, checked: false, entry:,
+                          label: t("reconciliations.show.remove", description: entry.description), notes: extra_notes(@reconciliation, entry) %>
+      <% end %>
+    <% end %>
+
+    <div class="sticky bottom-dock z-10 flex items-center gap-3 rounded-lg border border-line bg-surface p-3 shadow-lg sm:px-5">
+      <p class="mr-auto text-base font-medium"><%= t("reconciliations.show.selected") %> <span data-selection-target="total"></span></p>
+      <%= form.button t("reconciliations.show.adjust"), name: nil, class: button_classes(fit: true), data: { selection_target: "submit", turbo_submits_with: t("reconciliations.show.adjusting") } %>
+    </div>
+  <% end %>
+<% end %>
