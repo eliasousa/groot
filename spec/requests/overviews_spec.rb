@@ -87,5 +87,10 @@ RSpec.describe "Overview" do
     card.bills.create!(external_id: "a", due_on: Date.new(2026, 12, 28), total_cents: 50_00)
     get overview_path
     expect(section("cards")).to include("fatura fechada, vence em 28/12 R$ 50,00")
+    expect(section("cards")).not_to include("paga")
+
+    [20_00, 30_00].each { create(:entry, account: card, description: "PAGAMENTO RECEBIDO", amount_cents: it) }
+    get overview_path
+    expect(section("cards")).to include("fatura aberta, vence em 05/01 Fatura de dezembro paga")
   end
 end
