@@ -5,6 +5,7 @@ class EverydayController < ApplicationController
   self.area = "everyday"
 
   before_action -> { Category.start }
+  before_action -> { Entry.repeat_due }
 
   private
 

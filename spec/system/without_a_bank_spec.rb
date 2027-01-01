@@ -35,4 +35,39 @@ RSpec.describe "Dia a dia without a bank" do
     expect(page).to have_text("LOJA AZUL")
     expect(page).to have_no_text("FEIRA LIVRE")
   end
+
+  it "writes by itself what repeats every month and what is in installments" do
+    account = create(:account, name: "Conta Um")
+    visit new_entry_path
+    fill_in "Valor", with: "1.500"
+    fill_in "Descrição", with: "Aluguel"
+    fill_in "Data", with: Date.new(2026, 12, 5)
+    select "Custos Fixos", from: "Categoria"
+    choose "Todo mês"
+    expect(page).to have_text("Entra sozinho todo mês neste dia, até você parar.")
+    click_button "Salvar"
+    expect(page).to have_css("li", text: /Aluguel.*todo mês/m)
+
+    click_link "Lançar"
+    fill_in "Valor", with: "100"
+    fill_in "Descrição", with: "Geladeira"
+    fill_in "Data", with: Date.new(2026, 12, 10)
+    select "Conforto", from: "Categoria"
+    expect(page).to have_no_field("Total de parcelas")
+    choose "Em parcelas"
+    fill_in "Total de parcelas", with: "10"
+    click_button "Salvar"
+    expect(page).to have_css("li", text: /Geladeira.*parcela 1\/10/m)
+
+    travel_to Time.zone.local(2027, 1, 12, 12)
+    visit entries_path
+    expect(page).to have_css("li", text: /Geladeira.*parcela 2\/10/m)
+    expect(page).to have_css("li", text: /Aluguel.*todo mês/m)
+
+    click_link "Editar Aluguel"
+    choose "Não"
+    click_button "Salvar"
+    expect(page).to have_no_text("todo mês")
+    expect(account.entries.count).to eq(4)
+  end
 end

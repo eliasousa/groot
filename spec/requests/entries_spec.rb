@@ -153,6 +153,69 @@ RSpec.describe "Entries" do
     expect(Entry.all).to contain_exactly(from_file, refund)
   end
 
+  it "repeats what is typed, from the day it is of" do
+    post entries_path, params: typed(repeats: "monthly", occurred_on: "2026-10-31")
+    expect(Entry.order(:id).pluck(:occurred_on, :repeats_on)).to eq([[Date.new(2026, 10, 31), nil], [Date.new(2026, 11, 30), Date.new(2026, 12, 31)]])
+
+    travel_to Time.zone.local(2026, 12, 31, 12)
+    expect(found).to eq(["Feira"])
+    expect(page.at_css("li[id^=entry-]").text.squish).to end_with("Conta Um · todo mês Editar")
+    expect(Entry.last).to have_attributes(occurred_on: Date.new(2026, 12, 31), repeats_on: Date.new(2027, 1, 31))
+  end
+
+  it "counts the installments from the one that is typed" do
+    post entries_path, params: typed(repeats: "installments", installment: "2", installments: "4", occurred_on: "2026-11-18")
+    get entries_path
+    expect(page.at_css("li[id^=entry-]").text.squish).to end_with("Conta Um · parcela 3/4 Editar")
+
+    get edit_entry_path(Entry.last)
+    expect(page.at_css("#entry_repeats_installments[checked]")).to be_present
+    expect(page.css("#entry_installment, #entry_installments").pluck("value")).to eq(%w[3 4])
+
+    post entries_path, params: typed(repeats: "installments", installment: "4", installments: "4")
+    expect(Entry.last).to have_attributes(installment: 4, installments: 4, repeats?: false)
+  end
+
+  it "says what is wrong in what repeats" do
+    post entries_path, params: typed(repeats: "installments", installments: "")
+    expect(errors).to eq(["Informe de 2 a 480 parcelas."])
+    post entries_path, params: typed(repeats: "installments", installment: "5", installments: "4")
+    expect(errors).to eq(["Informe um número de 1 até o total de parcelas."])
+    post entries_path, params: typed(repeats: "monthly", occurred_on: "2026-12-21")
+    expect(errors).to match([/\AEssa data ainda não chegou. Para repetir/])
+    post entries_path, params: typed(repeats: "monthly", occurred_on: "0206-12-18")
+    expect(errors).to eq(["Para repetir, use uma data dos últimos 12 meses."])
+    expect(Entry.count).to eq(0)
+  end
+
+  it "takes the changes of the last one to the next ones, until it stops" do
+    post entries_path, params: typed(repeats: "monthly", occurred_on: "2026-10-31")
+    november = Entry.last
+    get edit_entry_path(november)
+    expect(page.at_css("h1 + p").text).to eq("O que você mudar aqui vale também para os próximos meses.")
+    expect(page.at_css("form[data-turbo-confirm]")["data-turbo-confirm"]).to end_with("e ele para de se repetir.")
+
+    patch entry_path(november), params: typed(amount: "40", repeats: "monthly", occurred_on: "2026-11-30")
+    travel_to Time.zone.local(2027, 1, 31, 12)
+    get entries_path
+    expect(Entry.order(:id).pluck(:occurred_on, :amount_cents).last(2)).to eq([[Date.new(2026, 12, 31), -40_00], [Date.new(2027, 1, 31), -40_00]])
+
+    patch entry_path(Entry.last), params: typed(repeats: "monthly", occurred_on: "2027-01-10")
+    expect(Entry.last.repeats_on).to eq(Date.new(2027, 2, 10))
+    patch entry_path(Entry.last), params: typed(repeats: "no", occurred_on: "2027-01-10")
+    expect(Entry.last).not_to be_repeats
+  end
+
+  it "stops what a statement knows, and so can't be edited" do
+    entry = create(:entry, :confirmed, account:, description: "ALUGUEL", ofx_id: "a", repeat_day: 20, repeats_on: Date.new(2027, 1, 20))
+    get entries_path
+    expect(page.at_css("#entry-#{entry.id} button[aria-label='Parar de repetir ALUGUEL']")).to be_present
+
+    delete entry_repetition_path(entry)
+    expect(flash[:notice]).to eq("ALUGUEL não se repete mais.")
+    expect(entry.reload).not_to be_repeats
+  end
+
   it "lets go only of what the bank took back" do
     gone = create(:entry, :confirmed, description: "SUMIU", external_id: "a", missing_since: 5.days.ago)
     here = create(:entry, external_id: "b")
