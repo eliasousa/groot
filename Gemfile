@@ -23,6 +23,9 @@ gem "lucide-rails"
 gem "solid_queue"
 # Guesses the category of what was never seen before; without a key nothing is asked [https://github.com/anthropics/anthropic-sdk-ruby]
 gem "anthropic", require: false
+# Reads the bills and statements the banks only give in PDF or CSV [https://github.com/yob/pdf-reader]
+gem "pdf-reader"
+gem "csv"
 # Locale data for pt-BR (dates, numbers, validation messages) [https://github.com/svenfuchs/rails-i18n]
 gem "rails-i18n", "~> 8.1.2"
 # Reduces boot times through caching; required in config/boot.rb

@@ -81,7 +81,7 @@ module ApplicationHelper
     others = %w[payables categories bank_accesses accounts organizze_imports accuracies]
     [
       [:overview, "house", overview_path, %w[overviews]],
-      [:entries, "list", entries_path, %w[entries ofx_imports]],
+      [:entries, "list", entries_path, %w[entries ofx_imports reconciliations]],
       [:review, "circle-check", review_path, %w[reviews]],
       [:budget, "target", budget_path, %w[budgets budget_plans]],
       [:payables, "calendar-clock", payables_path, %w[payables], :wide],

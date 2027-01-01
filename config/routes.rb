@@ -29,6 +29,7 @@ Rails.application.routes.draw do
   end
   resources :accounts, except: %i[index show]
   resource :ofx_import, only: %i[new create]
+  resource :reconciliation, only: %i[new create update]
   resources :categories, except: %i[show destroy] do
     resource :archive, only: %i[create destroy], controller: "category_archives"
   end

@@ -21,14 +21,10 @@ class Ofx::Import
     return false unless valid?
 
     statement = Ofx::Statement.new(file.read)
-    keys = statement.account_keys
-    return failed(:many_accounts) if keys.many?
-    return failed(:empty) if statement.entries.empty?
+    reason, details = statement.refusal(account)
+    return failed(reason, **details.to_h) if reason
 
-    other = Account.where.not(id: account.id).find_by(ofx_key: keys) if keys.any?
-    return failed(:other_account, name: other.label) if other
-
-    ActiveRecord::Base.transaction { save(statement.entries, keys.first) }
+    ActiveRecord::Base.transaction { save(statement.entries, statement.account_keys.first) }
     true
   rescue Ofx::Unreadable then failed(:unreadable)
   end

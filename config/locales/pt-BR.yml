@@ -75,6 +75,11 @@ pt-BR:
       ofx/import:
         file: Arquivo OFX
         account_id: Conta ou cartão
+      reconciliation/upload:
+        file: Fatura ou extrato
+        password: Senha do PDF, se tiver
+        amount_column: Coluna do valor
+        account_id: Conta ou cartão
       entry/manual:
         amount: Valor
         description: Descrição
@@ -95,6 +100,20 @@ pt-BR:
               empty: "este arquivo não tem nenhum lançamento. Baixe o extrato de um período com movimento."
               many_accounts: "este arquivo tem mais de uma conta. Baixe o extrato de uma de cada vez."
               other_account: "este arquivo é de %{name}. Escolha essa conta e tente de novo."
+            account:
+              blank: "escolha de qual conta ou cartão é o arquivo."
+        reconciliation/upload:
+          attributes:
+            file:
+              blank: "escolha a fatura ou o extrato que você baixou do banco."
+              unreadable: "não foi possível ler este arquivo. Baixe de novo no banco, em PDF, OFX ou CSV."
+              empty: "não deu para achar nenhum lançamento neste arquivo. Tente em outro formato: PDF, OFX ou CSV."
+              no_columns: "não deu para achar a data e o valor neste arquivo. Tente em PDF ou OFX."
+              no_direction: "este extrato não diz o que entrou e o que saiu. Baixe em OFX ou CSV."
+              many_accounts: "este arquivo tem mais de uma conta. Baixe o extrato de uma de cada vez."
+              other_account: "este arquivo é de %{name}. Escolha essa conta e tente de novo."
+            password:
+              wrong: "este PDF só abre com a senha certa. Em muitos bancos, são os primeiros números do CPF. Digite e escolha o arquivo de novo."
             account:
               blank: "escolha de qual conta ou cartão é o arquivo."
         entry/manual:
@@ -610,6 +629,7 @@ pt-BR:
       title: Lançamentos
       add: Lançar
       import: Importar extrato
+      check: Conferir
       filters: Filtros
       submit: Buscar
       search: Buscar por descrição
@@ -895,6 +915,54 @@ pt-BR:
         zero: "Nada novo em %{name}: tudo o que está no extrato já estava aqui."
         one: "1 lançamento novo em %{name}."
         other: "%{count} lançamentos novos em %{name}."
+
+  reconciliations:
+    new:
+      title: Conferir lançamentos
+      subtitle: Compare o que você lançou com a fatura ou o extrato do banco, em PDF, OFX ou CSV. Nada muda antes de você escolher.
+      password_hint: Usada só agora. Não fica guardada.
+      columns: "Mais de uma coluna pode ser o valor. Qual delas?"
+      check: Conferir
+      checking: Conferindo…
+      cancel: Cancelar
+    show:
+      title: "Conferir %{name}"
+      period: "De %{first} a %{last}"
+      matched:
+        zero: nenhum lançamento bate
+        one: 1 lançamento bate
+        other: "%{count} lançamentos batem"
+      unread_html: "A soma do que foi lido, %{total}, não aparece na fatura. Pode ter faltado algum lançamento dela."
+      clean:
+        title: Tudo certo
+        text: O que você lançou nesses dias é o que está no arquivo.
+        back: Voltar aos lançamentos
+      groups:
+        missing: Faltam no Groot
+        different: Valor diferente
+        extra: Só no Groot
+      hints:
+        missing: Os marcados são lançados
+        different: Os marcados ficam com o valor do arquivo
+        extra: Os marcados são removidos
+      launch: "Lançar %{description}"
+      correct: "Corrigir %{description}"
+      remove: "Remover %{description}"
+      in_file: "No arquivo: %{description}"
+      another_bill: Pode estar em outra fatura
+      not_typed: Não foi digitado aqui, então não dá para remover
+      ends: Se remover, ele para de se repetir
+      edit: Editar
+      edit_one: "Editar %{description} em outra aba"
+      selected: Selecionados
+      adjust: Aplicar ajustes
+      adjusting: Aplicando…
+    update:
+      expired: Essa conferência venceu. Escolha o arquivo de novo.
+      adjusted:
+        zero: "Nada mudou em %{name}."
+        one: "1 ajuste feito em %{name}."
+        other: "%{count} ajustes feitos em %{name}."
 
   organizze_imports:
     new:

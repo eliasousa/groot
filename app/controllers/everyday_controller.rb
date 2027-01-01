@@ -20,8 +20,8 @@ class EverydayController < ApplicationController
   def started? = Account.exists? || BankConnection.exists?
 
   # Every entry is of an account, so without one that comes first.
-  def ask_for_account(form)
-    redirect_to new_account_path(for: form) if Account.none?
+  def ask_for_account(form, accounts = Account)
+    redirect_to new_account_path(for: form) if accounts.none?
   end
 
   # What the picker offers.
